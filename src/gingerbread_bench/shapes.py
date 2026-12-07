@@ -7,7 +7,7 @@ import numpy as np
 
 # Calibrated scale: 1/3 area of the 33 px/cm estimate => 33 * sqrt(3) ≈ 57.1577 px/cm.
 # Cross-checked against dinner fork prongs (~1.9 cm) and standard Austrian ~3.5-4.8 cm cutters:
-# Lebkuchenmann = 3.76 x 3.33 cm (6.98 cm²), total 10-set = 74.65 cm².
+# Lebkuchenmann = 3.78 x 3.36 cm (6.98 cm²), total 10-set = 71.84 cm² (v2.0 polygons).
 PX_PER_CM: float = 33.0 * math.sqrt(3.0)
 
 # Physical zero-bridge contact clearances: cutters may touch flush edge-to-edge

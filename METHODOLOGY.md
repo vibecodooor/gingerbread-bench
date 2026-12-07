@@ -1,94 +1,144 @@
-# Gingerbread Bench — Mathematical Model & Auto-Research Methodology
+# Gingerbread Bench: Mathematical Model and Methodology (v2.0)
 
-## 1. Empirical Geometry of the 10 Cutters
+## 1. The Ten Cutters
 
-All 10 cutting-edge silhouettes were traced from overhead kitchen photography (`1152 × 1536 px`) and calibrated to physical scale $\kappa = 33\sqrt{3} \approx 57{,}158\text{ px/cm}$ (cross-verified against a standard dinner fork and Austrian $3{,}4\text{–}4{,}8\text{ cm}$ Christmas cookie cutters). Each cutter $i \in \{1,\dots,10\}$ is represented as a simple non-convex polygon $P_i \subset \mathbb{R}^2$ centered at its area centroid, with exact Shoelace area $A_i$ and convexity ratio (solidity) $\sigma_i = A_i / A(\operatorname{conv}(P_i))$:
+The cutting edges of ten cookie cutters were traced by hand from an overhead photograph (`1152 × 1536 px`) as simple non-convex polygons. The benchmark fixes the pixel scale $\kappa = 33\sqrt{3} \approx 57.158\text{ px/cm}$, so one pixel is $0.175\text{ mm}$. The scale was cross-checked against the tine width of a dinner fork in the same photograph and against nominal cutter sizes of $3.4\text{–}4.8\text{ cm}$. It is a fixed convention, not a metrological measurement.
 
-| # | Figure | Bounding Box ($\text{cm}$) | Area $A_i$ ($\text{cm}^2$) | Solidity $\sigma_i$ |
-|---:|---|---:|---:|---:|
-| 1 | Lebkuchenmann | $3{,}76 \times 3{,}33$ | $6{,}98$ | $0{,}69$ |
-| 2 | Sternschnuppe | $4{,}72 \times 3{,}45$ | $6{,}06$ | $0{,}61$ |
-| 3 | Tannenbaum | $4{,}37 \times 3{,}15$ | $6{,}57$ | $0{,}68$ |
-| 4 | Schwein | $4{,}16 \times 2{,}66$ | $7{,}45$ | $0{,}87$ |
-| 5 | Glocke | $3{,}15 \times 3{,}53$ | $6{,}14$ | $0{,}77$ |
-| 6 | Stern (6-zackig) | $3{,}57 \times 3{,}46$ | $6{,}51$ | $0{,}72$ |
-| 7 | Hahn | $4{,}06 \times 4{,}65$ | $10{,}20$ | $0{,}80$ |
-| 8 | Zuckerstange | $2{,}45 \times 4{,}06$ | $5{,}29$ | $0{,}62$ |
-| 9 | Engel | $3{,}99 \times 4{,}44$ | $10{,}36$ | $0{,}74$ |
-| 10 | Schaf | $4{,}65 \times 3{,}15$ | $9{,}09$ | $0{,}76$ |
+Each cutter $i$ is a polygon $P_i \subset \mathbb{R}^2$ centred at its area centroid, with shoelace area $A_i$, perimeter $L_i$ and solidity $\sigma_i = A_i / A(\operatorname{conv}(P_i))$:
 
-Total 10-set area: $\sum_{i=1}^{10} A_i = 74{,}65\text{ cm}^2$. Low solidity ($\sigma_i \in [0{,}61, 0{,}87]$) creates deep concave pockets that reward non-convex interlocking.
+| # | Name | Schema key | Bounding box (cm) | Area $A_i$ (cm²) | Perimeter $L_i$ (cm) | Solidity $\sigma_i$ |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | Gingerbread Man | `Lebkuchenmann` | $3.78 \times 3.36$ | $6.98$ | $14.69$ | $0.73$ |
+| 2 | Shooting Star | `Sternschnuppe` | $4.83 \times 3.39$ | $5.97$ | $14.53$ | $0.67$ |
+| 3 | Pine Tree | `Tannenbaum` | $4.23 \times 2.97$ | $5.96$ | $13.56$ | $0.76$ |
+| 4 | Lucky Pig | `Schwein` | $4.20 \times 2.62$ | $7.22$ | $12.44$ | $0.85$ |
+| 5 | Bell | `Glocke` | $3.11 \times 3.46$ | $5.97$ | $10.66$ | $0.85$ |
+| 6 | Star | `Stern` | $3.53 \times 3.43$ | $6.35$ | $11.64$ | $0.76$ |
+| 7 | Rooster | `Hahn` | $3.95 \times 4.58$ | $9.86$ | $15.19$ | $0.81$ |
+| 8 | Candy Cane | `Zuckerstange` | $2.45 \times 4.02$ | $5.10$ | $12.46$ | $0.75$ |
+| 9 | Angel | `Engel` | $3.81 \times 4.37$ | $9.73$ | $16.78$ | $0.79$ |
+| 10 | Sheep | `Schaf` | $4.55 \times 3.01$ | $8.70$ | $15.94$ | $0.78$ |
+
+One complete set has area $\sum_i A_i = 71.84\text{ cm}^2$ (v1: $74.65\text{ cm}^2$, before the v2.0 re-trace). Solidity ranges from $0.67$ to $0.85$.
+
+**Withheld photographs.** The original kitchen photographs are withheld for privacy. The instance is defined by published numbers: the polygons in pixel coordinates (`src/gingerbread_bench/shapes.py`), the pixel scale, and the Fourier coefficients below. The tracing and the scale cannot be re-derived by third parties. One pixel ($0.175\text{ mm}$) is larger than the $0.10\text{ mm}$ pairwise clearance, so the clearances are numerical conventions and not physical tolerances.
 
 ---
 
-## 2. Rheological Dough Domain Models
+## 2. Dough Domains
 
-Hand-rolled gingerbread dough rolled with alternating passes of a rolling pin (*Nudelholz*) is neither a sharp rectangle nor a pure conic ellipse. We benchmark three nested domain families $\Omega$:
+### 2.1 Empirical hand-rolled dough $\Omega(R)$ (the benchmark domain)
 
-### 2.1 Empirical Hand-Rolled Dough $\Omega_{\text{emp}}(R)$ (Primary Track)
-Segmented directly from empirical rolled gingerbread dough (`IMG_0777.jpg`) and parameterized by $K = 6$ polar Fourier descriptors (mean radial RMS error $0{,}94\,\%$):
+The outline of a rolled dough sheet (`IMG_0777`) is fitted by $K = 6$ polar Fourier modes with a mean radial fit error of $0.94\%$:
 
 $$r_{\text{emp}}(\varphi;\, R) = R \left(1 + \sum_{k=1}^{6}\Big(\alpha_k \cos(k\varphi) + \beta_k \sin(k\varphi)\Big)\right)$$
 
-with empirically measured coefficients:
+| Mode $k$ | $\alpha_k$ | $\beta_k$ | Amplitude $\sqrt{\alpha_k^2 + \beta_k^2}$ |
+|---:|---:|---:|---:|
+| 1 | $+0.00651$ | $-0.00280$ | $0.0071$ |
+| 2 | $+0.06238$ | $+0.03421$ | $0.0711$ |
+| 3 | $-0.05043$ | $+0.09172$ | $0.1047$ |
+| 4 | $+0.01624$ | $-0.03225$ | $0.0361$ |
+| 5 | $-0.01063$ | $-0.00220$ | $0.0109$ |
+| 6 | $-0.00494$ | $-0.02382$ | $0.0243$ |
 
-| Mode $k$ | $\alpha_k$ | $\beta_k$ | Amplitude $\sqrt{\alpha_k^2 + \beta_k^2}$ | Physical Interpretation |
-|---:|---:|---:|---:|---|
-| 1 | $+0{,}00651$ | $-0{,}00280$ | $0{,}0071$ | Centroid residual |
-| 2 | $+0{,}06238$ | $+0{,}03421$ | $0{,}0711$ | Uniaxial rolling elongation |
-| 3 | $-0{,}05043$ | $+0{,}09172$ | $0{,}1047$ | Dominant rounded-trapezoidal / 3-pass asymmetry |
-| 4 | $+0{,}01624$ | $-0{,}03225$ | $0{,}0361$ | Orthogonal corner flattening (squircle mode) |
-| 5 | $-0{,}01063$ | $-0{,}00220$ | $0{,}0109$ | Edge undulation |
-| 6 | $-0{,}00494$ | $-0{,}02382$ | $0{,}0243$ | Fine edge undulation |
+By Parseval's identity the area has the closed form
 
-By **Parseval's identity** for orthogonal trigonometric polynomials on $[0, 2\pi)$, the exact domain area has the closed form:
+$$A(\Omega(R)) = \frac{1}{2}\int_0^{2\pi} r_{\text{emp}}(\varphi;\, R)^2 \, d\varphi = \pi R^2 \left(1 + \frac{1}{2}\sum_{k=1}^{6}\left(\alpha_k^2 + \beta_k^2\right)\right) = 1.009040\,\pi R^2.$$
 
-$$A_{\text{emp}}(R) = \frac{1}{2}\int_0^{2\pi} r_{\text{emp}}(\varphi;\, R)^2 \, d\varphi = \pi R^2 \left(1 + \frac{1}{2}\sum_{k=1}^{6}\left(\alpha_k^2 + \beta_k^2\right)\right) \approx 1{,}00874\,\pi R^2.$$
+The benchmark fixes $R = 10.70\text{ cm}$: a sheet of $23.4 \times 21.2\text{ cm}$ with $A(\Omega) = 362.9326\text{ cm}^2$.
 
-### 2.2 Rolled Rounded Rectangle — Lamé Superellipse $\Omega_{\text{sq}}(a, b, p)$
-Orthogonal two-axis rolling without odd asymmetry yields a Lamé superellipse ($p = 3{,}4$):
+**Boundary discretization.** The verifier tests containment against the polygon $\Omega_{320}$ whose 320 vertices lie on the contour at equal steps of $\varphi$. Its area is $362.9036\text{ cm}^2$. On concave arcs its chords run outside $\Omega$ by a sagitta of at most $0.0026\text{ mm}$, which the $0.20\text{ mm}$ boundary clearance covers. Waste is always measured against the Parseval area.
 
-$$\left|\frac{x}{a}\right|^p + \left|\frac{y}{b}\right|^p \le 1, \qquad A_{\text{sq}}(a, b, p) = 4 a b \cdot \frac{\Gamma\!\left(1 + \frac{1}{p}\right)^2}{\Gamma\!\left(1 + \frac{2}{p}\right)}.$$
+### 2.2 Lamé superellipse $\Omega_{\text{sq}}(a, b, p)$ (ablation only)
 
-### 2.3 Classical Ellipse $\Omega_{\text{ell}}(a, b)$
-Special case $p = 2{,}0$, $A_{\text{ell}}(a, b) = \pi a b$.
+$$\left|\frac{x}{a}\right|^p + \left|\frac{y}{b}\right|^p \le 1, \qquad A_{\text{sq}}(a, b, p) = 4 a b \cdot \frac{\Gamma\!\left(1 + \frac{1}{p}\right)^2}{\Gamma\!\left(1 + \frac{2}{p}\right)}, \qquad p = 3.4.$$
 
----
+### 2.3 Ellipse $\Omega_{\text{ell}}(a, b)$ (ablation only)
 
-## 3. Formal Optimization Problem
-
-Each placed copy $k \in \{1,\dots,n_i\}$ of figure $i$ undergoes a rigid motion in $SE(2)$ (rotation without reflection):
-
-$$P_{i,k}(\mathbf{t}_{i,k}, \theta_{i,k}) = R(\theta_{i,k})\, P_i + \mathbf{t}_{i,k}, \qquad \mathbf{t}_{i,k} \in \mathbb{R}^2,\; \theta_{i,k} \in [0, 2\pi).$$
-
-Minimize relative dough waste $\rho$:
-
-$$\min_{\substack{\Omega,\; \{n_i\}_{i=1}^{10} \\ \{(\mathbf{t}_{i,k},\,\theta_{i,k})\}}} \;\rho = 1 - \frac{\sum_{i=1}^{10} n_i A_i}{A(\Omega)}$$
-
-subject to:
-
-1. **Complete-Set Requirement:** $n_i \ge 2$ (balanced cap $n_i \le 6$) on the primary full-sheet track; $n_i = 1$ on the compact track.
-2. **Interior Containment ($m = 0{,}2\text{ mm}$):** $\forall (i,k),\; P_{i,k} \subset \Omega$ and $\operatorname{dist}(P_{i,k}, \partial\Omega) \ge m$.
-3. **Edge-to-Edge Non-Overlap ($d_{\min} = 0{,}1\text{ mm}$):** Cutters may touch flush along their blades without overlapping interiors: $\forall (i,k) \neq (j,l),\; \operatorname{int}(P_{i,k}) \cap \operatorname{int}(P_{j,l}) = \emptyset$ and $\operatorname{dist}(P_{i,k}, P_{j,l}) \ge d_{\min}$.
+The case $p = 2$, with $A_{\text{ell}}(a, b) = \pi a b$.
 
 ---
 
-## 4. Auto-Research Optimization Loop (`v0.3`, $A_{\text{Teig}} = 362{,}9\text{ cm}^2$)
+## 3. Optimization Problem
 
-Following an iterative hypothesis–experiment–verify–keep/discard loop (`results/autoresearch_log.json`) on the real 1:1 `IMG_0777.jpg` dough sheet ($23{,}4 \times 21{,}2\text{ cm}$, balanced $2 \le n_i \le 6$):
+The $k$-th copy of cutter $i$ is a rigid motion without reflection:
 
-| Exp | Method / Hypothesis | Cookies $N$ | $\rho$ (%) | $\Delta\rho$ | $d_{\min}$ ($\text{mm}$) | Decision |
+$$P_{i,k} = R(\theta_{i,k})\, P_i + \mathbf{t}_{i,k}, \qquad \mathbf{t}_{i,k} \in \mathbb{R}^2,\; \theta_{i,k} \in [-2\pi, 2\pi].$$
+
+Minimize the relative waste over the counts $n_i$ and the poses:
+
+$$\rho = 1 - \frac{\sum_{i=1}^{10} n_i A_i}{A(\Omega)}$$
+
+subject to
+
+1. **Quotas:** $2 \le n_i \le 6$ for every cutter.
+2. **Pairwise clearance:** $\operatorname{dist}(P_{i,k}, P_{j,l}) \ge d_{\min} = 0.10\text{ mm}$ for all distinct copies.
+3. **Containment:** $P_{i,k} \subset \Omega_{320}$ and $\operatorname{dist}(P_{i,k}, \partial\Omega_{320}) \ge m = 0.20\text{ mm}$, which implies $P_{i,k} \subset \Omega$.
+
+Ties in $\rho$ are broken by the larger smallest pairwise distance. The objective depends only on the counts; the poses decide feasibility.
+
+### The Six Immutable Rules
+
+1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by the larger pairwise clearance d_min.
+2. **Fixed dough.** Ω is the `IMG_0777` K = 6 polar Fourier contour at R = 10.70 cm. Containment is tested against its 320-gon Ω₃₂₀.
+3. **Balanced quotas.** Each of the ten calibrated v2.0 cutters appears at least 2 and at most 6 times.
+4. **Rigid motions only.** Each copy is a translation and rotation (θ ∈ [−2π, 2π]) of its cutter. No reflection, no scaling.
+5. **Clearances.** Every pair of cookies keeps a polygon distance of at least 0.10 mm. Every cookie lies inside Ω₃₂₀ with at least 0.20 mm to all 320 boundary segments. Both are checked in float64.
+6. **Exact disjointness.** With vertices rounded to 10⁻⁶ cm, every pair of cookies must be separated by strict lines in exact rational arithmetic.
+
+---
+
+## 4. Experiments on the Fixed Sheet (v2.0)
+
+E00 to E08 are runs of the repository's reference solver (`results/autoresearch_log.json`). E09 to E11 are the verified arena entries.
+
+| Exp | Method | Cookies $N$ | Area (cm²) | $\rho$ (%) | $d_{\min}$ (mm) | Decision |
 |---:|---|---:|---:|---:|---:|---|
-| 00 | Naive unrotated row-grid baseline ($0^\circ$, $3\text{ mm}$ hand gap) | 20 | $58{,}86$ | — | $3{,}02$ | `keep` |
-| 01 | Interlocked packing with $1{,}5\text{ mm}$ dough-bridge constraint | 26 | $42{,}13$ | $-16{,}74$ | $1{,}51$ | `keep` |
-| 02 | **Edge-to-edge contact ($d_{\min} \to 0$)**, zero-pad FFT + micro-nudge | 30 | $32{,}23$ | $-9{,}90$ | $0{,}10$ | `keep` |
-| 03 | Contact-halo interlocking at 60 angles ($6^\circ$ resolution) | 30 | $32{,}01$ | $-0{,}22$ | $0{,}11$ | `keep` |
-| 04 | Jigsaw Best-Fit & Wall-Radius Portfolio (`wall_rad`) | 31 | $29{,}96$ | $-2{,}05$ | $0{,}10$ | `keep` |
-| 05 | Multi-direction $SE(2)$ contact compaction + pocket refill | 31 | $29{,}96$ | $+0{,}00$ | $0{,}10$ | `discard` |
-| 06–08 | Max-Void Targeted Ruin-and-Recreate LNS #1–3 (convergence check) | 31 | $29{,}96$ | $+0{,}00$ | $0{,}10$ | `discard` |
-| 09 | Global continuous $SE(2)$ compaction + shape substitution (`codex/gpt-6.2-astra`) | **33** | **$25{,}40$** | **$-4{,}56$** | **$0{,}11$** | **`keep`** |
+| 00 | Axis-aligned grid baseline (0°), 3 mm gap | 21 | $150.65$ | $58.49$ | $3.06$ | `keep` |
+| 01 | Interlocked packing with a 1.5 mm bridge | 28 | $221.00$ | $39.11$ | $1.50$ | `keep` |
+| 02 | Contact ($d_{\min} = 0.10\text{ mm}$), 30 angles | 30 | $237.09$ | $34.68$ | $0.11$ | `keep` |
+| 03† | Contact reward, 60 angles | 30 | $239.43$ | $34.03$ | $0.11$ | `keep` |
+| 04† | Portfolio of insertion orders (entry Gemini 4 Neon) | 35 | $255.80$ | $29.52$ | $0.11$ | `keep` |
+| 05–08† | Compaction and void-targeted search | 35 | $255.80$ | $29.52$ | $0.11$ | `discard` |
+| 09 | Gemini 4 Carbon | 37 | $274.83$ | $24.27$ | $0.10$ | `keep` |
+| 10 | Codex GPT-6.2 Astra | 37 | $280.71$ | $22.65$ | $0.10$ | `keep` |
+| 11 | Claude Fable 5.2 | **37** | **$281.38$** | **$22.47$** | $0.11$ | `keep` |
 
-### Key Applied-Mathematics Findings
-1. **The Bridge-Overhead Bottleneck:** Removing the artificial $1{,}5\text{ mm}$ dough bridge between cuts (allowing flush edge-to-edge cutter contact) immediately recovered **$9{,}90$ percentage points** of dough area in a single step (`Exp 01 → Exp 02`), because the total cutter perimeter across 30 cookies exceeds $4{,}5\text{ m}$ ($450\text{ cm} \times 0{,}075\text{ cm} \approx 34\text{ cm}^2$ of dead buffer).
-2. **Breaking $30\,\%$ and Reaching $25{,}40\,\%$:** Combining edge-to-edge contact, 60-angle zero-pad FFT with exact-vector micro-nudging, and global continuous $SE(2)$ compaction + larger-shape substitution (`Codex Astra`) reached **$\rho = 25{,}40\,\%$ waste ($74{,}60\,\%$ utilization, 33 cookies, $270{,}75\text{ cm}^2$)** — reducing leftover dough by **$56{,}8\,\%$** compared to naive cutting ($92{,}2\text{ cm}^2$ vs. $213{,}6\text{ cm}^2$, $+13$ cookies from the exact same dough sheet).
-3. **Exact-Rational Primal Certificate & Audit Hardening:** Verified by **457 AABB + 46,068 triangle-pair separating hyperplanes over $\mathbb{Q}$** (`results/primal_certificate.json`) and whole-polygon edge-to-boundary clearance ($0{,}213\text{ mm} \ge 0{,}20\text{ mm}$).
+† The archived reference-solver layouts of E03 to E08 have a whole-polygon boundary clearance of $0.1957\text{ mm}$, below the $0.20\text{ mm}$ rule, because the solver tests the margin at vertices only. The submitted Neon layout is the E04 layout with one Rooster moved by $0.02\text{ mm}$. It verifies with $0.2145\text{ mm}$.
+
+### Seed lineage
+
+"Near v1.0" counts placements within $0.5\text{ cm}$ of a same-cutter placement in the repository's v1.0 `full_sheet` layout (the best v1.0 layout, by Claude Fable 5.2).
+
+| Entry | Seed source | Near v1.0 | Compute as reported |
+|---|---|---:|---|
+| Claude Fable 5.2 | own v1.0 layouts, repaired for the v2.0 polygons | 18/37 | Apple M2 Ultra, 6 workers, 353 s |
+| Codex GPT-6.2 Astra | own v1.0 layouts, adapted to the v2.0 polygons | 23/37 | Apple M2 Ultra, 6 workers, time not reported |
+| Gemini 4 Carbon | warm start from the repository's v1.0 `full_sheet` layout | 25/37 | Apple M2 Ultra, 6 workers, time not reported |
+| Gemini 4 Neon | empty sheet, repository reference solver | 0/35 | Apple M2 Ultra, one Python process, 115 s for the whole reference suite |
+| Axis-aligned grid baseline | empty sheet, deterministic row stamping | 0/21 | deterministic Python reference |
+
+The three best layouts descend from v1.0 layouts. They are not independent discoveries.
+
+### Findings
+
+1. **Cost of a clearance.** A required distance $d$ between cuts acts like inflating every cookie by $d/2$. The Steiner formula gives the inflated area of a convex body exactly as $A + L\,d/2 + \pi d^2/4$. For non-convex cutters $L\,d/2$ is a first-order estimate. For E01 ($d = 1.5\text{ mm}$, total perimeter $402.8\text{ cm}$) it is $30.2\text{ cm}^2$, or $8.3\%$ of the sheet. The measured step from E01 to E02 is $16.1\text{ cm}^2$ ($4.43$ percentage points), and E02 is still above $30\%$. E01 and E02 also differ in boundary margin, angle count and contact scoring, so the step is not a controlled measurement.
+2. **Piece count does not fix waste.** The three best entries all place 37 cookies, but their waste differs by $1.80$ percentage points ($6.54\text{ cm}^2$), because they repeat different cutters.
+3. **No dough-shape effect at equal budget.** With one reference-solver configuration on three domains of equal area and equal bounding-box aspect ratio (`paper/ablation_matched.py`, solver margin $0.25\text{ mm}$, all layouts valid):
+
+   | Domain | Size (cm) | $N$ | Area (cm²) | $\rho$ (%) | Portfolio members (%) |
+   |---|---:|---:|---:|---:|---:|
+   | Empirical contour | $23.4 \times 21.2$ | 33 | $251.13$ | $30.80$ | $30.80$–$33.37$ |
+   | Ellipse | $22.6 \times 20.4$ | 32 | $250.27$ | $31.04$ | $31.39$–$33.27$ |
+   | Superellipse ($p = 3.4$) | $21.1 \times 19.0$ | 32 | $251.38$ | $30.74$ | $30.74$–$34.78$ |
+
+   The domains differ by $0.30$ percentage points, less than one cookie and less than the spread between portfolio members. Each cell is a single deterministic run.
+
+---
+
+## 5. Verification
+
+1. **Float64 rule checks.** `verify_submission.py` computes quotas, poses, the pairwise clearance for all pairs and the boundary clearance against all 320 segments in IEEE-754 `float64`. This is a numerical check, not a proof.
+2. **Exact disjointness.** Vertices are rounded to $10^{-6}\text{ cm}$, the cutters are triangulated by ear clipping, and every cookie pair gets strict separating lines in exact rational arithmetic. For the best layout: 583 bounding-box lines and 52,795 triangle-pair lines for 666 pairs, stored in `results/primal_certificate_lines.json.gz`. `python3 src/gingerbread_bench/export_lean_cert.py --verify-cert` re-checks the stored lines with integer arithmetic and searches nothing. The certificate proves that the rounded polygons are pairwise disjoint. It does not prove the clearances or the containment.
+3. **Lean 4.** `lean/GingerbreadBench.lean` states the model and contains a proof of `separates_implies_disjoint`, the soundness lemma for one separating line. The project is not built in CI, and no complete ten-cutter witness is formalized.

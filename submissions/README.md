@@ -6,18 +6,18 @@ Open a pull request adding one file:
 submissions/<org>/<model-slug>/submission.json
 ```
 
-Frontier models, open-weights models (Qwen, DeepSeek, Llama, Mistral, Gemma), and classical operations-research solvers are all welcome under the same fixed ruleset.
+Frontier models, open-weights models and classical operations-research solvers are all welcome under the same rules.
 
-## Fixed Rules
+## The Six Immutable Rules
 
-1. **Objective:** Minimize dough waste `1 - (sum A_i) / A(Omega)` (maximize utilization).
-2. **Dough domain:** Empirical `IMG_0777` `K=6` polar Fourier contour at `R = 10.70 cm` (`362.932636 cm^2`).
-3. **Balanced multiplicity:** Every one of the 10 calibrated shapes must appear `2 <= n_i <= 6` times.
-4. **Rigid motions:** Continuous `SE(2)` translations and rotations (`-2*pi <= theta <= 2*pi`), no reflections.
-5. **Pairwise clearance:** Exact polygon-to-polygon distance `>= 0.01 cm` (`0.10 mm`) across every pair.
-6. **Boundary clearance:** Whole-polygon edge clearance `>= 0.02 cm` (`0.20 mm`) across all 320 contour segments.
+1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by the larger pairwise clearance d_min.
+2. **Fixed dough.** Ω is the `IMG_0777` K = 6 polar Fourier contour at R = 10.70 cm. Containment is tested against its 320-gon Ω₃₂₀.
+3. **Balanced quotas.** Each of the ten calibrated v2.0 cutters appears at least 2 and at most 6 times.
+4. **Rigid motions only.** Each copy is a translation and rotation (θ ∈ [−2π, 2π]) of its cutter. No reflection, no scaling.
+5. **Clearances.** Every pair of cookies keeps a polygon distance of at least 0.10 mm. Every cookie lies inside Ω₃₂₀ with at least 0.20 mm to all 320 boundary segments. Both are checked in float64.
+6. **Exact disjointness.** With vertices rounded to 10⁻⁶ cm, every pair of cookies must be separated by strict lines in exact rational arithmetic.
 
-Every PR is verified automatically from raw `placements` alone, including an exact-rational (`fractions.Fraction`) Separating-Axis proof for every cookie pair.
+Every pull request is verified from the raw `placements` alone. Self-reported metrics are ignored.
 
 ## Schema (`schema_version: "1.0"`)
 
@@ -50,6 +50,8 @@ Every PR is verified automatically from raw `placements` alone, including an exa
 
 Allowed `model.category` values: `frontier`, `open-weights`, `classical`, `baseline`.
 
+`run.seed_source` must say where the run started: `from scratch`, or the layout it was warm-started from. `run.hardware` should include the wall-clock time. Both appear in the lineage table of the paper and the README.
+
 ## Local Verification Before Opening a PR
 
 ```bash
@@ -58,4 +60,4 @@ python3 src/gingerbread_bench/verify_submission.py --all
 python3 src/gingerbread_bench/build_site.py
 ```
 
-Commit `submissions/<org>/<model-slug>/submission.json` (and optionally refreshed `docs/index.html`) and open a PR. GitHub Actions re-verifies geometry, exact-rational SAT, and site generation automatically.
+Commit `submissions/<org>/<model-slug>/submission.json` (and optionally a refreshed `docs/index.html`) and open a pull request. GitHub Actions repeats the rule checks, the exact disjointness check and the site build.
