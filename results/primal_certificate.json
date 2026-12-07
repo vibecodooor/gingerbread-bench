@@ -20,5 +20,11 @@
     "Engel": 32,
     "Schaf": 32
   },
-  "verified_exact_rational": true
+  "verified_exact_rational": true,
+  "certificate_file": "results/primal_certificate_lines.json.gz",
+  "certificate_format": "gingerbread-bench/primal-sat-lines/v1",
+  "certificate_payload_sha256": "532ff80e58b351d7a738ec6eac75d9487112e04e0403a6a3d8631140d25bdfe4",
+  "placements_sha256": "264692d91b775e39b632ecc6f9715f97911e06b3a22cfa2052f9c3daaaa1d5c2",
+  "vertex_grid_cm": 1e-06,
+  "scope": "Pairwise disjointness of the closed polygons with vertices rounded to the 1e-6 cm grid. The 0.10 mm pairwise and 0.20 mm boundary clearances are float64 checks in verify_submission.py."
 }
