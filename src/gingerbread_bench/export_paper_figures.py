@@ -82,7 +82,7 @@ def export_figures(results_path: Path | None = None) -> None:
     log = data["research_log"]
     max_x = max(1, len(log) - 1)
     W_plot, H_plot = 11.2, 4.3
-    min_y, max_y = 22.0, 62.0
+    min_y, max_y = 18.0, 62.0
 
     def sx(i: int) -> float:
         return (i / max_x) * W_plot
@@ -100,11 +100,11 @@ def export_figures(results_path: Path | None = None) -> None:
         style = "fill=green!60!black, draw=green!40!black" if e["status"] == "keep" else "fill=white, draw=gray"
         dot_cmds.append(f"\\filldraw[{style}, line width=0.7pt] ({sx(i):.3f},{sy(min(max_y, e['waste_pct'])):.3f}) circle (2.2pt);")
         if e["status"] == "keep":
-            y_off = 0.22 if i not in (3,) else -0.38
+            y_off = 0.22 if i not in (3, 11) else -0.42
             dot_cmds.append(f"\\node[font=\\scriptsize, anchor=south] at ({sx(i):.3f},{sy(e['waste_pct']) + y_off:.3f}) {{{e['waste_pct']:.1f}\\%}};")
 
     grid_lines = []
-    for yv in [25, 30, 40, 50, 60]:
+    for yv in [20, 30, 40, 50, 60]:
         yy = sy(yv)
         if yv == 30:
             grid_lines.append(f"\\draw[green!55!black, dashed, line width=0.8pt] (0,{yy:.3f}) -- ({W_plot:.3f},{yy:.3f});")

@@ -1,0 +1,22 @@
+name: Verify Arena Submission
+
+on:
+  pull_request:
+    paths:
+      - "submissions/**"
+      - "src/gingerbread_bench/**"
+
+jobs:
+  verify-submissions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Verify all submissions (geometry + exact-Q SAT)
+        run: python3 src/gingerbread_bench/verify_submission.py --all
+      - name: Rebuild Arena leaderboard site
+        run: python3 src/gingerbread_bench/build_site.py --check

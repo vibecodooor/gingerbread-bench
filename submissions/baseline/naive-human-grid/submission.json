@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "model": {
+    "name": "Naive Human Grid (0 deg)",
+    "slug": "naive-human-grid",
+    "provider": "Reference Baseline",
+    "category": "baseline",
+    "open_weights": true,
+    "license": "MIT",
+    "parameters": null,
+    "url": null
+  },
+  "run": {
+    "submitted_date": "2026-12-06",
+    "solver_summary": "Axis-aligned 0-degree row stamping with typical 3 mm kitchen hand spacing (2 copies per cutter, 20 cookies).",
+    "hardware": "Deterministic reference (Python)",
+    "harness": "src/gingerbread_bench/optimizer.py",
+    "seed_source": "from scratch",
+    "is_baseline": true
+  },
+  "placements": [
+    [
+      "Engel",
+      -1.0124847306750375,
+      -8.558734279945325,
+      0.0
+    ],
+    [
+      "Hahn",
+      2.827515269324966,
+      -7.598734279945324,
+      0.0
+    ],
+    [
+      "Schaf",
+      -4.852484730675041,
+      -5.358734279945322,
+      0.0
+    ],
+    [
+      "Schwein",
+      6.027515269324969,
+      -5.038734279945322,
+      0.0
+    ],
+    [
+      "Lebkuchenmann",
+      -0.37248473067503696,
+      -4.078734279945321,
+      0.0
+    ],
+    [
+      "Tannenbaum",
+      -7.092484730675043,
+      -2.79873427994532,
+      0.0
+    ],
+    [
+      "Stern",
+      3.147515269324966,
+      -2.4787342799453196,
+      0.0
+    ],
+    [
+      "Glocke",
+      8.26751526932497,
+      -2.1587342799453193,
+      0.0
+    ],
+    [
+      "Sternschnuppe",
+      -3.57248473067504,
+      -1.1987342799453184,
+      0.0
+    ],
+    [
+      "Zuckerstange",
+      -0.37248473067503696,
+      -0.2387342799453176,
+      0.0
+    ],
+    [
+      "Lebkuchenmann",
+      -9.652484730675045,
+      0.08126572005468269,
+      0.0
+    ],
+    [
+      "Sternschnuppe",
+      5.067515269324968,
+      -0.2387342799453176,
+      0.0
+    ],
+    [
+      "Tannenbaum",
+      8.587515269324971,
+      1.3612657200546838,
+      0.0
+    ],
+    [
+      "Schwein",
+      -4.852484730675041,
+      2.0012657200546844,
+      0.0
+    ],
+    [
+      "Glocke",
+      1.867515269324965,
+      2.641265720054685,
+      0.0
+    ],
+    [
+      "Stern",
+      5.067515269324968,
+      3.2812657200546855,
+      0.0
+    ],
+    [
+      "Hahn",
+      -8.372484730675044,
+      3.921265720054686,
+      0.0
+    ],
+    [
+      "Zuckerstange",
+      -2.2924847306750387,
+      3.921265720054686,
+      0.0
+    ],
+    [
+      "Engel",
+      8.26751526932497,
+      5.841265720054688,
+      0.0
+    ],
+    [
+      "Schaf",
+      2.827515269324966,
+      6.161265720054688,
+      0.0
+    ]
+  ]
+}

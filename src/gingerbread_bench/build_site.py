@@ -1,0 +1,1647 @@
+"""Static site generator for the Gingerbread Bench Arena (`docs/index.html`).
+
+Reads every verified submission in `submissions/*/*/submission.json`, runs exact
+geometry verification (and exact-Q SAT by default), and generates a single
+self-contained, GitHub-Pages-ready, live-streamable Arena site in `docs/index.html`.
+
+Usage:
+  python3 src/gingerbread_bench/build_site.py
+  python3 src/gingerbread_bench/build_site.py --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from gingerbread_bench.dough import ORGANIC_DOUGH
+from gingerbread_bench.shapes import NAMES, SHAPES
+from gingerbread_bench.verify_submission import (
+    FIXED_RADIUS_CM,
+    N_BOUNDARY,
+    verify_all_submissions,
+)
+
+# Warm flat editorial palette (bakery + subtle winter evergreen accents)
+SHAPE_COLORS: dict[str, str] = {
+    "Lebkuchenmann": "#E07A5F",
+    "Sternschnuppe": "#F2CC8F",
+    "Tannenbaum": "#2D6A4F",
+    "Schwein": "#F4A5AE",
+    "Glocke": "#E9B44C",
+    "Stern": "#FFD166",
+    "Hahn": "#D1495B",
+    "Zuckerstange": "#ED6A5A",
+    "Engel": "#74A57F",
+    "Schaf": "#8ECAE6",
+}
+
+SHAPE_LABELS_EN: dict[str, str] = {
+    "Lebkuchenmann": "Gingerbread Man",
+    "Sternschnuppe": "Shooting Star",
+    "Tannenbaum": "Pine Tree",
+    "Schwein": "Lucky Pig",
+    "Glocke": "Bell",
+    "Stern": "Star",
+    "Hahn": "Rooster",
+    "Zuckerstange": "Candy Cane",
+    "Engel": "Angel",
+    "Schaf": "Sheep",
+}
+
+MILESTONE_HISTORY: list[dict[str, Any]] = [
+    {"label": "Naive Grid", "tag": "0 deg, 3 mm", "waste": 58.8645, "util": 41.1355, "n": 20},
+    {"label": "v0.2 Bridge", "tag": "1.5 mm gap", "waste": 39.61, "util": 60.39, "n": 28},
+    {"label": "Neon v0.3", "tag": "FFT + Jigsaw", "waste": 29.9562, "util": 70.0438, "n": 31},
+    {"label": "Astra v0.4", "tag": "Published seed", "waste": 25.3989, "util": 74.6011, "n": 33},
+    {"label": "Carbon R1", "tag": "C++ SA", "waste": 24.4665, "util": 75.5335, "n": 37},
+    {"label": "Astra R3", "tag": "Swap + Polish", "waste": 22.0571, "util": 77.9429, "n": 36},
+    {"label": "Fable R3", "tag": "SDF Basin-Hop", "waste": 21.9511, "util": 78.0489, "n": 37},
+]
+
+
+def build_payload(run_sat: bool = True) -> dict[str, Any]:
+    verified = verify_all_submissions(run_sat=run_sat)
+    failed = [r for r in verified if not r.ok]
+    if failed:
+        msgs = [f"{r.path}: {'; '.join(r.errors)}" for r in failed]
+        raise RuntimeError("Submission verification failed:\n" + "\n".join(msgs))
+
+    bnd = ORGANIC_DOUGH.boundary_points(FIXED_RADIUS_CM, FIXED_RADIUS_CM, n=N_BOUNDARY)
+    w_cm, h_cm = ORGANIC_DOUGH.bounding_extents(FIXED_RADIUS_CM, FIXED_RADIUS_CM)
+    dough_area = float(ORGANIC_DOUGH.exact_area(FIXED_RADIUS_CM, FIXED_RADIUS_CM))
+
+    shapes_payload: dict[str, Any] = {}
+    for nm in NAMES:
+        sh = SHAPES[nm]
+        shapes_payload[nm] = {
+            "name": nm,
+            "en": SHAPE_LABELS_EN[nm],
+            "color": SHAPE_COLORS[nm],
+            "area": round(float(sh["area"]), 5),
+            "verts": [[round(float(x), 4), round(float(y), 4)] for x, y in sh["verts"]],
+        }
+
+    entries = []
+    for idx, r in enumerate(verified, start=1):
+        d = r.to_public_dict()
+        d["rank"] = idx
+        d["placements"] = [
+            [nm, round(float(x), 5), round(float(y), 5), round(float(th), 6)]
+            for nm, x, y, th in r.placements
+        ]
+        entries.append(d)
+
+    # Keep milestone history synchronized if a newer submission beats Fable R3
+    history = list(MILESTONE_HISTORY)
+    best = entries[0]
+    if best["metrics"]["waste_pct"] < history[-1]["waste"] - 1e-4:
+        history.append(
+            {
+                "label": best["model"]["name"],
+                "tag": "New SOTA",
+                "waste": round(best["metrics"]["waste_pct"], 4),
+                "util": round(best["metrics"]["utilization_pct"], 4),
+                "n": best["metrics"]["n_pieces"],
+            }
+        )
+
+    return {
+        "benchmark": "Gingerbread Bench Arena",
+        "version": "1.0",
+        "dough": {
+            "radius_cm": FIXED_RADIUS_CM,
+            "width_cm": round(w_cm, 2),
+            "height_cm": round(h_cm, 2),
+            "area_cm2": round(dough_area, 4),
+            "boundary": [[round(float(x), 3), round(float(y), 3)] for x, y in bnd],
+        },
+        "shape_order": NAMES,
+        "shapes": shapes_payload,
+        "submissions": entries,
+        "history": history,
+    }
+
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gingerbread Bench — Non-Convex 2D Nesting AI Arena</title>
+<meta name="description" content="An open, machine-verified AI benchmark for non-convex 2D cookie cutter nesting inside an empirical hand-rolled dough sheet. Submit frontier or open-weights solutions via GitHub PR." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #23150E;
+    --ink-muted: #5C473B;
+    --cream: #FAF6F0;
+    --blush: #F8D5C4;
+    --pine: #1B4332;
+    --pine-light: #2D6A4F;
+    --mint: #D8EFE0;
+    --butter: #FFD166;
+    --butter-soft: #FFF4CC;
+    --berry: #C93B4B;
+    --dough: #C9854B;
+    --dough-rim: #A4622B;
+    --border: 2px solid #23150E;
+    --shadow-sm: 3px 3px 0 #23150E;
+    --shadow-md: 6px 6px 0 #23150E;
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-pill: 999px;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Announcement strip */
+  .ticker {
+    background: var(--pine);
+    color: var(--cream);
+    border-bottom: var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 10px 16px;
+    text-align: center;
+  }
+  .ticker-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 18px;
+  }
+  .live-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--butter);
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .ticker code {
+    font-family: var(--font-mono);
+    background: rgba(255, 255, 255, 0.14);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  /* Sticky nav */
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--cream);
+    border-bottom: var(--border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--pine);
+    color: var(--butter);
+    border: var(--border);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .nav-links a:hover { color: var(--pine-light); }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Buttons & Pills */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #23150E; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #23150E; }
+  .btn-butter { background: var(--butter); color: var(--ink); }
+  .btn-pine { background: var(--pine); color: var(--cream); }
+  .btn-cream { background: var(--cream); color: var(--ink); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; }
+  .btn-ghost {
+    background: transparent;
+    box-shadow: none;
+  }
+  .btn-ghost:hover { background: var(--butter-soft); box-shadow: none; transform: none; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background: var(--cream);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill-pine { background: var(--pine); color: var(--cream); border-color: var(--pine); }
+  .pill-butter { background: var(--butter); color: var(--ink); }
+  .pill-mint { background: var(--mint); color: var(--ink); }
+  .pill-blush { background: var(--blush); color: var(--ink); }
+
+  /* Band 1: Hero */
+  .band {
+    border-bottom: var(--border);
+    padding: 64px 0;
+  }
+  .band-hero { background: var(--blush); padding: 52px 0 60px; }
+  .band-cream { background: var(--cream); }
+  .band-mint { background: var(--mint); }
+  .band-pine { background: var(--pine); color: var(--cream); }
+  .band-butter { background: var(--butter-soft); }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .hero-title {
+    margin: 16px 0 14px;
+    font-size: clamp(38px, 5.2vw, 64px);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+  }
+  .hero-lead {
+    margin: 0 0 24px;
+    font-size: 17px;
+    max-width: 52ch;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .hero-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .kpi {
+    background: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 12px 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .kpi-lbl {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .hero-card {
+    background: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 18px;
+  }
+  .hero-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-card-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .hero-card-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .svg-stage {
+    width: 100%;
+    aspect-ratio: 1.12 / 1;
+    display: block;
+    border-radius: 14px;
+    background: #F4EBDD;
+    border: 1.5px solid #23150E;
+  }
+
+  /* Section Headings */
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 3.6vw, 42px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .section-sub {
+    margin: 8px 0 0;
+    max-width: 56ch;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+  .band-pine .section-sub { color: #CBE4D5; }
+
+  /* Filter Row */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-chip {
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--cream);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background 0.12s ease;
+  }
+  .filter-chip.active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  /* Arena Split: Leaderboard + Live Dough Inspector */
+  .arena-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  /* Leaderboard Table */
+  .lb-table-wrap { overflow-x: auto; }
+  table.lb {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.lb th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    background: #F2EAE0;
+    padding: 12px 10px;
+    border-bottom: var(--border);
+    white-space: nowrap;
+  }
+  table.lb td {
+    padding: 13px 10px;
+    border-bottom: 1.5px solid #E3D7C9;
+    vertical-align: middle;
+  }
+  table.lb td.nowrap { white-space: nowrap; }
+  table.lb tr:last-child td { border-bottom: none; }
+  table.lb tbody tr {
+    cursor: pointer;
+    transition: background 0.1s ease;
+  }
+  table.lb tbody tr:hover { background: #F5ECE1; }
+  table.lb tbody tr.selected { background: var(--butter-soft); }
+
+  .rank-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12.5px;
+    background: var(--cream);
+  }
+  .rank-1 { background: var(--butter); }
+  .rank-2 { background: var(--mint); }
+  .rank-3 { background: var(--blush); }
+
+  .model-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .model-meta {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .cat-tag {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink);
+    background: var(--cream);
+    white-space: nowrap;
+  }
+  .cat-open { background: var(--mint); }
+  .cat-frontier { background: var(--blush); }
+  .cat-baseline { background: #E9E2D8; }
+
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .util-cell { min-width: 112px; }
+  .util-num { font-family: var(--font-mono); font-weight: 700; font-size: 13.5px; }
+  .util-bar {
+    margin-top: 5px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: #E8DDD0;
+    border: 1.5px solid var(--ink);
+    overflow: hidden;
+  }
+  .util-bar-fill {
+    height: 100%;
+    background: var(--pine-light);
+    border-right: 1.5px solid var(--ink);
+  }
+  .sat-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--mint);
+    border: 1.5px solid var(--ink);
+    white-space: nowrap;
+  }
+
+  .empty-open-banner {
+    display: none;
+    padding: 26px 20px;
+    text-align: center;
+    background: var(--butter-soft);
+    border-top: 1.5px solid var(--ink);
+  }
+  .empty-open-banner.show { display: block; }
+
+  /* Inspector Card */
+  .inspector-body { padding: 18px; }
+  .inspector-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .inspector-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .inspector-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .toggle-btn {
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--cream);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .toggle-btn.active {
+    background: var(--pine);
+    color: var(--cream);
+  }
+  .hover-readout {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #F2EAE0;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    margin-bottom: 12px;
+  }
+  .counts-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .count-chip {
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 7px;
+    background: #FFFDF9;
+    font-size: 11px;
+  }
+  .count-chip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-weight: 800;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid var(--ink);
+    flex-shrink: 0;
+  }
+  .count-chip-name {
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .solver-note {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1.5px dashed #C7B9AA;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .solver-note strong { color: var(--ink); }
+
+  /* Charts Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .chart-card {
+    background: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 20px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+  .chart-sub { margin: 0 0 16px; font-size: 13px; color: var(--ink-muted); }
+  .chart-svg { width: 100%; height: auto; display: block; }
+
+  /* Rules + Utility Grid (Pine Band) */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 44px;
+  }
+  .flat-card {
+    background: var(--cream);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .rule-num {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--butter);
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .flat-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .flat-card p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+
+  .utility-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .utility-card {
+    background: #23533F;
+    color: var(--cream);
+    border: 2px solid #0E261C;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: 4px 4px 0 #0E261C;
+  }
+  .utility-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--butter);
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 10px;
+  }
+  .utility-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+  .utility-card p { margin: 0; font-size: 13.5px; color: #D7EDE0; }
+
+  /* Submit PR Band */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .code-box {
+    background: var(--ink);
+    color: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .code-box pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 36px 0;
+    font-size: 13.5px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-weight: 700;
+  }
+  .footer-links a:hover { color: var(--butter); }
+
+  /* Stream Mode (clean OBS capture layout) */
+  body.stream-mode .band-hero,
+  body.stream-mode .band-mint,
+  body.stream-mode .band-pine,
+  body.stream-mode .band-butter,
+  body.stream-mode footer { display: none; }
+  body.stream-mode .band-cream { padding: 24px 0 36px; border-bottom: none; }
+  body.stream-mode .container { max-width: 1440px; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .hero-grid,
+    .arena-grid,
+    .charts-grid { grid-template-columns: 1fr; }
+    .rules-grid,
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .utility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 620px) {
+    .container { padding: 0 16px; }
+    .band { padding: 44px 0; }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rules-grid,
+    .utility-grid,
+    .steps-grid { grid-template-columns: 1fr; }
+    .counts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-actions .btn-stream { display: none; }
+    table.lb .col-hide-sm { display: none; }
+    .model-name { white-space: normal; }
+    .util-cell { min-width: 92px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span><span class="live-dot"></span>GINGERBREAD BENCH ARENA</span>
+    <span>CURRENT SOTA: <code id="ticker-sota">78.05% UTIL / 21.95% WASTE</code></span>
+    <span>FIXED DOMAIN: <code>R = 10.70 cm · 2 &le; n_i &le; 6</code></span>
+    <span>EXACT-Q SAT VERIFIED ON EVERY PR</span>
+  </div>
+</div>
+
+<header class="nav-wrap">
+  <div class="container nav">
+    <a class="brand" href="#">
+      <span class="brand-mark">GB</span>
+      <span>Gingerbread Bench</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#arena">Leaderboard</a>
+      <a href="#charts">Benchmarks</a>
+      <a href="#rules">Rules &amp; Utility</a>
+      <a href="#submit">Submit PR</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-cream btn-sm btn-stream" id="btn-stream-mode" aria-pressed="false">Stream View</button>
+      <a class="btn btn-butter btn-sm" href="#submit">Submit Model</a>
+    </div>
+  </div>
+</header>
+
+<section class="band band-hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill pill-pine">NON-CONVEX 2D NESTING · AI ARENA</span>
+      <h1 class="hero-title">Waste out.<br/>Cookies in.</h1>
+      <p class="hero-lead">
+        Pack 10 calibrated non-convex cookie cutters into one real hand-rolled dough sheet.
+        No reflections, strict balance quotas, and machine-checked exact-rational non-overlap proofs on every submission.
+      </p>
+      <div class="hero-kpis">
+        <div class="kpi">
+          <div class="kpi-val" id="hero-util">—</div>
+          <div class="kpi-lbl">Top Utilization</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="hero-waste">—</div>
+          <div class="kpi-lbl">Min Waste</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="hero-pieces">—</div>
+          <div class="kpi-lbl">Verified Cookies</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="hero-models">—</div>
+          <div class="kpi-lbl">Verified Models</div>
+        </div>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-pine" href="#arena">Inspect Leaderboard</a>
+        <a class="btn btn-butter" href="#submit">Submit via GitHub PR</a>
+        <a class="btn btn-cream" href="../paper/gingerbread_bench.pdf">Read Paper PDF</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-card-head">
+        <div>
+          <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
+          <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
+        </div>
+        <span class="pill pill-butter">Q-SAT PROVED</span>
+      </div>
+      <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="band band-cream" id="arena">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="pill pill-mint">LIVE VERIFIED LEADERBOARD</span>
+        <h2 class="section-title">Model Arena &amp; Dough Inspector</h2>
+        <p class="section-sub">Click any model row to inspect its exact verified SE(2) cookie layout, run the stamping animation, or check per-shape copy counts.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group" id="category-filters" role="group" aria-label="Filter models by category">
+        <button type="button" class="filter-chip active" data-cat="all">All</button>
+        <button type="button" class="filter-chip" data-cat="frontier">Frontier</button>
+        <button type="button" class="filter-chip" data-cat="open-weights">Open Weights</button>
+        <button type="button" class="filter-chip" data-cat="baseline">Baseline</button>
+      </div>
+      <div class="filter-group" id="sort-controls" role="group" aria-label="Sort leaderboard">
+        <button type="button" class="filter-chip active" data-sort="util">Sort: Utilization</button>
+        <button type="button" class="filter-chip" data-sort="gap">Sort: Min Gap</button>
+        <button type="button" class="filter-chip" data-sort="pieces">Sort: Pieces</button>
+      </div>
+    </div>
+
+    <div class="arena-grid">
+      <div class="card">
+        <div class="lb-table-wrap">
+          <table class="lb">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Model</th>
+                <th>Utilization</th>
+                <th>Waste</th>
+                <th class="col-hide-sm">Area</th>
+                <th class="col-hide-sm">N</th>
+                <th class="col-hide-sm">Gap</th>
+                <th class="col-hide-sm">Proof</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-open-banner" id="empty-open-banner">
+          <strong>No open-weights submission merged yet.</strong>
+          <p style="margin:6px 0 14px; font-size:13.5px; color:var(--ink-muted);">
+            Run Qwen, DeepSeek, Llama, Gemma, or a classical OR solver under the fixed ruleset and claim the #1 open-weights spot via PR.
+          </p>
+          <a class="btn btn-butter btn-sm" href="#submit">Open First Open-Weights PR</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="inspector-body">
+          <div class="inspector-head">
+            <div>
+              <h3 class="inspector-title" id="insp-name">—</h3>
+              <div class="hero-card-sub" id="insp-meta">—</div>
+            </div>
+            <span class="pill pill-pine" id="insp-util-pill">—</span>
+          </div>
+
+          <svg id="insp-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Interactive dough sheet inspector"></svg>
+
+          <div class="inspector-controls">
+            <button type="button" class="toggle-btn" id="btn-animate">&#9654; Stamp Sequence</button>
+            <button type="button" class="toggle-btn active" id="btn-hatch">Restteig Hatch</button>
+            <button type="button" class="toggle-btn" id="btn-labels">Shape IDs</button>
+            <button type="button" class="toggle-btn" id="btn-reset">Show All</button>
+          </div>
+
+          <div class="hover-readout" id="hover-readout">
+            <span>Hover a cookie to inspect exact SE(2) pose</span>
+            <span id="insp-gap-readout">—</span>
+          </div>
+
+          <div class="counts-grid" id="counts-grid"></div>
+
+          <div class="solver-note" id="solver-note"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-mint" id="charts">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="pill">BENCHMARK ANALYTICS</span>
+        <h2 class="section-title">Utilization, Frontier Progress &amp; Mix</h2>
+        <p class="section-sub">Every chart is computed directly from verified raw placements on the fixed 362.93 cm&sup2; empirical sheet.</p>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3 class="chart-title">Verified Dough Utilization by Model</h3>
+        <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough (Restteig).</p>
+        <svg id="chart-bars" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Model utilization bar chart"></svg>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Waste Reduction Frontier</h3>
+        <p class="chart-sub">Progression from axis-aligned kitchen stamping (58.9%) to strict Arena SOTA (21.95%).</p>
+        <svg id="chart-frontier" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Waste reduction frontier chart"></svg>
+      </div>
+
+      <div class="chart-card full">
+        <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
+        <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Engel, Hahn, Schwein) while using slim concave shapes (Zuckerstange, Glocke) to seal pockets.</p>
+        <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-pine" id="rules">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="pill pill-butter">IMMUTABLE RULESET</span>
+        <h2 class="section-title">Six Fixed Constraints. Zero Loopholes.</h2>
+        <p class="section-sub">Every submission is evaluated from raw (shape, x, y, &theta;) coordinates. Self-reported scores are ignored.</p>
+      </div>
+    </div>
+
+    <div class="rules-grid">
+      <div class="flat-card">
+        <div class="rule-num">01</div>
+        <h3>Minimize Dough Waste</h3>
+        <p>Primary score is waste &rho; = 1 &minus; &Sigma;A_i / A(&Omega;), equivalently utilization &eta; = 100 &minus; &rho;. Piece count is secondary.</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">02</div>
+        <h3>Fixed Empirical Dough</h3>
+        <p>K = 6 polar Fourier contour extracted from a real hand-rolled sheet (IMG_0777) at R = 10.70 cm (362.9326 cm&sup2; exact Parseval area).</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">03</div>
+        <h3>Balanced Quotas (2&ndash;6)</h3>
+        <p>Every one of the 10 calibrated cutters must appear at least 2 times and at most 6 times. No spamming a single convenient shape.</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">04</div>
+        <h3>Continuous Rigid SE(2)</h3>
+        <p>Free translation (x, y) and continuous rotation &theta; &isin; [&minus;2&pi;, 2&pi;]. Reflections are forbidden (physical single-sided steel cutters).</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">05</div>
+        <h3>Exact Edge Clearances</h3>
+        <p>Every cookie pair requires exact polygon distance &ge; 0.10 mm; every polygon edge requires &ge; 0.20 mm clearance to all 320 contour segments.</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">06</div>
+        <h3>Exact-Q SAT + Lean 4</h3>
+        <p>Each valid layout is ear-clip triangulated and proved pairwise disjoint via exact rational hyperplanes in Q&sup3; (zero floating-point trust).</p>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top: 8px;">
+      <div>
+        <span class="pill pill-mint">PRACTICAL UTILITY</span>
+        <h2 class="section-title">Why Irregular 2D Nesting Matters Beyond Baking</h2>
+        <p class="section-sub">The exact math behind minimizing gingerbread scrap solves high-stakes industrial cutting and AI evaluation problems.</p>
+      </div>
+    </div>
+
+    <div class="utility-grid">
+      <div class="utility-card">
+        <span class="utility-tag">NATURAL HIDES</span>
+        <h3>Leather &amp; Upholstery</h3>
+        <p>Automotive and footwear cutters nest non-convex panels inside organic, defect-bounded hide contours identical in structure to our empirical Fourier sheet.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">AEROSPACE &amp; METAL</span>
+        <h3>CFRP Plies &amp; Laser Cutting</h3>
+        <p>Carbon-fiber prepreg and titanium sheet nesting cannot mirror oriented plies (rigid SE(2) only) and saves millions per 2&ndash;4% scrap reduction.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">FOOD &amp; TEXTILES</span>
+        <h3>High-Volume Die Stamping</h3>
+        <p>Industrial biscuit lines, foam gaskets, and apparel markers face strict kit-ratio quotas (analogous to 2 &le; n_i &le; 6) on finite material webs.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">AI EVALUATION</span>
+        <h3>Contamination-Free &exist;R Eval</h3>
+        <p>Built from freshly photographed geometry, non-convex packing is &exist;R-complete: models must write real geometric solvers and pass exact rational verification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-butter" id="submit">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="pill pill-pine">OPEN BENCHMARK SUBMISSIONS</span>
+        <h2 class="section-title">Submit Any Model via GitHub PR</h2>
+        <p class="section-sub">Frontier models, open-weights models (Qwen, DeepSeek, Llama, Gemma, Mistral), and classical OR solvers compete on equal footing.</p>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="flat-card">
+        <div class="rule-num">1</div>
+        <h3>Generate SE(2) Placements</h3>
+        <p>Have your model design or run a solver outputting <code>[shape, x, y, theta]</code> poses inside <code>submissions/&lt;org&gt;/&lt;model&gt;/submission.json</code>.</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">2</div>
+        <h3>Run Exact-Q Verifier</h3>
+        <p>Validate geometry, 320-segment boundary clearance, copy quotas, and exact rational SAT proofs locally in ~1 second.</p>
+      </div>
+      <div class="flat-card">
+        <div class="rule-num">3</div>
+        <h3>Open Pull Request</h3>
+        <p>GitHub Actions automatically re-verifies every placement from scratch and rebuilds this Arena leaderboard on merge.</p>
+      </div>
+    </div>
+
+    <div class="code-box">
+      <pre id="cli-snippet">python3 src/gingerbread_bench/verify_submission.py submissions/&lt;org&gt;/&lt;model&gt;/submission.json
+python3 src/gingerbread_bench/verify_submission.py --all
+python3 src/gingerbread_bench/build_site.py</pre>
+      <button type="button" class="btn btn-butter btn-sm" id="btn-copy-cli">Copy Commands</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <strong>Gingerbread Bench</strong> &middot; Calibrated Empirical Non-Convex 2D Nesting Arena &middot; MIT License
+    </div>
+    <div class="footer-links">
+      <a href="../submissions/README.md">Submission Schema</a>
+      <a href="../paper/gingerbread_bench.pdf">Paper (PDF)</a>
+      <a href="../lean/GingerbreadBench.lean">Lean 4 Spec</a>
+      <a href="../METHODOLOGY.md">Methodology</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const DATA = __ARENA_DATA_JSON__;
+
+const state = {
+  category: "all",
+  sortBy: "util",
+  selectedSlug: DATA.submissions[0].model.slug,
+  showHatch: true,
+  showLabels: false,
+  visibleCount: null,
+  animTimer: null,
+};
+
+function transformPoly(verts, tx, ty, th) {
+  const c = Math.cos(th);
+  const s = Math.sin(th);
+  return verts.map(([x, y]) => [x * c - y * s + tx, x * s + y * c + ty]);
+}
+
+function ptsToPath(pts) {
+  if (!pts.length) return "";
+  return "M" + pts.map(([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`).join("L") + "Z";
+}
+
+function renderDoughSVG(svgEl, submission, opts = {}) {
+  const { interactive = false, visibleCount = null, showHatch = true, showLabels = false } = opts;
+  const uid = svgEl.id || "svg";
+  const bndPath = ptsToPath(DATA.dough.boundary);
+  const pls = submission.placements;
+  const limit = visibleCount === null ? pls.length : Math.min(visibleCount, pls.length);
+
+  let html = `
+    <defs>
+      <pattern id="${uid}-hatch" width="0.55" height="0.55" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <line x1="0" y1="0" x2="0" y2="0.55" stroke="#8C4E1F" stroke-width="0.11" stroke-opacity="0.34" />
+      </pattern>
+    </defs>
+    <path d="${bndPath}" fill="#C9854B" stroke="#23150E" stroke-width="0.22" stroke-linejoin="round" />
+  `;
+
+  if (showHatch) {
+    html += `<path d="${bndPath}" fill="url(#${uid}-hatch)" pointer-events="none" />`;
+  }
+
+  for (let i = 0; i < limit; i++) {
+    const [nm, tx, ty, th] = pls[i];
+    const sh = DATA.shapes[nm];
+    const poly = transformPoly(sh.verts, tx, ty, th);
+    const d = ptsToPath(poly);
+    const deg = ((th * 180) / Math.PI).toFixed(1);
+    html += `
+      <g class="cookie-g" data-idx="${i}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg}">
+        <path d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" style="transition: opacity 0.12s ease;" />
+        ${showLabels ? `<text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.62" font-weight="800" fill="#23150E" font-family="JetBrains Mono, monospace" pointer-events="none">${i + 1}</text>` : ""}
+      </g>
+    `;
+  }
+
+  svgEl.innerHTML = html;
+
+  if (interactive) {
+    const readout = document.getElementById("hover-readout").firstElementChild;
+    svgEl.querySelectorAll(".cookie-g").forEach((g) => {
+      g.addEventListener("mouseenter", () => {
+        const p = g.querySelector("path");
+        p.setAttribute("stroke-width", "0.28");
+        readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.name} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+      });
+      g.addEventListener("mouseleave", () => {
+        const p = g.querySelector("path");
+        p.setAttribute("stroke-width", "0.13");
+        readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
+      });
+    });
+  }
+}
+
+function getSelectedSubmission() {
+  return DATA.submissions.find((s) => s.model.slug === state.selectedSlug) || DATA.submissions[0];
+}
+
+function renderHero() {
+  const best = DATA.submissions[0];
+  const m = best.metrics;
+  document.getElementById("ticker-sota").textContent = `${m.utilization_pct.toFixed(2)}% UTIL / ${m.waste_pct.toFixed(2)}% WASTE`;
+  document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
+  document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
+  document.getElementById("hero-pieces").textContent = String(m.n_pieces);
+  document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  document.getElementById("hero-card-model").textContent = `#1 ${best.model.name}`;
+  document.getElementById("hero-card-stats").textContent =
+    `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} cookies · gap ${(m.min_dist_cm * 10).toFixed(3)} mm`;
+  renderDoughSVG(document.getElementById("hero-svg"), best, {
+    interactive: false,
+    showHatch: true,
+    showLabels: false,
+  });
+}
+
+function renderLeaderboard() {
+  let rows = DATA.submissions.filter((s) => {
+    if (state.category === "all") return true;
+    return s.model.category === state.category;
+  });
+
+  rows = [...rows].sort((a, b) => {
+    if (state.sortBy === "gap") return b.metrics.min_dist_cm - a.metrics.min_dist_cm;
+    if (state.sortBy === "pieces") return b.metrics.n_pieces - a.metrics.n_pieces || a.metrics.waste_pct - b.metrics.waste_pct;
+    return a.metrics.waste_pct - b.metrics.waste_pct;
+  });
+
+  const tbody = document.getElementById("lb-body");
+  const emptyBanner = document.getElementById("empty-open-banner");
+  emptyBanner.classList.toggle("show", state.category === "open-weights" && rows.length === 0);
+
+  tbody.innerHTML = rows
+    .map((s) => {
+      const m = s.metrics;
+      const sel = s.model.slug === state.selectedSlug ? "selected" : "";
+      const rankClass = s.rank <= 3 ? `rank-${s.rank}` : "";
+      const catClass =
+        s.model.category === "open-weights"
+          ? "cat-open"
+          : s.model.category === "baseline"
+            ? "cat-baseline"
+            : "cat-frontier";
+      const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open" : s.model.category;
+      return `
+        <tr class="${sel}" data-slug="${s.model.slug}">
+          <td><span class="rank-badge ${rankClass}">${s.rank}</span></td>
+          <td>
+            <div class="model-name">${s.model.name}</div>
+            <div class="model-meta">
+              <span>${s.model.provider}</span>
+              <span class="cat-tag ${catClass}">${catLabel}</span>
+            </div>
+          </td>
+          <td class="util-cell">
+            <div class="util-num">${m.utilization_pct.toFixed(2)}%</div>
+            <div class="util-bar"><div class="util-bar-fill" style="width:${m.utilization_pct.toFixed(2)}%"></div></div>
+          </td>
+          <td class="mono nowrap">${m.waste_pct.toFixed(2)}%</td>
+          <td class="mono nowrap col-hide-sm">${m.figures_area_cm2.toFixed(1)}</td>
+          <td class="mono nowrap col-hide-sm">${m.n_pieces}</td>
+          <td class="mono nowrap col-hide-sm">${(m.min_dist_cm * 10).toFixed(2)} mm</td>
+          <td class="nowrap col-hide-sm"><span class="sat-pill">Q-SAT</span></td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll("tr").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      stopAnimation();
+      state.selectedSlug = tr.dataset.slug;
+      state.visibleCount = null;
+      renderLeaderboard();
+      renderInspector();
+    });
+  });
+}
+
+function renderInspector() {
+  const s = getSelectedSubmission();
+  const m = s.metrics;
+  document.getElementById("insp-name").textContent = s.model.name;
+  document.getElementById("insp-meta").textContent =
+    `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${m.tri_sat_certs.toLocaleString()} Q-SAT proofs`;
+  document.getElementById("insp-util-pill").textContent = `${m.utilization_pct.toFixed(2)}% UTIL`;
+  document.getElementById("insp-gap-readout").textContent =
+    `d_min ${(m.min_dist_cm * 10).toFixed(3)} mm · edge ${(m.min_edge_cm * 10).toFixed(3)} mm`;
+
+  renderDoughSVG(document.getElementById("insp-svg"), s, {
+    interactive: true,
+    visibleCount: state.visibleCount,
+    showHatch: state.showHatch,
+    showLabels: state.showLabels,
+  });
+
+  const countsGrid = document.getElementById("counts-grid");
+  countsGrid.innerHTML = DATA.shape_order
+    .map((nm) => {
+      const sh = DATA.shapes[nm];
+      const c = m.counts[nm];
+      return `
+        <div class="count-chip" title="${nm} (${sh.en}) · ${sh.area.toFixed(2)} cm² each">
+          <div class="count-chip-top">
+            <span class="swatch" style="background:${sh.color}"></span>
+            <span class="mono">&times;${c}</span>
+          </div>
+          <div class="count-chip-name">${nm}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  document.getElementById("solver-note").innerHTML =
+    `<strong>Solver:</strong> ${s.run.solver_summary}<br/><strong>Hardware:</strong> ${s.run.hardware} &middot; <strong>Submitted:</strong> ${s.run.submitted_date}`;
+}
+
+function stopAnimation() {
+  if (state.animTimer) {
+    clearInterval(state.animTimer);
+    state.animTimer = null;
+  }
+  const btn = document.getElementById("btn-animate");
+  btn.classList.remove("active");
+  btn.innerHTML = "&#9654; Stamp Sequence";
+}
+
+function startAnimation() {
+  const s = getSelectedSubmission();
+  stopAnimation();
+  state.visibleCount = 0;
+  const btn = document.getElementById("btn-animate");
+  btn.classList.add("active");
+  btn.textContent = "■ Stop";
+  renderInspector();
+  state.animTimer = setInterval(() => {
+    state.visibleCount += 1;
+    if (state.visibleCount >= s.placements.length) {
+      state.visibleCount = null;
+      stopAnimation();
+    }
+    renderInspector();
+  }, 115);
+}
+
+function renderBarsChart() {
+  const svg = document.getElementById("chart-bars");
+  const rows = DATA.submissions;
+  const padL = 192;
+  const padR = 58;
+  const padT = 18;
+  const rowH = 44;
+  const barW = 560 - padL - padR;
+  const height = padT + rows.length * rowH + 26;
+  svg.setAttribute("viewBox", `0 0 560 ${height}`);
+
+  let html = "";
+  [0, 25, 50, 75, 100].forEach((tick) => {
+    const x = padL + (tick / 100) * barW;
+    html += `<line x1="${x}" y1="${padT - 6}" x2="${x}" y2="${height - 24}" stroke="#D8CBBF" stroke-width="1" stroke-dasharray="3 3" />`;
+    html += `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}%</text>`;
+  });
+
+  rows.forEach((s, i) => {
+    const y = padT + i * rowH;
+    const u = s.metrics.utilization_pct;
+    const w = (u / 100) * barW;
+    const fill = i === 0 ? "#1B4332" : s.model.category === "baseline" ? "#9C8B7E" : "#2D6A4F";
+    const shortName = s.model.name.length > 24 ? s.model.name.slice(0, 23) + "…" : s.model.name;
+    html += `
+      <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
+      <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
+      <rect x="${padL}" y="${y + 4}" width="${w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
+      <text x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${u.toFixed(1)}%</text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderFrontierChart() {
+  const svg = document.getElementById("chart-frontier");
+  const hist = DATA.history;
+  const W = 560;
+  const H = 264;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const padL = 56;
+  const padR = 34;
+  const padT = 26;
+  const padB = 56;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxY = 66;
+  const minY = 14;
+
+  const xOf = (i) => padL + (i / Math.max(1, hist.length - 1)) * plotW;
+  const yOf = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
+
+  let html = "";
+  [20, 30, 40, 50, 60].forEach((tick) => {
+    const y = yOf(tick);
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DDD0C3" stroke-width="1" stroke-dasharray="3 3" />`;
+    html += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}%</text>`;
+  });
+
+  const pts = hist.map((d, i) => [xOf(i), yOf(d.waste)]);
+  const areaD =
+    `M${pts[0][0]},${padT + plotH} ` +
+    pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
+    ` L${pts[pts.length - 1][0]},${padT + plotH} Z`;
+  html += `<path d="${areaD}" fill="#F8D5C4" fill-opacity="0.55" />`;
+
+  const lineD = "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
+  html += `<path d="${lineD}" fill="none" stroke="#23150E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />`;
+
+  hist.forEach((d, i) => {
+    const [x, y] = pts[i];
+    const isFirst = i === 0;
+    const isLast = i === hist.length - 1;
+    const labelDy = isFirst ? -12 : isLast ? -13 : i % 2 === 0 ? -12 : 18;
+    const anchor = isFirst ? "start" : isLast ? "end" : "middle";
+    const lx = isFirst ? x + 4 : isLast ? x + 4 : x;
+    html += `
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 6.5 : 5}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
+      <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
+      <text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#23150E">${d.label}</text>
+      <text x="${x.toFixed(1)}" y="${padT + plotH + 32}" text-anchor="middle" font-size="9.5" fill="#5C473B">${d.n} pcs</text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderShapesChart() {
+  const svg = document.getElementById("chart-shapes");
+  const top3 = DATA.submissions.slice(0, 3);
+  const shapes = DATA.shape_order;
+  const W = 1120;
+  const H = 250;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const padL = 54;
+  const padR = 20;
+  const padT = 32;
+  const padB = 54;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const groupW = plotW / shapes.length;
+  const maxArea = 65;
+
+  let html = "";
+  // Legend
+  const modelFills = ["#1B4332", "#E07A5F", "#FFD166"];
+  top3.forEach((s, idx) => {
+    const lx = padL + idx * 215;
+    html += `
+      <rect x="${lx}" y="6" width="14" height="14" rx="4" fill="${modelFills[idx]}" stroke="#23150E" stroke-width="1.5" />
+      <text x="${lx + 20}" y="17" font-size="12" font-weight="800" fill="#23150E">#${s.rank} ${s.model.name}</text>
+    `;
+  });
+
+  [0, 20, 40, 60].forEach((tick) => {
+    const y = padT + ((maxArea - tick) / maxArea) * plotH;
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DDD0C3" stroke-width="1" stroke-dasharray="3 3" />`;
+    html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}</text>`;
+  });
+
+  shapes.forEach((nm, i) => {
+    const gx = padL + i * groupW + 10;
+    const bw = (groupW - 26) / top3.length;
+    const unitArea = DATA.shapes[nm].area;
+    top3.forEach((s, mIdx) => {
+      const cnt = s.metrics.counts[nm];
+      const totalA = cnt * unitArea;
+      const bh = (totalA / maxArea) * plotH;
+      const bx = gx + mIdx * (bw + 2);
+      const by = padT + plotH - bh;
+      html += `
+        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" />
+        <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${cnt}</text>
+      `;
+    });
+    const cx = padL + i * groupW + groupW / 2;
+    html += `
+      <text x="${cx.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${nm}</text>
+      <text x="${cx.toFixed(1)}" y="${padT + plotH + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function wireEvents() {
+  document.querySelectorAll("#category-filters .filter-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#category-filters .filter-chip").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.category = btn.dataset.cat;
+      renderLeaderboard();
+    });
+  });
+
+  document.querySelectorAll("#sort-controls .filter-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#sort-controls .filter-chip").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.sortBy = btn.dataset.sort;
+      renderLeaderboard();
+    });
+  });
+
+  document.getElementById("btn-animate").addEventListener("click", () => {
+    if (state.animTimer) {
+      stopAnimation();
+      state.visibleCount = null;
+      renderInspector();
+    } else {
+      startAnimation();
+    }
+  });
+
+  document.getElementById("btn-hatch").addEventListener("click", (e) => {
+    state.showHatch = !state.showHatch;
+    e.currentTarget.classList.toggle("active", state.showHatch);
+    renderInspector();
+  });
+
+  document.getElementById("btn-labels").addEventListener("click", (e) => {
+    state.showLabels = !state.showLabels;
+    e.currentTarget.classList.toggle("active", state.showLabels);
+    renderInspector();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    stopAnimation();
+    state.visibleCount = null;
+    renderInspector();
+  });
+
+  const streamBtn = document.getElementById("btn-stream-mode");
+  streamBtn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("stream-mode");
+    streamBtn.setAttribute("aria-pressed", String(on));
+    streamBtn.textContent = on ? "Exit Stream View" : "Stream View";
+  });
+
+  const copyBtn = document.getElementById("btn-copy-cli");
+  copyBtn.addEventListener("click", async () => {
+    const text = document.getElementById("cli-snippet").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy Commands"; }, 1800);
+    } catch {
+      copyBtn.textContent = "Select & Copy";
+    }
+  });
+}
+
+renderHero();
+renderLeaderboard();
+renderInspector();
+renderBarsChart();
+renderFrontierChart();
+renderShapesChart();
+wireEvents();
+</script>
+</body>
+</html>
+"""
+
+
+def build_site(output_path: Path | None = None, run_sat: bool = True, check_only: bool = False) -> Path:
+    payload = build_payload(run_sat=run_sat)
+    data_json = json.dumps(payload, separators=(",", ":"))
+    html = HTML_TEMPLATE.replace("__ARENA_DATA_JSON__", data_json)
+    out = output_path or (ROOT / "docs" / "index.html")
+    if not check_only:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build Gingerbread Bench Arena site.")
+    parser.add_argument("--out", type=Path, default=None, help="Output HTML path (default: docs/index.html).")
+    parser.add_argument("--check", action="store_true", help="Verify submissions and template render without writing.")
+    parser.add_argument("--skip-sat", action="store_true", help="Skip exact-Q SAT (local UI iteration only).")
+    args = parser.parse_args()
+
+    out = build_site(output_path=args.out, run_sat=not args.skip_sat, check_only=args.check)
+    if args.check:
+        print("Arena site check PASSED.")
+    else:
+        size_kb = out.stat().st_size / 1024.0
+        print(f"Built {out} ({size_kb:.1f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

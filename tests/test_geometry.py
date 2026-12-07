@@ -116,9 +116,20 @@ def test_benchmark_results_strict():
     assert cert["n_cookies"] == data["full_sheet"]["n_pieces"]
 
 
+def test_arena_submissions():
+    from gingerbread_bench.verify_submission import verify_all_submissions
+
+    subs = verify_all_submissions(run_sat=True)
+    assert len(subs) >= 5, f"Expected >=5 Arena submissions, found {len(subs)}"
+    for r in subs:
+        assert r.ok, f"Submission failed ({r.path}): {r.errors}"
+        assert r.sat_verified is True
+
+
 if __name__ == "__main__":
     test_calibrated_1_3_scale()
     test_dough_area_formulas()
     test_collision_detector()
     test_benchmark_results_strict()
+    test_arena_submissions()
     print("ALL AUDIT-HARDENED TESTS PASSED.")

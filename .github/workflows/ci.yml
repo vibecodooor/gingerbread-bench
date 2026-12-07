@@ -18,7 +18,11 @@ jobs:
         run: pip install numpy
       - name: Run geometry & benchmark verification suite
         run: python3 tests/test_geometry.py
+      - name: Verify all Arena submissions (geometry + exact-Q SAT)
+        run: python3 src/gingerbread_bench/verify_submission.py --all
       - name: Verify exact rational SAT primal certificate
         run: python3 src/gingerbread_bench/export_lean_cert.py
-      - name: Build interactive HTML visualization
-        run: python3 src/gingerbread_bench/build_viz.py
+      - name: Build interactive visualizations & Arena site
+        run: |
+          python3 src/gingerbread_bench/build_viz.py
+          python3 src/gingerbread_bench/build_site.py --check

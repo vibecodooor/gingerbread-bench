@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-We introduce \textbf{Gingerbread Bench}, an open Applied Mathematics benchmark for two-dimensional irregular non-convex complete-set nesting inside realistic, empirically measured organic domains. Both the ten non-convex cookie-cutter polygons and the hand-rolled gingerbread dough domain $\Omega_{\mathrm{emp}}$ are calibrated directly from overhead kitchen photography. We model hand-rolled dough as a $K=6$ polar Fourier contour ($0.94\%$ mean radial fit error) whose exact area follows in closed form from Parseval's identity, and compare it against symmetric Lam\'e superellipses ($p = 3.4$) and pure ellipses ($p = 2.0$). Under a balanced completeness constraint ($2 \le n_i \le 6$ copies of every cutter) and rigid $SE(2)$ cutting without reflection, a multi-agent Auto-Research loop combining zero-pad 2D FFT raster No-Fit Polygons, exact-vector micro-nudging, continuous global $SE(2)$ compaction, and area-maximizing shape substitution reduces relative dough waste on a fixed $362.9\,\mathrm{cm}^2$ sheet from $58.86\%$ (naive $0^\circ$ grid, $20$ cookies) to \textbf{$25.40\%$} (\textbf{$33$ cookies}, $74.60\%$ utilization). We formalize the problem in Lean~4 and generate an independently verified exact-rational separating-axis primal certificate ($457$ bounding-box and $46{,}068$ triangle-pair hyperplanes checked over $\mathbb{Q}$), alongside audit-hardened whole-polygon boundary verification.
+We introduce \textbf{Gingerbread Bench}, an open Applied Mathematics benchmark and model arena for two-dimensional irregular non-convex complete-set nesting inside realistic, empirically measured organic domains. Both the ten non-convex cookie-cutter polygons and the hand-rolled gingerbread dough domain $\Omega_{\mathrm{emp}}$ are calibrated directly from overhead kitchen photography. We model hand-rolled dough as a $K=6$ polar Fourier contour ($0.94\%$ mean radial fit error) whose exact area follows in closed form from Parseval's identity, and compare it against symmetric Lam\'e superellipses ($p = 3.4$) and pure ellipses ($p = 2.0$). Under a balanced completeness constraint ($2 \le n_i \le 6$ copies of every cutter) and rigid $SE(2)$ cutting without reflection, a multi-model Arena combining FFT raster No-Fit Polygons, continuous global $SE(2)$ compaction, multi-start simulated annealing, and signed-distance basin-hopping with legal piece swaps reduces relative dough waste on a fixed $362.93\,\mathrm{cm}^2$ sheet from $58.86\%$ (naive $0^\circ$ grid, $20$ cookies) to \textbf{$21.95\%$} (\textbf{$37$ cookies}, $78.05\%$ utilization, $283.27\,\mathrm{cm}^2$). We formalize the problem in Lean~4 and generate an independently verified exact-rational separating-axis primal certificate ($583$ bounding-box and $49{,}751$ triangle-pair hyperplanes checked over $\mathbb{Q}$ across all $666$ cookie pairs), alongside automated GitHub PR verification for open-weights and frontier models.
 \end{abstract}
 
 \section{Introduction}
@@ -114,32 +114,37 @@ subject to balanced completeness ($2 \le n_i \le 6$), whole-polygon interior con
 \paragraph{Bridge-Overhead Law.}
 Enforcing a dough bridge $d_{\min}$ between cuts creates a dead ribbon of area $\Delta A_{\mathrm{bridge}} \approx \frac{1}{2} d_{\min} \sum_{i,k} L_i$. Across $N \approx 30$ cookies ($\sum L_i \approx 450\,\mathrm{cm}$), a $1.5\,\mathrm{mm}$ bridge consumes $\approx 34\,\mathrm{cm}^2$ ($9.4\%$ of the sheet). Allowing flush blade contact recovers this area directly.
 
-\section{Multi-Agent Auto-Research Methodology and Audit Hardening}
-We run a reproducible hypothesis--experiment--verify--keep/discard loop combining:
+\section{Multi-Model Arena and Audit Hardening}
+We run a reproducible hypothesis--experiment--verify--keep/discard loop and open multi-model Arena combining:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Zero-Pad 2D FFT Raster NFP with Exact-Vector Micro-Nudging (Exp~01--04):} $0.68\,\mathrm{mm}$ grid, $60$ angles, contact-halo interlocking, and exact segment-distance micro-nudging, reaching $31$ cookies ($29.96\%$ waste).
-  \item \textbf{Independent Cross-Model Audit \& Global Continuous Refinement (Exp~09, Codex Astra):} An independent audit by \texttt{codex/gpt-6.2-astra} identified a subtle concave-boundary edge-grazing gap in vertex-only margin checks (fixed via exact whole-polygon edge-to-boundary distance) and applied joint continuous translation/rotation compaction over all placed cookies plus area-increasing substitutions to reach \textbf{$33$ cookies and $25.40\%$ waste}.
+  \item \textbf{Zero-Pad 2D FFT Raster NFP with Exact-Vector Micro-Nudging (Exp~01--04, Gemini~4 Neon):} $0.68\,\mathrm{mm}$ grid, $60$ angles, contact-halo interlocking, and exact segment-distance micro-nudging, reaching $31$ cookies ($29.96\%$ waste).
+  \item \textbf{Cross-Model Audit \& Global Continuous Compaction (Exp~09 \& Exp~11, Codex~GPT-6.2 Astra):} An independent audit identified concave-boundary edge grazing in vertex-only margin checks (fixed via exact whole-polygon edge-to-boundary distance) and applied global continuous $SE(2)$ compaction plus iterated shape-swap search, reaching $33$ cookies ($25.40\%$) and later $36$ cookies ($22.06\%$ waste, $282.88\,\mathrm{cm}^2$).
+  \item \textbf{Multi-Start C++ Simulated Annealing (Exp~10, Gemini~4 Carbon):} Continuous rigid-body relaxation and concave pocket insertion, reaching $37$ cookies ($24.47\%$ waste, $274.14\,\mathrm{cm}^2$).
+  \item \textbf{SDF Basin-Hopping with Exhaustive Area-Gaining Swaps (Exp~12, Claude~Fable~5.2):} Exhaustive legal single-piece substitutions (\texttt{Zuckerstange} $\to$ \texttt{Glocke} $\to$ \texttt{Tannenbaum}) paired with C signed-distance basin-hopping overlap repair, setting the verified Arena record at \textbf{$37$ cookies and $21.95\%$ waste ($78.05\%$ utilization, $283.27\,\mathrm{cm}^2$)}.
 \end{itemize}
 
 \section{Experimental Results and Domain Ablation}
-Table~\ref{tab:autoresearch} records the complete Auto-Research log on the fixed $362.9\,\mathrm{cm}^2$ empirical dough sheet ($23.4 \times 21.2\,\mathrm{cm}$). Figures~\ref{fig:compare} and~\ref{fig:conv} show the exact $33$-cookie optimum and convergence trajectory.
+Table~\ref{tab:autoresearch} records the complete Auto-Research and Arena log on the fixed $362.93\,\mathrm{cm}^2$ empirical dough sheet ($23.4 \times 21.2\,\mathrm{cm}$). Figures~\ref{fig:compare} and~\ref{fig:conv} show the exact $37$-cookie Arena optimum and convergence trajectory.
 
 \begin{table}[h]
 \centering
-\caption{Auto-Research experiment log on the fixed \texttt{IMG\_0777} dough sheet ($A_{\mathrm{Teig}} = 362.9\,\mathrm{cm}^2$, $2 \le n_i \le 6$).}
+\caption{Auto-Research and Arena log on the fixed \texttt{IMG\_0777} dough sheet ($A_{\mathrm{Teig}} = 362.93\,\mathrm{cm}^2$, $2 \le n_i \le 6$).}
 \label{tab:autoresearch}
 \small
 \begin{tabular}{@{}rlrrrrl@{}}
 \toprule
-Exp & Method / Hypothesis & $N$ & Waste $\rho$ (\%) & $\Delta\rho$ & $d_{\min}$ (mm) & Status \\
+Exp & Method / Model & $N$ & Waste $\rho$ (\%) & $\Delta\rho$ & $d_{\min}$ (mm) & Status \\
 \midrule
 00 & Naive $0^\circ$ row-grid baseline ($3\,\mathrm{mm}$ hand gap) & 20 & $58.86$ & ---      & $3.02$ & \texttt{keep} \\
 01 & Interlocked packing with $1.5\,\mathrm{mm}$ bridge            & 26 & $42.13$ & $-16.74$ & $1.51$ & \texttt{keep} \\
 02 & Edge-to-edge contact ($d_{\min} = 0.1\,\mathrm{mm}$), 30 ang. & 30 & $32.23$ & $-9.90$  & $0.10$ & \texttt{keep} \\
 03 & Contact-halo interlocking (60 angles, $6^\circ$)              & 30 & $32.01$ & $-0.22$  & $0.11$ & \texttt{keep} \\
-04 & Jigsaw \& wall-radius portfolio (\texttt{wall\_rad})          & 31 & $29.96$ & $-2.05$  & $0.10$ & \texttt{keep} \\
+04 & Jigsaw \& wall-radius portfolio (Gemini~4 Neon)               & 31 & $29.96$ & $-2.05$  & $0.10$ & \texttt{keep} \\
 05--08 & Local compaction \& Max-Void LNS checks                   & 31 & $29.96$ & $+0.00$  & $0.10$ & \texttt{discard} \\
-09 & Global $SE(2)$ compaction + substitution (Codex Astra)        & \textbf{33} & \textbf{25.40} & \textbf{$-4.56$} & \textbf{0.11} & \texttt{keep} \\
+09 & Global $SE(2)$ compaction + substitution (Codex Astra v0.4)   & 33 & $25.40$ & $-4.56$  & $0.11$ & \texttt{keep} \\
+10 & Multi-start C++ SA + relaxation (Gemini~4 Carbon R1)          & 37 & $24.47$ & $-0.93$  & $0.10$ & \texttt{keep} \\
+11 & Iterated shape swaps + SE(2) polish (Codex Astra R3)          & 36 & $22.06$ & $-2.41$  & $0.10$ & \texttt{keep} \\
+12 & C SDF basin-hopping + area swaps (Claude~Fable~5.2)           & \textbf{37} & \textbf{21.95} & \textbf{$-0.11$} & \textbf{0.11} & \texttt{keep} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -147,27 +152,27 @@ Exp & Method / Hypothesis & $N$ & Waste $\rho$ (\%) & $\Delta\rho$ & $d_{\min}$ 
 \begin{figure}[h]
 \centering
 \input{figures/fig_packing_compare.tex}
-\caption{Exact calibrated placements on the empirical \texttt{IMG\_0777} hand-rolled dough sheet ($23.4 \times 21.2\,\mathrm{cm}$, $362.9\,\mathrm{cm}^2$). Yield rises from $20$ to $33$ cookies ($+65\%$), cutting waste from $58.86\%$ to $25.40\%$.}
+\caption{Exact calibrated placements on the empirical \texttt{IMG\_0777} hand-rolled dough sheet ($23.4 \times 21.2\,\mathrm{cm}$, $362.93\,\mathrm{cm}^2$). Yield rises from $20$ to $37$ cookies ($+85\%$), cutting waste from $58.86\%$ to $21.95\%$.}
 \label{fig:compare}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \input{figures/fig_convergence.tex}
-\caption{Auto-Research waste convergence across Experiments E0--E9, dropping below $30\%$ at E4 ($29.96\%$) and reaching $25.40\%$ at E9 via global continuous $SE(2)$ compaction and shape substitution.}
+\caption{Waste convergence across Experiments E0--E12, dropping below $30\%$ at E4 ($29.96\%$), $25\%$ at E10 ($24.47\%$), and $22\%$ at E12 ($21.95\%$, Claude~Fable~5.2).}
 \label{fig:conv}
 \end{figure}
 
 \begin{table}[h]
 \centering
-\caption{Same-area dough geometry ablation ($A_{\mathrm{Teig}} = 362.9\,\mathrm{cm}^2$, edge-to-edge contact, $2 \le n_i \le 6$).}
+\caption{Same-area dough geometry ablation ($A_{\mathrm{Teig}} = 362.93\,\mathrm{cm}^2$, edge-to-edge contact, $2 \le n_i \le 6$).}
 \label{tab:ablation}
 \small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Dough Domain $\Omega$ & Size ($B \times H$, cm) & $N$ & Cookie Area ($\mathrm{cm}^2$) & Waste $\rho$ (\%) & $d_{\min}$ (mm) \\
 \midrule
-\textbf{Empirical Hand-Rolled (\texttt{IMG\_0777})} & $23.4 \times 21.2$ & 33 & \textbf{270.8} & \textbf{25.40} & $0.11$ \\
+\textbf{Empirical Hand-Rolled (\texttt{IMG\_0777})} & $23.4 \times 21.2$ & \textbf{37} & \textbf{283.3} & \textbf{21.95} & $0.11$ \\
 Rounded Rectangle (Superellipse $p=3.4$)            & $22.4 \times 17.9$ & 34 & $250.1$ & $31.09$ & $0.13$ \\
 Pure Ellipse ($p=2.0$)                              & $24.0 \times 19.2$ & 33 & $249.7$ & $31.19$ & $0.10$ \\
 \bottomrule
@@ -177,13 +182,13 @@ Pure Ellipse ($p=2.0$)                              & $24.0 \times 19.2$ & 33 & 
 \section{Formal Verification in Lean 4}
 We provide a Lean~4 formalization (\texttt{lean/GingerbreadBench.lean}) covering $SE(2)$ poses, triangulated non-convex shapes, the Parseval Fourier dough domain, and three formal assurance tiers:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Primal Certificate (\texttt{CertifiedUpperBound}):} We prove inside Lean~4 (\texttt{separates\_implies\_disjoint}, zero \texttt{sorry}) that any strict separating line $(\mathbf{n}, c)$ between two triangles guarantees disjoint closed regions. Running \texttt{export\_lean\_cert.py} on our $33$-cookie optimum generates and independently verifies over exact rationals $\mathbb{Q}$ a complete certificate of \textbf{457 bounding-box} and \textbf{46,068 triangle-pair separating hyperplanes} (zero overlap proved over $\mathbb{Q}$, $528$ cookie pairs, whole-polygon edge margin $0.213\,\mathrm{mm} \ge 0.20\,\mathrm{mm}$).
+  \item \textbf{Primal Certificate (\texttt{CertifiedUpperBound}):} We prove inside Lean~4 (\texttt{separates\_implies\_disjoint}, zero \texttt{sorry}) that any strict separating line $(\mathbf{n}, c)$ between two triangles guarantees disjoint closed regions. Running \texttt{export\_lean\_cert.py} on our $37$-cookie Arena optimum generates and independently verifies over exact rationals $\mathbb{Q}$ a complete certificate of \textbf{583 bounding-box} and \textbf{49,751 triangle-pair separating hyperplanes} (zero overlap proved over $\mathbb{Q}$, $666$ cookie pairs, whole-polygon edge margin $0.212\,\mathrm{mm} \ge 0.20\,\mathrm{mm}$).
   \item \textbf{Discrete Grid Optimality (\texttt{IsGridOptimum}):} Exact optimality on a finite candidate set $\mathcal{C}$ via MILP branch-and-bound dual proof replay (VIPR/Farkas)~\cite{cheung2017vipr}.
   \item \textbf{Continuous Global Optimality (\texttt{IsGlobalOptimum}):} Remains open over $(\mathbb{R}^2 \times S^1)^N$ ($\exists\mathbb{R}$-complete), requiring spatial branch-and-bound with interval arithmetic~\cite{hales2017formal}.
 \end{enumerate}
 
-\section{Reproducibility and Open Benchmark Challenge}
-All code, calibrated contours, exact-rational certificates, Lean~4 files, LaTeX sources, and interactive animated visualizations are packaged in \texttt{gingerbread-bench}. We invite researchers and automated optimization systems to beat the verified $\rho = 25.40\%$ ($270.75\,\mathrm{cm}^2$, $33$ cookies) primal bound or establish a tight machine-checked dual lower bound $\rho_{\mathrm{LB}}$.
+\section{Practical Utility and Open PR Arena}
+Beyond festive baking, non-convex $SE(2)$ nesting inside an irregular organic boundary with kit-ratio quotas ($2 \le n_i \le 6$) is structurally isomorphic to leather hide nesting (automotive and footwear panels inside irregular organic hides), aerospace CFRP prepreg and laser sheet-metal cutting (oriented plies prohibiting reflections), and high-volume food/textile die stamping. Because both the polygons and empirical dough contour originate from newly captured kitchen photography and the decision problem is $\exists\mathbb{R}$-complete, Gingerbread Bench also serves as a contamination-free, machine-verifiable AI coding and optimization benchmark. All code, calibrated contours, exact-rational certificates, Lean~4 files, LaTeX sources, and the live Arena site (\texttt{docs/index.html}) are packaged in \texttt{gingerbread-bench}. Frontier models, open-weights models, and classical OR solvers can submit raw \texttt{placements} via pull request under \texttt{submissions/<org>/<model>/submission.json}, automatically verified over $\mathbb{Q}$ by GitHub Actions against the current $\rho = 21.95\%$ ($283.27\,\mathrm{cm}^2$, $37$ cookies) SOTA.
 
 \bibliographystyle{plain}
 \bibliography{references}

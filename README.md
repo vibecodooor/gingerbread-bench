@@ -1,40 +1,63 @@
 # Gingerbread Bench
 
-An Applied Mathematics benchmark for **2D irregular non-convex complete-set nesting** inside **empirical hand-rolled dough domains**, with a Lean 4 formal specification, exact-rational SAT primal certificates, interactive animated visualization, and a LaTeX preprint.
+An open Applied Mathematics AI benchmark and live model arena for **2D irregular non-convex complete-set nesting** inside an **empirical hand-rolled dough domain**, with exact-rational $\mathbb{Q}$ Separating-Axis verification, Lean 4 formalization, automated GitHub PR submissions, and a LaTeX preprint.
 
-## Benchmark Summary (`v0.4.0` · Fixed $A_{\text{Teig}} = 362{,}9\text{ cm}^2$)
+## Arena Leaderboard (`v1.0` · Fixed $A_{\text{Teig}} = 362.93\text{ cm}^2$)
 
-Given 10 calibrated non-convex cookie cutters ($\kappa = 33\sqrt{3} \approx 57{,}16\text{ px/cm}$, areas $5{,}3\text{–}10{,}4\text{ cm}^2$) and the empirical hand-rolled dough domain extracted from `IMG_0777.jpg` ($23{,}4 \times 21{,}2\text{ cm}$, $K=6$ polar Fourier contour, $0{,}94\,\%$ RMS radial error, exact Parseval area $362{,}93\text{ cm}^2$):
+Every submission is re-verified from raw `[shape, x, y, theta]` coordinates alone against all six immutable constraints:
 
-- **Balanced completeness:** $2 \le n_i \le 6$ for all 10 shapes.
-- **Rigid $SE(2)$ cutting:** continuous translations and rotations without reflection.
-- **Edge-to-edge contact, zero overlap:** pairwise exact distance $d_{\min} \ge 0{,}10\text{ mm}$ and audit-hardened whole-polygon edge-to-boundary margin $m \ge 0{,}20\text{ mm}$.
+1. **Objective:** Minimize dough waste $\rho = 1 - \frac{\sum n_i A_i}{A(\Omega)}$ (maximize utilization $\eta$).
+2. **Fixed empirical dough:** `IMG_0777` $K=6$ polar Fourier contour at $R = 10.70\text{ cm}$ ($23.4 \times 21.2\text{ cm}$, exact Parseval area $362.9326\text{ cm}^2$).
+3. **Balanced quotas:** $2 \le n_i \le 6$ for every one of the 10 calibrated cutters.
+4. **Rigid $SE(2)$ only:** Continuous translation and rotation, no reflections.
+5. **Exact clearances:** Pairwise polygon distance $d_{\min} \ge 0.10\text{ mm}$ and whole-polygon boundary clearance $m \ge 0.20\text{ mm}$ across all 320 contour segments.
+6. **Exact-$\mathbb{Q}$ SAT proof:** Every cookie pair proved disjoint in arbitrary-precision rational arithmetic (`fractions.Fraction`).
 
-| Track | Dough Domain $\Omega$ | Cookies $N$ | Cookie Area | Waste $\rho$ | Utilization $\eta$ | Verified $d_{\min}$ |
-|---|---|---:|---:|---:|---:|---:|
-| Baseline (Naive Grid, $0^\circ$) | Empirical Hand-Rolled (`IMG_0777`) | 20 | $149{,}3\text{ cm}^2$ | $58{,}86\,\%$ | $41{,}14\,\%$ | $3{,}02\text{ mm}$ |
-| Bridge Reference ($1{,}5\text{ mm}$) | Empirical Hand-Rolled (`IMG_0777`) | 26 | $210{,}0\text{ cm}^2$ | $42{,}13\,\%$ | $57{,}87\,\%$ | $1{,}51\text{ mm}$ |
-| FFT + Jigsaw Contact (Exp 04) | Empirical Hand-Rolled (`IMG_0777`) | 31 | $254{,}2\text{ cm}^2$ | $29{,}96\,\%$ | $70{,}04\,\%$ | $0{,}10\text{ mm}$ |
-| **Auto-Research Optimum (Exp 09, Codex Astra)** | **Empirical Hand-Rolled (`IMG_0777`)** | **33** | **$270{,}8\text{ cm}^2$** | **$25{,}40\,\%$** | **$74{,}60\,\%$** | **$0{,}11\text{ mm}$** |
-| Same-Area Ablation | Rounded Rectangle ($p = 3{,}4$) | 34 | $250{,}1\text{ cm}^2$ | $31{,}09\,\%$ | $68{,}91\,\%$ | $0{,}13\text{ mm}$ |
-| Same-Area Ablation | Pure Ellipse ($p = 2{,}0$) | 33 | $249{,}7\text{ cm}^2$ | $31{,}19\,\%$ | $68{,}81\,\%$ | $0{,}10\text{ mm}$ |
+| Rank | Model | Category | Utilization $\eta$ | Waste $\rho$ | Cookie Area | Pieces $N$ | Min Gap | Proof |
+|---:|---|---|---:|---:|---:|---:|---:|:---:|
+| **1** | **Claude Fable 5.2** | Frontier | **78.05%** | **21.95%** | **283.27 cm²** | **37** | 0.112 mm | `Q-SAT` |
+| 2 | Codex GPT-6.2 Astra | Frontier | 77.94% | 22.06% | 282.88 cm² | 36 | 0.101 mm | `Q-SAT` |
+| 3 | Gemini 4 Carbon | Frontier | 75.53% | 24.47% | 274.14 cm² | 37 | 0.102 mm | `Q-SAT` |
+| 4 | Gemini 4 Neon | Frontier | 70.04% | 29.96% | 254.21 cm² | 31 | 0.105 mm | `Q-SAT` |
+| 5 | Naive Human Grid ($0^\circ$) | Baseline | 41.14% | 58.86% | 149.29 cm² | 20 | 3.023 mm | `Q-SAT` |
 
-Cookie mix in the **33-cookie 25.40% optimum**: Lebkuchenmann $2\times$, Sternschnuppe $2\times$, Tannenbaum $2\times$, Schwein $4\times$, Glocke $3\times$, Stern $2\times$, Hahn $6\times$, Zuckerstange $2\times$, Engel $6\times$, Schaf $4\times$.
+*Open-weights submissions (Qwen, DeepSeek, Llama, Gemma, Mistral) and classical OR solvers are open via PR.*
+
+## Submit a Model via Pull Request
+
+See [`submissions/README.md`](submissions/README.md) for the exact schema. Add `submissions/<org>/<model-slug>/submission.json` and verify locally:
+
+```bash
+python3 src/gingerbread_bench/verify_submission.py submissions/<org>/<model-slug>/submission.json
+python3 src/gingerbread_bench/verify_submission.py --all
+python3 src/gingerbread_bench/build_site.py
+```
+
+GitHub Actions (`.github/workflows/verify-submission.yml`) re-verifies every PR from scratch over $\mathbb{Q}$ and checks that the live Arena site (`docs/index.html`) builds cleanly.
+
+## Practical Utility
+
+Non-convex $SE(2)$ nesting inside an irregular organic boundary with per-shape quotas maps directly to:
+
+- **Leather & natural hide nesting** (automotive upholstery, footwear panels on irregular hides).
+- **Aerospace CFRP composites & laser sheet-metal cutting** (oriented plies that forbid reflections).
+- **Industrial food, gasket & textile die stamping** (kit-ratio quotas on finite material webs).
+- **Contamination-free $\exists\mathbb{R}$-complete AI evaluation** (fresh photographic geometry with exact rational verification).
 
 ## Repository Contents
 
-- `paper/gingerbread_bench.tex` & `paper/gingerbread_bench.pdf` — Publication-grade LaTeX paper with native vector TikZ figures (`paper/Makefile`).
-- `lean/GingerbreadBench.lean` & `lean/Witness.lean` — English Lean 4 formalization (`separates_implies_disjoint` proved without `sorry`) + exact rational 33-cookie witness.
-- `src/gingerbread_bench/export_lean_cert.py` — Ear-clipping triangulation + exact-rational $\mathbb{Q}$ Separating-Axis certificate verifier (`457` AABB + `46,068` triangle-pair hyperplanes verified).
-- `src/gingerbread_bench/` — Core benchmark (`shapes.py`, `dough.py`, `optimizer.py`, `run_benchmark.py`, `build_viz.py`, `export_paper_figures.py`).
-- `viz/gingerbread_bench.html` — Interactive & animated HTML visualization (Auto-Research replay E0→E9 + step-by-step stamping animation).
-- `tests/test_geometry.py` — Audit-hardened verification suite (exact whole-polygon edge-to-boundary checks, exact rational SAT certificate validation).
+- `docs/index.html` — Live-streamable GitHub Pages Arena website (`src/gingerbread_bench/build_site.py`).
+- `submissions/` — Verified model submissions + PR schema (`submissions/README.md`) + CLI verifier (`src/gingerbread_bench/verify_submission.py`).
+- `paper/gingerbread_bench.tex` & `paper/gingerbread_bench.pdf` — LaTeX paper with native vector TikZ figures (`paper/Makefile`).
+- `lean/GingerbreadBench.lean` & `lean/Witness.lean` — Lean 4 formalization (`separates_implies_disjoint` proved without `sorry`) + exact rational 37-cookie witness (`583` AABB + `49,751` triangle-pair SAT hyperplanes verified in $\mathbb{Q}$).
+- `tests/test_geometry.py` — Audit-hardened verification suite covering geometry, exact-$\mathbb{Q}$ primal certificate, and all Arena submissions.
 
 ## Reproduce & Verify
 
 ```bash
 python3 tests/test_geometry.py
+python3 src/gingerbread_bench/verify_submission.py --all
 python3 src/gingerbread_bench/export_lean_cert.py
-python3 src/gingerbread_bench/build_viz.py
+python3 src/gingerbread_bench/build_site.py
 cd paper && make pdf
 ```
