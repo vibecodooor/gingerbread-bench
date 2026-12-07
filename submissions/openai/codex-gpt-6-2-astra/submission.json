@@ -13,7 +13,7 @@
   "run": {
     "submitted_date": "2026-12-07",
     "solver_summary": "Shape substitutions, spatial crossovers, and continuous SE(2) translation-rotation polishing adapted to exact v2.0 silhouettes.",
-    "hardware": "Apple M2 Ultra (Bobbles Base, 6 workers)",
+    "hardware": "Apple M2 Ultra (6 workers)",
     "harness": "Codex CLI",
     "seed_source": "adapted Astra layouts -> v2.0",
     "is_baseline": false

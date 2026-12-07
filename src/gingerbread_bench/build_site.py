@@ -814,14 +814,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .solver-note {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1.5px dashed #C7B9AA;
-    font-size: 12.5px;
-    color: var(--ink-muted);
-  }
-  .solver-note strong { color: var(--ink); }
 
   /* Charts Grid */
   .charts-grid {
@@ -1138,8 +1130,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
 
           <div class="counts-grid" id="counts-grid"></div>
-
-          <div class="solver-note" id="solver-note"></div>
         </div>
       </div>
     </div>
@@ -1541,9 +1531,6 @@ function renderInspector() {
       `;
     })
     .join("");
-
-  document.getElementById("solver-note").innerHTML =
-    `<strong>Solver:</strong> ${s.run.solver_summary}<br/><strong>Hardware:</strong> ${s.run.hardware} &middot; <strong>Submitted:</strong> ${s.run.submitted_date}`;
 }
 
 function stopAnimation() {

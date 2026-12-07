@@ -13,7 +13,7 @@
   "run": {
     "submitted_date": "2026-12-07",
     "solver_summary": "Zero-pad 2D FFT raster NFP + wall-solid jigsaw pocket portfolio + coordinate-descent SE(2) squeeze (v2.0 reference).",
-    "hardware": "Apple M2 Ultra (Bobbles Base, single-process Python/NumPy)",
+    "hardware": "Apple M2 Ultra (single-process Python/NumPy)",
     "harness": "src/gingerbread_bench/run_benchmark.py",
     "seed_source": "from scratch",
     "is_baseline": false

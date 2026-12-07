@@ -13,7 +13,7 @@
   "run": {
     "submitted_date": "2026-12-07",
     "solver_summary": "C signed-distance surrogate rebuilt for v2.0 polygons + joint L-BFGS relaxation + basin-hopping overlap repair + pool-based multiset ladder.",
-    "hardware": "Apple M2 Ultra (Bobbles Base, 6 workers, 353 s)",
+    "hardware": "Apple M2 Ultra (6 workers, 353 s)",
     "harness": "Claude Agent",
     "seed_source": "repaired v1 seeds -> v2.0",
     "is_baseline": false

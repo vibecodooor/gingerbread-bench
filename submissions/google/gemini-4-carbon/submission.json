@@ -13,7 +13,7 @@
   "run": {
     "submitted_date": "2026-12-07",
     "solver_summary": "C++17 convex-decomposition clearance fields, concavity-aware advancing-front pocket nesting, and continuous SE(2) relaxation on v2.0 silhouettes.",
-    "hardware": "Apple M2 Ultra (Bobbles Base, 6 workers)",
+    "hardware": "Apple M2 Ultra (6 workers)",
     "harness": "Antigravity",
     "seed_source": "v2.0 clean-room solver",
     "is_baseline": false
