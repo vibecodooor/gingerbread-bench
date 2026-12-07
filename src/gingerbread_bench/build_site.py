@@ -1127,7 +1127,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="inspector-controls">
             <button type="button" class="toggle-btn" id="btn-animate">&#9654; Stamp Sequence</button>
             <button type="button" class="toggle-btn active" id="btn-iced">Iced Cookies</button>
-            <button type="button" class="toggle-btn active" id="btn-hatch">Restteig Hatch</button>
+            <button type="button" class="toggle-btn active" id="btn-hatch">Scrap Dough Hatch</button>
             <button type="button" class="toggle-btn" id="btn-labels">Shape IDs</button>
             <button type="button" class="toggle-btn" id="btn-reset">Show All</button>
           </div>
@@ -1159,7 +1159,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="charts-grid">
       <div class="chart-card">
         <h3 class="chart-title">Verified Dough Utilization by Model</h3>
-        <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough (Restteig).</p>
+        <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough.</p>
         <svg id="chart-bars" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Model utilization bar chart"></svg>
       </div>
 
@@ -1171,7 +1171,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div class="chart-card full">
         <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
-        <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Engel, Hahn, Schwein) while using slim concave shapes (Zuckerstange, Glocke) to seal pockets.</p>
+        <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
         <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
       </div>
     </div>
@@ -1411,7 +1411,7 @@ function renderDoughSVG(svgEl, submission, opts = {}) {
     svgEl.querySelectorAll(".cookie-g").forEach((g) => {
       g.addEventListener("mouseenter", () => {
         g.style.opacity = "0.86";
-        readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.name} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+        readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
       });
       g.addEventListener("mouseleave", () => {
         g.style.opacity = "1";
@@ -1531,12 +1531,12 @@ function renderInspector() {
       const sh = DATA.shapes[nm];
       const c = m.counts[nm];
       return `
-        <div class="count-chip" title="${nm} (${sh.en}) · ${sh.area.toFixed(2)} cm² each">
+        <div class="count-chip" title="${sh.en} · ${sh.area.toFixed(2)} cm² each">
           <div class="count-chip-top">
             <span class="swatch" style="background:${sh.color}"></span>
             <span class="mono">&times;${c}</span>
           </div>
-          <div class="count-chip-name">${nm}</div>
+          <div class="count-chip-name">${sh.en}</div>
         </div>
       `;
     })
@@ -1717,7 +1717,7 @@ function renderShapesChart() {
     });
     const cx = padL + i * groupW + groupW / 2;
     html += `
-      <text x="${cx.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${nm}</text>
+      <text x="${cx.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${DATA.shapes[nm].en}</text>
       <text x="${cx.toFixed(1)}" y="${padT + plotH + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
     `;
   });
