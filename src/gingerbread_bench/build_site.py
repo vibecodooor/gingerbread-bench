@@ -448,24 +448,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .btn-ghost:hover { background: var(--butter-soft); box-shadow: none; transform: none; }
 
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-pill);
-    padding: 4px 11px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    background: var(--cream);
+  /* Clean editorial kickers (no decorative pill clutter) */
+  .kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+  .band-pine .kicker { color: var(--butter); }
+  .status-text {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--pine);
+    white-space: nowrap;
+  }
+  .util-readout {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pine);
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .pill-pine { background: var(--pine); color: var(--cream); border-color: var(--pine); }
-  .pill-butter { background: var(--butter); color: var(--ink); }
-  .pill-mint { background: var(--mint); color: var(--ink); }
-  .pill-blush { background: var(--blush); color: var(--ink); }
 
   /* Band 1: Hero */
   .band {
@@ -693,19 +701,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
   .cat-tag {
-    font-size: 10px;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 2px 7px;
-    border-radius: var(--radius-pill);
-    border: 1.5px solid var(--ink);
-    background: var(--cream);
+    color: var(--ink-muted);
     white-space: nowrap;
   }
-  .cat-open { background: var(--mint); }
-  .cat-frontier { background: var(--blush); }
-  .cat-baseline { background: #E9E2D8; }
+  .cat-open { color: var(--pine-light); }
+  .cat-frontier { color: var(--ink-muted); }
+  .cat-baseline { color: #8A7668; }
 
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .util-cell { min-width: 112px; }
@@ -724,14 +730,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-right: 1.5px solid var(--ink);
   }
   .sat-pill {
-    display: inline-block;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: var(--radius-pill);
-    background: var(--mint);
-    border: 1.5px solid var(--ink);
+    color: var(--pine);
     white-space: nowrap;
   }
 
@@ -973,15 +975,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     box-shadow: 4px 4px 0 #0E261C;
   }
   .utility-tag {
-    display: inline-block;
+    display: block;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
-    color: var(--ink);
-    background: var(--butter);
-    padding: 3px 9px;
-    border-radius: var(--radius-pill);
-    margin-bottom: 10px;
+    letter-spacing: 0.08em;
+    color: var(--butter);
+    margin-bottom: 8px;
   }
   .utility-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
   .utility-card p { margin: 0; font-size: 13.5px; color: #D7EDE0; }
@@ -992,6 +992,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 22px;
+  }
+  .agent-prompt-card {
+    margin-top: 18px;
+    background: var(--cream);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 20px;
+  }
+  .agent-prompt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .agent-prompt-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .agent-prompt-head p { margin: 3px 0 0; font-size: 13px; color: var(--ink-muted); }
+  .agent-prompt-pre {
+    margin: 0;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: #F4EDE4;
+    border: 1.5px solid #D3C5B6;
+    font-family: var(--font-mono);
+    font-size: 12.2px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--ink);
   }
   .code-box {
     background: var(--ink);
@@ -1105,7 +1136,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <section class="band band-hero">
   <div class="container hero-grid">
     <div>
-      <span class="pill pill-pine">NON-CONVEX 2D NESTING · AI ARENA</span>
+      <span class="kicker">Non-Convex 2D Nesting &middot; AI Arena</span>
       <h1 class="hero-title">Waste out.<br/>Cookies in.</h1>
       <p class="hero-lead">
         Pack 10 calibrated non-convex cookie cutters into one real hand-rolled dough sheet.
@@ -1142,9 +1173,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
           <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="status-text">&#10003; Q-SAT</span>
           <button type="button" class="toggle-btn" id="btn-hero-replay" title="Replay cookie stamping animation">&#8635; Replay</button>
-          <span class="pill pill-butter">Q-SAT PROVED</span>
         </div>
       </div>
       <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
@@ -1156,7 +1187,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="container">
     <div class="section-head">
       <div>
-        <span class="pill pill-mint">LIVE VERIFIED LEADERBOARD</span>
+        <span class="kicker">Live Verified Leaderboard</span>
         <h2 class="section-title">Model Arena &amp; Dough Inspector</h2>
         <p class="section-sub">Click any model row to inspect its exact verified SE(2) cookie layout, run the stamping animation, or check per-shape copy counts.</p>
       </div>
@@ -1196,7 +1227,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="lb-footer-note">
           <span><strong>Unified ranking:</strong> Frontier, open-weights (Qwen, DeepSeek, Llama, Gemma), and OR solvers compete in the same leaderboard.</span>
-          <a class="pill pill-butter" href="#submit">+ Submit Model PR</a>
+          <a href="#submit" style="font-weight:800;color:var(--pine);text-decoration:underline;white-space:nowrap;">Submit a model PR &rarr;</a>
         </div>
       </div>
 
@@ -1207,7 +1238,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <h3 class="inspector-title" id="insp-name">—</h3>
               <div class="hero-card-sub" id="insp-meta">—</div>
             </div>
-            <span class="pill pill-pine" id="insp-util-pill">—</span>
+            <span class="util-readout" id="insp-util-pill">—</span>
           </div>
 
           <svg id="insp-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Interactive dough sheet inspector"></svg>
@@ -1237,16 +1268,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="container">
     <div class="section-head">
       <div>
-        <span class="pill">BENCHMARK ANALYTICS</span>
+        <span class="kicker">Benchmark Analytics</span>
         <h2 class="section-title">Utilization, Frontier Progress &amp; Mix</h2>
         <p class="section-sub">Every chart is computed directly from verified raw placements on the fixed 362.93 cm&sup2; empirical sheet.</p>
       </div>
+      <button type="button" class="btn btn-cream btn-sm" id="btn-replay-all-charts">&#9654; Animate All Charts</button>
     </div>
 
     <div class="charts-grid">
       <div class="chart-card">
-        <h3 class="chart-title">Verified Dough Utilization by Model</h3>
-        <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough.</p>
+        <div class="chart-head-row">
+          <div>
+            <h3 class="chart-title">Verified Dough Utilization by Model</h3>
+            <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough.</p>
+          </div>
+          <button type="button" class="toggle-btn" id="btn-replay-bars">&#9654; Replay</button>
+        </div>
         <svg id="chart-bars" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Model utilization bar chart"></svg>
       </div>
 
@@ -1256,8 +1293,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <h3 class="chart-title">Waste Reduction Frontier</h3>
             <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <span class="pill pill-butter mono" id="frontier-live-pill">22.47% WASTE</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="status-text" id="frontier-live-pill">22.47% WASTE</span>
             <button type="button" class="toggle-btn" id="btn-replay-frontier">&#9654; Replay</button>
           </div>
         </div>
@@ -1265,8 +1302,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div class="chart-card full">
-        <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
-        <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
+        <div class="chart-head-row">
+          <div>
+            <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
+            <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
+          </div>
+          <button type="button" class="toggle-btn" id="btn-replay-shapes">&#9654; Replay</button>
+        </div>
         <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
       </div>
     </div>
@@ -1277,7 +1319,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="container">
     <div class="section-head">
       <div>
-        <span class="pill pill-butter">IMMUTABLE RULESET</span>
+        <span class="kicker">Immutable Ruleset</span>
         <h2 class="section-title">Six Fixed Constraints. Zero Loopholes.</h2>
         <p class="section-sub">Every submission is evaluated from raw (shape, x, y, &theta;) coordinates. Self-reported scores are ignored.</p>
       </div>
@@ -1318,7 +1360,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="section-head" style="margin-top: 8px;">
       <div>
-        <span class="pill pill-mint">PRACTICAL UTILITY</span>
+        <span class="kicker">Practical Utility</span>
         <h2 class="section-title">Why Irregular 2D Nesting Matters Beyond Baking</h2>
         <p class="section-sub">The exact math behind minimizing gingerbread scrap maps directly to high-stakes industrial cutting.</p>
       </div>
@@ -1326,17 +1368,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="utility-grid">
       <div class="utility-card">
-        <span class="utility-tag">NATURAL HIDES</span>
+        <span class="utility-tag">01 &middot; NATURAL HIDES</span>
         <h3>Leather &amp; Upholstery</h3>
         <p>Automotive and footwear cutters nest non-convex panels inside organic, defect-bounded hide contours identical in structure to our empirical Fourier sheet.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">AEROSPACE &amp; METAL</span>
+        <span class="utility-tag">02 &middot; AEROSPACE &amp; METAL</span>
         <h3>CFRP Plies &amp; Laser Cutting</h3>
         <p>Carbon-fiber prepreg and titanium sheet nesting cannot mirror oriented plies (rigid SE(2) only) and saves millions per 2&ndash;4% scrap reduction.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">FOOD &amp; TEXTILES</span>
+        <span class="utility-tag">03 &middot; FOOD &amp; TEXTILES</span>
         <h3>High-Volume Die Stamping</h3>
         <p>Industrial biscuit lines, foam gaskets, and apparel markers face strict kit-ratio quotas (analogous to 2 &le; n_i &le; 6) on finite material webs.</p>
       </div>
@@ -1344,7 +1386,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="section-head">
       <div>
-        <span class="pill pill-butter">WHY IT MEASURES REAL AI</span>
+        <span class="kicker">Why It Measures Real AI</span>
         <h2 class="section-title">What Makes This a Strong AI Benchmark</h2>
         <p class="section-sub">Unlike static QA or memorized coding puzzles, non-convex packing is &exist;R-complete and tests end-to-end engineering, algorithmic invention, and precision.</p>
       </div>
@@ -1352,22 +1394,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="eval-grid">
       <div class="utility-card">
-        <span class="utility-tag">ZERO CONTAMINATION</span>
+        <span class="utility-tag">01 &middot; ZERO CONTAMINATION</span>
         <h3>Fresh Real Geometry</h3>
         <p>Both the 10 cutter polygons and the empirical dough sheet come from freshly shot kitchen photographs&mdash;impossible to memorize from pretraining corpora.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">AGENTIC ENGINEERING</span>
+        <span class="utility-tag">02 &middot; AGENTIC ENGINEERING</span>
         <h3>No One-Shot Guessing</h3>
         <p>Reaching 77%+ utilization requires writing fast C/C++ geometry kernels, SDFs, L-BFGS, or basin-hopping, debugging edge bugs, and iterating under a compute budget.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">UNHACKABLE GRADING</span>
+        <span class="utility-tag">03 &middot; UNHACKABLE GRADING</span>
         <h3>Exact-Q Verification</h3>
         <p>Zero LLM-as-a-judge noise. A 1-second deterministic verifier checks all six rules from raw poses alone and proves non-overlap over exact rationals.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">NO SATURATION</span>
+        <span class="utility-tag">04 &middot; NO SATURATION</span>
         <h3>Continuous Headroom</h3>
         <p>Clean separation from naive stamping (41.5%) to heuristics (70.5%) to frontier models (75.7%&ndash;77.5%), with open room remaining toward 80%+.</p>
       </div>
@@ -1379,7 +1421,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="container">
     <div class="section-head">
       <div>
-        <span class="pill pill-pine">OPEN BENCHMARK SUBMISSIONS</span>
+        <span class="kicker">Open Benchmark Submissions</span>
         <h2 class="section-title">Submit Any Model via GitHub PR</h2>
         <p class="section-sub">Frontier models, open-weights models (Qwen, DeepSeek, Llama, Gemma, Mistral), and classical OR solvers compete on equal footing.</p>
       </div>
@@ -1408,6 +1450,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 python3 src/gingerbread_bench/verify_submission.py --all
 python3 src/gingerbread_bench/build_site.py</pre>
       <button type="button" class="btn btn-butter btn-sm" id="btn-copy-cli">Copy Commands</button>
+    </div>
+
+    <div class="agent-prompt-card">
+      <div class="agent-prompt-head">
+        <div>
+          <h3>Copy-Paste Instructions for Your Coding Agent</h3>
+          <p>Paste straight into Claude Code, Codex, Cursor, Aider, Antigravity, or any open-weights agent harness.</p>
+        </div>
+        <button type="button" class="btn btn-pine btn-sm" id="btn-copy-prompt">Copy Agent Prompt</button>
+      </div>
+      <pre class="agent-prompt-pre" id="agent-prompt-text">Solve Gingerbread Bench v2.0 and prepare a verified PR submission.
+
+1. Read `src/gingerbread_bench/shapes.py` (10 calibrated v2.0 polygons, total 10-set area 71.84 cm^2),
+   `src/gingerbread_bench/dough.py` (`ORGANIC_DOUGH` at fixed R = 10.70 cm, 362.9326 cm^2),
+   and `submissions/README.md`.
+2. Build and run a solver (C/C++/Rust/Python) to minimize dough waste (maximize area utilization)
+   under all six immutable rules:
+   - Fixed empirical dough `ORGANIC_DOUGH` at a = b = 10.70 cm
+   - Every one of the 10 shapes appears 2 <= n_i <= 6 times
+   - Rigid SE(2) poses `[shape_name, x, y, theta]` with -2*pi <= theta <= 2*pi (no reflections)
+   - Exact pairwise polygon clearance `poly_poly_min_dist >= 0.01 cm` (0.10 mm)
+   - Exact whole-polygon boundary clearance `exact_polygons_edge_margin(..., n_boundary=320) >= 0.02 cm` (0.20 mm)
+   - Current verified SOTA to beat: 22.47% waste (77.53% utilization, 281.38 cm^2)
+3. Write your best verified layout to `submissions/&lt;org&gt;/&lt;model-slug&gt;/submission.json` (schema_version "1.0").
+   Set `open_weights: true` and `category: "open-weights"` for open models (Qwen, DeepSeek, Llama, Gemma, etc.).
+4. Verify locally with exact-Q SAT and rebuild the Arena site:
+     python3 src/gingerbread_bench/verify_submission.py submissions/&lt;org&gt;/&lt;model-slug&gt;/submission.json
+     python3 src/gingerbread_bench/verify_submission.py --all
+     python3 src/gingerbread_bench/build_site.py
+5. Open a GitHub Pull Request with your submission file (do not modify `shapes.py`, `dough.py`, or `verify_submission.py`).</pre>
     </div>
   </div>
 </section>
@@ -1441,8 +1513,10 @@ const state = {
   visibleCount: null,
   animTimer: null,
   tourTimer: null,
+  barsRaf: null,
   frontierRaf: null,
-  chartsAnimated: false,
+  shapesRaf: null,
+  chartSeen: { bars: false, frontier: false, shapes: false },
 };
 
 function transformPoly(verts, tx, ty, th) {
@@ -1707,6 +1781,7 @@ function renderLeaderboard() {
             <div class="model-name">${s.model.name}</div>
             <div class="model-meta">
               <span>${s.model.provider}</span>
+              <span>&middot;</span>
               <span class="cat-tag ${catClass}">${catLabel}</span>
             </div>
           </td>
@@ -1718,7 +1793,7 @@ function renderLeaderboard() {
           <td class="mono nowrap col-hide-sm">${m.figures_area_cm2.toFixed(1)}</td>
           <td class="mono nowrap col-hide-sm">${m.n_pieces}</td>
           <td class="mono nowrap col-hide-sm">${(m.min_dist_cm * 10).toFixed(2)} mm</td>
-          <td class="nowrap col-hide-sm"><span class="sat-pill">Q-SAT</span></td>
+          <td class="nowrap col-hide-sm"><span class="sat-pill">&#10003; Q-SAT</span></td>
         </tr>
       `;
     })
@@ -1883,6 +1958,10 @@ function startFrontierTour() {
 }
 
 function renderBarsChart(animate = false) {
+  if (state.barsRaf) {
+    cancelAnimationFrame(state.barsRaf);
+    state.barsRaf = null;
+  }
   const svg = document.getElementById("chart-bars");
   const rows = DATA.submissions;
   const padL = 192;
@@ -1900,26 +1979,47 @@ function renderBarsChart(animate = false) {
     html += `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}%</text>`;
   });
 
+  const targets = [];
   rows.forEach((s, i) => {
     const y = padT + i * rowH;
     const u = s.metrics.utilization_pct;
     const w = (u / 100) * barW;
+    targets.push({ w, u, delay: i * 90 });
     const fill = i === 0 ? "#1B4332" : s.model.category === "baseline" ? "#9C8B7E" : "#2D6A4F";
     const shortName = s.model.name.length > 24 ? s.model.name.slice(0, 23) + "…" : s.model.name;
     html += `
       <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
       <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
-      <rect class="bar-anim" data-target-w="${w.toFixed(1)}" x="${padL}" y="${y + 4}" width="${animate && !REDUCED_MOTION ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 70}ms" />
-      <text x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${u.toFixed(1)}%</text>
+      <rect class="util-rect" x="${padL}" y="${y + 4}" width="${animate && !REDUCED_MOTION ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
+      <text class="util-lbl" x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${animate && !REDUCED_MOTION ? "0.0%" : u.toFixed(1) + "%"}</text>
     `;
   });
 
   svg.innerHTML = html;
-  if (animate && !REDUCED_MOTION) {
-    requestAnimationFrame(() => {
-      svg.querySelectorAll(".bar-anim").forEach((r) => r.setAttribute("width", r.dataset.targetW));
+  if (!animate || REDUCED_MOTION) return;
+
+  const rects = [...svg.querySelectorAll(".util-rect")];
+  const lbls = [...svg.querySelectorAll(".util-lbl")];
+  const start = performance.now();
+  const dur = 820;
+
+  function tick(now) {
+    let anyActive = false;
+    targets.forEach((tg, i) => {
+      const elapsed = now - start - tg.delay;
+      const p = Math.max(0, Math.min(1, elapsed / dur));
+      if (p < 1) anyActive = true;
+      const eased = 1 - Math.pow(1 - p, 3);
+      rects[i].setAttribute("width", (tg.w * eased).toFixed(1));
+      lbls[i].textContent = `${(tg.u * eased).toFixed(1)}%`;
     });
+    if (anyActive) {
+      state.barsRaf = requestAnimationFrame(tick);
+    } else {
+      state.barsRaf = null;
+    }
   }
+  state.barsRaf = requestAnimationFrame(tick);
 }
 
 function renderFrontierChart(animate = false) {
@@ -2074,6 +2174,10 @@ function renderFrontierChart(animate = false) {
 }
 
 function renderShapesChart(animate = false) {
+  if (state.shapesRaf) {
+    cancelAnimationFrame(state.shapesRaf);
+    state.shapesRaf = null;
+  }
   const svg = document.getElementById("chart-shapes");
   const top3 = DATA.submissions.slice(0, 3);
   const shapes = DATA.shape_order;
@@ -2107,6 +2211,7 @@ function renderShapesChart(animate = false) {
   });
 
   const baseY = padT + plotH;
+  const barsMeta = [];
   shapes.forEach((nm, i) => {
     const gx = padL + i * groupW + 10;
     const bw = (groupW - 26) / top3.length;
@@ -2117,11 +2222,13 @@ function renderShapesChart(animate = false) {
       const bh = (totalA / maxArea) * plotH;
       const bx = gx + mIdx * (bw + 2);
       const by = baseY - bh;
+      barsMeta.push({ bh, delay: i * 48 + mIdx * 55 });
       const initY = animate && !REDUCED_MOTION ? baseY : by;
       const initH = animate && !REDUCED_MOTION ? 0 : bh;
+      const initOp = animate && !REDUCED_MOTION ? 0 : 1;
       html += `
-        <rect class="bar-anim" data-target-y="${by.toFixed(1)}" data-target-h="${bh.toFixed(1)}" x="${bx.toFixed(1)}" y="${initY.toFixed(1)}" width="${bw.toFixed(1)}" height="${initH.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 35 + mIdx * 45}ms" />
-        <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${cnt}</text>
+        <rect class="shape-bar" x="${bx.toFixed(1)}" y="${initY.toFixed(1)}" width="${bw.toFixed(1)}" height="${initH.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" />
+        <text class="shape-cnt" x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E" opacity="${initOp}">${cnt}</text>
       `;
     });
     const cx = padL + i * groupW + groupW / 2;
@@ -2132,35 +2239,57 @@ function renderShapesChart(animate = false) {
   });
 
   svg.innerHTML = html;
-  if (animate && !REDUCED_MOTION) {
-    requestAnimationFrame(() => {
-      svg.querySelectorAll(".bar-anim").forEach((r) => {
-        r.setAttribute("y", r.dataset.targetY);
-        r.setAttribute("height", r.dataset.targetH);
-      });
+  if (!animate || REDUCED_MOTION) return;
+
+  const rects = [...svg.querySelectorAll(".shape-bar")];
+  const cnts = [...svg.querySelectorAll(".shape-cnt")];
+  const start = performance.now();
+  const dur = 680;
+
+  function tick(now) {
+    let anyActive = false;
+    barsMeta.forEach((bm, i) => {
+      const elapsed = now - start - bm.delay;
+      const p = Math.max(0, Math.min(1, elapsed / dur));
+      if (p < 1) anyActive = true;
+      // Gentle overshoot spring settle
+      const eased = 1 - Math.pow(1 - p, 3);
+      const curH = bm.bh * eased;
+      rects[i].setAttribute("y", (baseY - curH).toFixed(1));
+      rects[i].setAttribute("height", curH.toFixed(1));
+      cnts[i].setAttribute("opacity", p > 0.65 ? ((p - 0.65) / 0.35).toFixed(2) : "0");
     });
+    if (anyActive) {
+      state.shapesRaf = requestAnimationFrame(tick);
+    } else {
+      state.shapesRaf = null;
+    }
   }
+  state.shapesRaf = requestAnimationFrame(tick);
 }
 
 function setupScrollAnimations() {
   if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
-  const chartsEl = document.getElementById("charts");
-  if (!chartsEl) return;
+  const targets = [
+    { key: "bars", el: document.getElementById("chart-bars"), fn: () => renderBarsChart(true) },
+    { key: "frontier", el: document.getElementById("chart-frontier"), fn: () => renderFrontierChart(true) },
+    { key: "shapes", el: document.getElementById("chart-shapes"), fn: () => renderShapesChart(true) },
+  ];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting && !state.chartsAnimated && window.scrollY > 40) {
-          state.chartsAnimated = true;
-          renderBarsChart(true);
-          renderFrontierChart(true);
-          renderShapesChart(true);
-          observer.disconnect();
+        if (!entry.isIntersecting) return;
+        const hit = targets.find((t) => t.el === entry.target);
+        if (hit && !state.chartSeen[hit.key]) {
+          state.chartSeen[hit.key] = true;
+          hit.fn();
+          observer.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0.18 }
+    { threshold: 0.2 }
   );
-  observer.observe(chartsEl);
+  targets.forEach((t) => { if (t.el) observer.observe(t.el); });
 }
 
 function wireEvents() {
@@ -2204,8 +2333,22 @@ function wireEvents() {
     }
   });
 
+  document.getElementById("btn-replay-bars").addEventListener("click", () => {
+    renderBarsChart(true);
+  });
+
   document.getElementById("btn-replay-frontier").addEventListener("click", () => {
     renderFrontierChart(true);
+  });
+
+  document.getElementById("btn-replay-shapes").addEventListener("click", () => {
+    renderShapesChart(true);
+  });
+
+  document.getElementById("btn-replay-all-charts").addEventListener("click", () => {
+    renderBarsChart(true);
+    renderFrontierChart(true);
+    renderShapesChart(true);
   });
 
   document.getElementById("btn-iced").addEventListener("click", (e) => {
@@ -2251,6 +2394,18 @@ function wireEvents() {
       setTimeout(() => { copyBtn.textContent = "Copy Commands"; }, 1800);
     } catch {
       copyBtn.textContent = "Select & Copy";
+    }
+  });
+
+  const copyPromptBtn = document.getElementById("btn-copy-prompt");
+  copyPromptBtn.addEventListener("click", async () => {
+    const text = document.getElementById("agent-prompt-text").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyPromptBtn.textContent = "Copied!";
+      setTimeout(() => { copyPromptBtn.textContent = "Copy Agent Prompt"; }, 1800);
+    } catch {
+      copyPromptBtn.textContent = "Select & Copy";
     }
   });
 }
