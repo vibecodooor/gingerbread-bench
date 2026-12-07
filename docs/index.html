@@ -78,6 +78,13 @@
     background: var(--butter);
     vertical-align: middle;
     margin-right: 6px;
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.7);
+    animation: livePulse 2.2s ease-out infinite;
+  }
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.72); }
+    70% { box-shadow: 0 0 0 7px rgba(255, 209, 102, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
   }
   .ticker code {
     font-family: var(--font-mono);
@@ -452,14 +459,96 @@
     white-space: nowrap;
   }
 
-  .empty-open-banner {
-    display: none;
-    padding: 26px 20px;
-    text-align: center;
-    background: var(--butter-soft);
-    border-top: 1.5px solid var(--ink);
+  .lb-footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    background: #F6EFE6;
+    border-top: 1.5px solid #E3D7C9;
+    font-size: 12.5px;
+    color: var(--ink-muted);
   }
-  .empty-open-banner.show { display: block; }
+  .lb-footer-note strong { color: var(--ink); }
+
+  /* Loving cookie & chart animations */
+  .cookie-stamp {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .cookie-stamp.stamping {
+    animation: cookieStampIn 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes cookieStampIn {
+    0%   { opacity: 0; transform: scale(1.28) rotate(-5deg); }
+    58%  { opacity: 1; transform: scale(0.92) rotate(1.5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .cookie-g {
+    transition: filter 0.16s ease, opacity 0.16s ease;
+  }
+  .cookie-g:hover {
+    filter: drop-shadow(0 0.22px 0.35px rgba(35, 21, 14, 0.42));
+  }
+  .flour-puff {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: flourPuff 520ms ease-out both;
+    pointer-events: none;
+  }
+  @keyframes flourPuff {
+    0%   { opacity: 0; transform: scale(0.35); }
+    18%  { opacity: 0.9; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.75); }
+  }
+  .sparkle-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: sparklePop 560ms ease-out both;
+    pointer-events: none;
+  }
+  @keyframes sparklePop {
+    0%   { opacity: 0; transform: scale(0.2); }
+    35%  { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 0; transform: scale(0.4) translateY(-0.45px); }
+  }
+  .count-chip {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease;
+  }
+  .count-chip.chip-pop {
+    background: var(--butter-soft);
+    transform: scale(1.07);
+  }
+  .chart-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .chart-head-row .chart-sub { margin-bottom: 0; }
+  .frontier-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+  }
+  .frontier-dot.clickable { cursor: pointer; }
+  .frontier-dot.clickable:hover { transform: scale(1.28); }
+  .bar-anim {
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.78s cubic-bezier(0.22, 1, 0.36, 1), y 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .util-bar-fill {
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot, .cookie-stamp.stamping, .flour-puff, .sparkle-dot { animation: none !important; }
+    .bar-anim, .util-bar-fill, .count-chip, .frontier-dot { transition: none !important; }
+  }
 
   /* Inspector Card */
   .inspector-body { padding: 18px; }
@@ -777,7 +866,10 @@
           <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
           <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
         </div>
-        <span class="pill pill-butter">Q-SAT PROVED</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="toggle-btn" id="btn-hero-replay" title="Replay cookie stamping animation">&#8635; Replay</button>
+          <span class="pill pill-butter">Q-SAT PROVED</span>
+        </div>
       </div>
       <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
     </div>
@@ -795,10 +887,9 @@
     </div>
 
     <div class="filter-bar">
-      <div class="filter-group" id="category-filters" role="group" aria-label="Filter models by category">
-        <button type="button" class="filter-chip active" data-cat="all">All</button>
-        <button type="button" class="filter-chip" data-cat="frontier">Frontier</button>
-        <button type="button" class="filter-chip" data-cat="open-weights">Open Weights</button>
+      <div class="filter-group" id="category-filters" role="group" aria-label="Filter models">
+        <button type="button" class="filter-chip active" data-cat="all">All Ranked Together</button>
+        <button type="button" class="filter-chip" data-cat="models">AI Models (Frontier &amp; Open)</button>
         <button type="button" class="filter-chip" data-cat="baseline">Baseline</button>
       </div>
       <div class="filter-group" id="sort-controls" role="group" aria-label="Sort leaderboard">
@@ -827,12 +918,9 @@
             <tbody id="lb-body"></tbody>
           </table>
         </div>
-        <div class="empty-open-banner" id="empty-open-banner">
-          <strong>No open-weights submission merged yet.</strong>
-          <p style="margin:6px 0 14px; font-size:13.5px; color:var(--ink-muted);">
-            Run Qwen, DeepSeek, Llama, Gemma, or a classical OR solver under the fixed ruleset and claim the #1 open-weights spot via PR.
-          </p>
-          <a class="btn btn-butter btn-sm" href="#submit">Open First Open-Weights PR</a>
+        <div class="lb-footer-note">
+          <span><strong>Unified ranking:</strong> Frontier, open-weights (Qwen, DeepSeek, Llama, Gemma), and OR solvers compete in the same leaderboard.</span>
+          <a class="pill pill-butter" href="#submit">+ Submit Model PR</a>
         </div>
       </div>
 
@@ -850,6 +938,7 @@
 
           <div class="inspector-controls">
             <button type="button" class="toggle-btn" id="btn-animate">&#9654; Stamp Sequence</button>
+            <button type="button" class="toggle-btn" id="btn-tour">&#10022; Frontier Tour</button>
             <button type="button" class="toggle-btn active" id="btn-iced">Iced Cookies</button>
             <button type="button" class="toggle-btn active" id="btn-hatch">Scrap Dough Hatch</button>
             <button type="button" class="toggle-btn" id="btn-labels">Shape IDs</button>
@@ -886,8 +975,16 @@
       </div>
 
       <div class="chart-card">
-        <h3 class="chart-title">Waste Reduction Frontier</h3>
-        <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
+        <div class="chart-head-row">
+          <div>
+            <h3 class="chart-title">Waste Reduction Frontier</h3>
+            <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <span class="pill pill-butter mono" id="frontier-live-pill">22.47% WASTE</span>
+            <button type="button" class="toggle-btn" id="btn-replay-frontier">&#9654; Replay</button>
+          </div>
+        </div>
         <svg id="chart-frontier" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Waste reduction frontier chart"></svg>
       </div>
 
@@ -1054,7 +1151,9 @@ python3 src/gingerbread_bench/build_site.py</pre>
 </footer>
 
 <script>
-const DATA = {"benchmark":"Gingerbread Bench Arena","version":"2.0","dough":{"radius_cm":10.7,"width_cm":23.45,"height_cm":21.16,"area_cm2":362.9326,"boundary":[[10.905,0.0],[10.916,0.214],[10.924,0.429],[10.931,0.645],[10.936,0.861],[10.94,1.077],[10.942,1.295],[10.943,1.514],[10.944,1.733],[10.943,1.954],[10.942,2.176],[10.939,2.4],[10.936,2.625],[10.931,2.852],[10.924,3.081],[10.915,3.311],[10.904,3.543],[10.89,3.776],[10.872,4.011],[10.851,4.247],[10.826,4.484],[10.796,4.722],[10.76,4.96],[10.718,5.199],[10.67,5.437],[10.615,5.674],[10.552,5.91],[10.482,6.143],[10.403,6.375],[10.315,6.603],[10.218,6.827],[10.112,7.048],[9.996,7.263],[9.871,7.472],[9.736,7.675],[9.592,7.872],[9.438,8.061],[9.274,8.241],[9.102,8.414],[8.921,8.577],[8.731,8.731],[8.534,8.876],[8.329,9.01],[8.117,9.134],[7.899,9.248],[7.675,9.352],[7.446,9.445],[7.213,9.528],[6.976,9.601],[6.736,9.665],[6.493,9.718],[6.249,9.763],[6.004,9.798],[5.759,9.826],[5.514,9.845],[5.269,9.858],[5.026,9.863],[4.784,9.863],[4.544,9.857],[4.307,9.846],[4.072,9.83],[3.84,9.811],[3.611,9.789],[3.386,9.764],[3.163,9.736],[2.945,9.707],[2.729,9.677],[2.517,9.645],[2.308,9.613],[2.102,9.581],[1.899,9.548],[1.699,9.516],[1.502,9.483],[1.307,9.451],[1.115,9.419],[0.924,9.386],[0.736,9.354],[0.55,9.322],[0.365,9.29],[0.182,9.257],[0.0,9.224],[-0.18,9.19],[-0.36,9.156],[-0.538,9.12],[-0.715,9.083],[-0.891,9.045],[-1.066,9.005],[-1.24,8.963],[-1.413,8.92],[-1.585,8.875],[-1.756,8.828],[-1.926,8.779],[-2.095,8.728],[-2.264,8.676],[-2.432,8.621],[-2.598,8.566],[-2.765,8.509],[-2.93,8.451],[-3.096,8.392],[-3.261,8.332],[-3.426,8.271],[-3.591,8.21],[-3.757,8.15],[-3.923,8.089],[-4.091,8.028],[-4.259,7.968],[-4.429,7.909],[-4.601,7.851],[-4.776,7.793],[-4.952,7.736],[-5.132,7.68],[-5.314,7.625],[-5.501,7.571],[-5.69,7.517],[-5.884,7.463],[-6.081,7.41],[-6.283,7.356],[-6.488,7.302],[-6.698,7.246],[-6.912,7.189],[-7.13,7.13],[-7.352,7.069],[-7.577,7.004],[-7.805,6.936],[-8.036,6.863],[-8.268,6.786],[-8.503,6.703],[-8.738,6.615],[-8.974,6.52],[-9.209,6.418],[-9.442,6.309],[-9.674,6.193],[-9.902,6.068],[-10.126,5.935],[-10.345,5.793],[-10.558,5.643],[-10.764,5.485],[-10.962,5.317],[-11.152,5.141],[-11.331,4.956],[-11.5,4.764],[-11.658,4.563],[-11.804,4.355],[-11.937,4.139],[-12.057,3.918],[-12.163,3.69],[-12.255,3.456],[-12.333,3.218],[-12.396,2.976],[-12.444,2.73],[-12.478,2.482],[-12.497,2.232],[-12.501,1.98],[-12.491,1.728],[-12.468,1.476],[-12.432,1.224],[-12.382,0.975],[-12.321,0.727],[-12.248,0.481],[-12.165,0.239],[-12.072,0.0],[-11.97,-0.235],[-11.86,-0.466],[-11.743,-0.692],[-11.619,-0.914],[-11.49,-1.132],[-11.356,-1.344],[-11.219,-1.552],[-11.079,-1.755],[-10.936,-1.953],[-10.792,-2.147],[-10.648,-2.336],[-10.503,-2.522],[-10.359,-2.703],[-10.215,-2.881],[-10.073,-3.056],[-9.933,-3.227],[-9.795,-3.397],[-9.659,-3.563],[-9.525,-3.728],[-9.394,-3.891],[-9.265,-4.053],[-9.139,-4.213],[-9.015,-4.373],[-8.893,-4.531],[-8.773,-4.689],[-8.655,-4.847],[-8.539,-5.005],[-8.424,-5.162],[-8.309,-5.319],[-8.196,-5.476],[-8.083,-5.633],[-7.97,-5.79],[-7.856,-5.947],[-7.742,-6.104],[-7.628,-6.26],[-7.512,-6.416],[-7.395,-6.571],[-7.276,-6.726],[-7.156,-6.88],[-7.033,-7.033],[-6.909,-7.185],[-6.782,-7.337],[-6.653,-7.487],[-6.521,-7.635],[-6.387,-7.782],[-6.25,-7.928],[-6.111,-8.073],[-5.969,-8.215],[-5.824,-8.356],[-5.676,-8.495],[-5.526,-8.633],[-5.373,-8.768],[-5.218,-8.902],[-5.059,-9.034],[-4.898,-9.164],[-4.735,-9.292],[-4.568,-9.418],[-4.399,-9.542],[-4.227,-9.663],[-4.052,-9.782],[-3.874,-9.899],[-3.694,-10.013],[-3.511,-10.125],[-3.325,-10.233],[-3.136,-10.338],[-2.944,-10.439],[-2.749,-10.537],[-2.552,-10.63],[-2.352,-10.719],[-2.149,-10.803],[-1.943,-10.882],[-1.735,-10.955],[-1.525,-11.023],[-1.312,-11.084],[-1.097,-11.138],[-0.88,-11.185],[-0.662,-11.224],[-0.442,-11.256],[-0.221,-11.279],[-0.0,-11.294],[0.222,-11.3],[0.444,-11.297],[0.666,-11.285],[0.886,-11.264],[1.106,-11.233],[1.325,-11.193],[1.541,-11.144],[1.756,-11.085],[1.967,-11.017],[2.176,-10.941],[2.382,-10.856],[2.584,-10.762],[2.782,-10.661],[2.976,-10.553],[3.166,-10.437],[3.352,-10.315],[3.533,-10.188],[3.709,-10.055],[3.882,-9.917],[4.049,-9.776],[4.213,-9.631],[4.372,-9.483],[4.527,-9.334],[4.679,-9.183],[4.827,-9.03],[4.972,-8.878],[5.114,-8.725],[5.254,-8.573],[5.391,-8.422],[5.528,-8.272],[5.662,-8.124],[5.796,-7.978],[5.93,-7.833],[6.063,-7.691],[6.197,-7.551],[6.331,-7.413],[6.466,-7.276],[6.602,-7.142],[6.739,-7.009],[6.878,-6.878],[7.018,-6.748],[7.16,-6.619],[7.303,-6.49],[7.448,-6.361],[7.594,-6.232],[7.741,-6.102],[7.889,-5.972],[8.037,-5.839],[8.186,-5.705],[8.334,-5.569],[8.482,-5.429],[8.628,-5.287],[8.773,-5.142],[8.916,-4.993],[9.057,-4.841],[9.194,-4.685],[9.328,-4.524],[9.458,-4.36],[9.583,-4.192],[9.704,-4.02],[9.82,-3.843],[9.93,-3.663],[10.034,-3.479],[10.132,-3.292],[10.224,-3.101],[10.309,-2.908],[10.389,-2.711],[10.461,-2.512],[10.528,-2.31],[10.588,-2.106],[10.642,-1.9],[10.69,-1.693],[10.733,-1.485],[10.77,-1.275],[10.803,-1.064],[10.831,-0.852],[10.855,-0.64],[10.875,-0.427],[10.891,-0.214]]},"shape_order":["Lebkuchenmann","Sternschnuppe","Tannenbaum","Schwein","Glocke","Stern","Hahn","Zuckerstange","Engel","Schaf"],"shapes":{"Lebkuchenmann":{"name":"Lebkuchenmann","en":"Gingerbread Man","color":"#C97738","art":"<path d=\"M-0.72,-1.18 Q-0.38,-1.02 -0.02,-1.20\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-0.88,1.08 Q-0.52,0.92 -0.18,1.10\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M1.12,-0.98 Q1.28,-0.65 1.10,-0.32\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M1.08,0.38 Q1.26,0.72 1.05,1.02\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><circle cx=\"-1.46\" cy=\"0.02\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.50\" cy=\"-0.02\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.46\" cy=\"0.42\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.50\" cy=\"0.38\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.24\" cy=\"-0.14\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.82\"/><circle cx=\"-1.24\" cy=\"0.58\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.82\"/><path d=\"M-1.15,0.06 Q-0.98,0.22 -1.15,0.38\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.10\" stroke-linecap=\"round\"/><circle cx=\"-0.22\" cy=\"0.06\" r=\"0.20\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.07\"/><circle cx=\"0.36\" cy=\"0.02\" r=\"0.20\" fill=\"#3B8C5E\" stroke=\"#FFFDF8\" stroke-width=\"0.07\"/>","area":6.97582,"verts":[[-1.8775,-0.0205],[-1.9475,-0.3354],[-1.8076,-0.6853],[-1.4926,-0.8602],[-1.1427,-0.7903],[-0.8978,-0.6153],[-0.8278,-1.0002],[-0.8628,-1.3851],[-0.6529,-1.63],[-0.3379,-1.63],[-0.058,-1.3851],[0.012,-0.8602],[0.4668,-0.7903],[1.0267,-1.1052],[1.4816,-1.2101],[1.7615,-1.0702],[1.8315,-0.7553],[1.5866,-0.4054],[0.9917,-0.0205],[0.8517,0.1545],[1.3766,0.3644],[1.7615,0.6794],[1.8315,1.0293],[1.6565,1.2742],[1.2716,1.2742],[0.7818,0.9243],[0.2919,0.7843],[0.047,1.3442],[-0.163,1.6591],[-0.5129,1.7291],[-0.7928,1.4842],[-0.8628,1.0293],[-0.7928,0.6444],[-1.1427,0.4694],[-1.5626,0.3295]]},"Sternschnuppe":{"name":"Sternschnuppe","en":"Shooting Star","color":"#FCE28B","art":"<path d=\"M-2.25,-0.52 Q-1.05,-0.32 0.15,-0.02\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-1.95,-0.92 Q-0.85,-0.55 0.10,-0.25\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.12\" stroke-linecap=\"round\"/><path d=\"M-1.75,-0.15 Q-0.85,-0.05 -0.05,0.20\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.11\" stroke-linecap=\"round\"/><circle cx=\"-1.25\" cy=\"-0.62\" r=\"0.09\" fill=\"#E0424F\"/><circle cx=\"-0.65\" cy=\"-0.15\" r=\"0.09\" fill=\"#3B8C5E\"/><circle cx=\"-1.55\" cy=\"-0.25\" r=\"0.08\" fill=\"#FFD166\"/><circle cx=\"0.72\" cy=\"0.14\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"0.69\" cy=\"0.10\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"1.18\" cy=\"0.14\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"1.15\" cy=\"0.10\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"0.55\" cy=\"0.32\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"1.35\" cy=\"0.32\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M0.82,0.34 Q0.95,0.48 1.08,0.34\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/>","area":5.97184,"verts":[[-2.6297,0.3481],[-1.8599,0.0331],[-0.7402,-0.2468],[-0.0404,-0.4217],[-0.0404,-1.1216],[0.6594,-1.1216],[1.0793,-1.7164],[1.4642,-1.0516],[2.199,-1.0166],[1.7441,-0.4217],[1.9541,0.3481],[1.2193,0.3131],[0.7294,0.9779],[0.3095,0.3481],[-0.1804,0.488],[-0.7402,1.0129],[-1.1601,1.6777],[-1.475,1.1878],[-1.8949,1.0829],[-1.8599,0.768],[-2.5248,0.558]]},"Tannenbaum":{"name":"Tannenbaum","en":"Pine Tree","color":"#3B8C5E","art":"<rect x=\"1.20\" y=\"-0.9\" width=\"1.1\" height=\"1.8\" fill=\"#BD6D32\"/><path d=\"M-1.10,-0.56 Q-0.82,0.0 -1.10,0.56\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><path d=\"M-0.20,-0.96 Q0.14,0.0 -0.20,0.96\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><path d=\"M0.70,-1.14 Q1.00,0.0 0.70,1.14\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><circle cx=\"-1.68\" cy=\"0.0\" r=\"0.21\" fill=\"#FFD166\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"-0.62\" cy=\"-0.30\" r=\"0.16\" fill=\"#E0424F\"/><circle cx=\"-0.58\" cy=\"0.36\" r=\"0.16\" fill=\"#FFD166\"/><circle cx=\"0.28\" cy=\"-0.54\" r=\"0.16\" fill=\"#FF99B6\"/><circle cx=\"0.30\" cy=\"0.04\" r=\"0.17\" fill=\"#E0424F\"/><circle cx=\"0.28\" cy=\"0.58\" r=\"0.16\" fill=\"#FFD166\"/>","area":5.96388,"verts":[[-2.3598,-0.0028],[-1.555,-0.5976],[-1.2401,-0.4576],[-0.4353,-1.1575],[-0.0154,-0.5276],[0.7894,-1.4374],[1.2793,-0.4576],[1.8391,-0.6676],[1.8741,0.5221],[1.2793,0.4521],[0.6844,1.5369],[0.0896,0.4871],[-0.4353,1.117],[-1.1701,0.4871],[-1.555,0.6621]]},"Schwein":{"name":"Schwein","en":"Lucky Pig","color":"#F7B2C0","art":"<ellipse cx=\"1.56\" cy=\"-0.06\" rx=\"0.38\" ry=\"0.28\" fill=\"#E57A93\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"1.48\" cy=\"-0.07\" r=\"0.065\" fill=\"#5A1E2E\"/><circle cx=\"1.67\" cy=\"-0.05\" r=\"0.065\" fill=\"#5A1E2E\"/><circle cx=\"0.96\" cy=\"-0.38\" r=\"0.12\" fill=\"#2A160C\"/><circle cx=\"0.92\" cy=\"-0.42\" r=\"0.04\" fill=\"#FFF\"/><circle cx=\"0.98\" cy=\"-0.04\" r=\"0.16\" fill=\"#ED6A87\" opacity=\"0.65\"/><path d=\"M1.12,0.20 Q1.30,0.34 1.44,0.22\" fill=\"none\" stroke=\"#5A1E2E\" stroke-width=\"0.07\" stroke-linecap=\"round\"/><circle cx=\"-0.32\" cy=\"-0.08\" r=\"0.16\" fill=\"#FFFDF8\" opacity=\"0.92\"/><circle cx=\"-0.10\" cy=\"-0.08\" r=\"0.16\" fill=\"#FFFDF8\" opacity=\"0.92\"/><path d=\"M-0.46,-0.02 L-0.21,0.28 L0.04,-0.02 Z\" fill=\"#FFFDF8\" opacity=\"0.92\"/><path d=\"M-1.52,-0.32 Q-1.82,-0.55 -1.62,-0.12\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.10\" stroke-linecap=\"round\"/>","area":7.21824,"verts":[[-1.4068,-1.3662],[-0.917,-1.4012],[-0.742,-1.0513],[-0.0422,-0.9813],[0.5526,-0.9813],[0.6576,-1.3312],[1.1125,-1.2612],[1.0075,-0.7363],[1.4974,-0.5964],[1.8123,-0.3165],[1.7073,-0.1065],[2.0922,-0.0365],[2.0922,0.2784],[1.7073,0.5933],[1.4274,0.8732],[1.3574,1.1882],[1.0775,1.2231],[0.7276,1.0832],[-0.0772,1.1532],[-0.952,0.9432],[-1.5118,0.6283],[-1.8967,0.7333],[-2.1067,0.4883],[-1.9667,0.1384],[-1.6868,-0.0015],[-1.5468,-0.5964]]},"Glocke":{"name":"Glocke","en":"Bell","color":"#F4C05A","art":"<path d=\"M-1.35,0.62 Q-0.95,0.92 -0.58,0.72 Q-0.18,1.02 0.22,0.78 Q0.62,1.04 1.08,0.82\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-0.30,-0.88 Q0.22,-0.66 -0.22,-0.44 Z\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><path d=\"M0.74,-0.82 Q0.22,-0.66 0.66,-0.38 Z\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"0.22\" cy=\"-0.64\" r=\"0.16\" fill=\"#C9303E\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><path d=\"M-0.55,-0.25 Q-0.68,0.18 -0.95,0.45\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.13\" stroke-linecap=\"round\" opacity=\"0.82\"/><circle cx=\"0.15\" cy=\"0.18\" r=\"0.12\" fill=\"#FFFDF8\"/><circle cx=\"-0.22\" cy=\"1.18\" r=\"0.18\" fill=\"#E59A24\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/>","area":5.97184,"verts":[[-0.5311,-1.3271],[-0.2512,-1.537],[0.0638,-1.3271],[0.8336,-1.2921],[1.3584,-1.2221],[1.0785,-0.5573],[0.9385,0.1775],[0.9385,0.9473],[1.1135,1.2622],[0.6936,1.5072],[0.5886,1.7871],[0.3437,1.9271],[0.0988,1.7871],[-0.0062,1.5072],[-0.4611,1.4722],[-0.741,0.7024],[-1.0909,-0.0324],[-1.7558,-0.5923],[-1.1609,-0.9772]]},"Stern":{"name":"Stern","en":"Star","color":"#FFF6E5","art":"<circle cx=\"0.0\" cy=\"0.0\" r=\"0.72\" fill=\"#FCE7A2\" opacity=\"0.72\"/><circle cx=\"-0.38\" cy=\"-1.05\" r=\"0.12\" fill=\"#E0424F\"/><circle cx=\"0.88\" cy=\"-0.68\" r=\"0.12\" fill=\"#3B8C5E\"/><circle cx=\"1.05\" cy=\"0.45\" r=\"0.12\" fill=\"#E0424F\"/><circle cx=\"0.28\" cy=\"1.10\" r=\"0.12\" fill=\"#3B8C5E\"/><circle cx=\"-0.85\" cy=\"0.78\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"-1.10\" cy=\"-0.22\" r=\"0.12\" fill=\"#FF99B6\"/><circle cx=\"-0.28\" cy=\"-0.10\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-0.31\" cy=\"-0.14\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"0.28\" cy=\"-0.10\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"0.25\" cy=\"-0.14\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-0.48\" cy=\"0.10\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"0.48\" cy=\"0.10\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-0.14,0.14 Q0.0,0.28 0.14,0.14\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/>","area":6.35078,"verts":[[0.5042,-1.6818],[0.9241,-0.807],[1.7639,-0.4921],[1.169,0.2077],[1.239,1.2224],[0.3292,1.1525],[-0.5455,1.7473],[-0.8605,0.7326],[-1.7702,0.2777],[-1.1754,-0.4571],[-1.2104,-1.3319],[-0.3706,-1.052]]},"Hahn":{"name":"Hahn","en":"Rooster","color":"#FBE7C6","art":"<circle cx=\"-1.00\" cy=\"1.15\" r=\"0.26\" fill=\"#E0424F\"/><circle cx=\"-0.84\" cy=\"1.50\" r=\"0.24\" fill=\"#E0424F\"/><path d=\"M-0.25,-0.55 Q0.55,-0.75 1.15,-0.10 Q0.65,0.45 -0.15,0.28 Z\" fill=\"#F4B956\" stroke=\"#FFFDF8\" stroke-width=\"0.08\"/><path d=\"M0.35,-0.25 Q0.85,-0.32 1.25,0.25\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.13\" stroke-linecap=\"round\"/><path d=\"M0.85,-0.65 Q1.45,-0.35 1.68,0.35\" fill=\"none\" stroke=\"#E0424F\" stroke-width=\"0.18\" stroke-linecap=\"round\"/><circle cx=\"-0.54\" cy=\"1.24\" r=\"0.12\" fill=\"#2A160C\"/><circle cx=\"-0.58\" cy=\"1.20\" r=\"0.04\" fill=\"#FFF\"/><circle cx=\"-0.38\" cy=\"1.42\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.82\"/>","area":9.85614,"verts":[[-1.1697,-2.0173],[-0.8897,-2.3672],[-0.5398,-2.4022],[-0.1549,-2.1922],[0.125,-1.8423],[0.23,-1.3175],[0.195,-0.8276],[0.9298,-0.4427],[1.5946,-0.7226],[2.1895,-0.7226],[2.3294,-0.4427],[2.1545,0.0122],[2.0495,0.3971],[1.7696,0.747],[1.4547,0.9919],[1.0698,1.2019],[0.7198,1.4818],[0.195,1.7617],[-0.5048,1.7967],[-0.6448,2.1816],[-1.1347,1.9017],[-1.6245,1.6218],[-1.4496,1.4468],[-1.0997,1.3768],[-1.1347,1.0269],[-1.4496,0.4321],[-1.4846,-0.3027],[-1.2746,-0.8976],[-1.4846,-1.0375],[-1.2746,-1.3175],[-1.5196,-1.4924],[-1.2047,-1.7723]]},"Zuckerstange":{"name":"Zuckerstange","en":"Candy Cane","color":"#FFFBF5","art":"<g stroke=\"#E03A48\" stroke-width=\"0.34\" stroke-linecap=\"round\"><line x1=\"-1.1\" y1=\"-1.55\" x2=\"0.1\" y2=\"-1.95\"/><line x1=\"-1.0\" y1=\"-0.85\" x2=\"0.4\" y2=\"-1.35\"/><line x1=\"0.15\" y1=\"-1.55\" x2=\"1.25\" y2=\"-0.85\"/><line x1=\"-0.95\" y1=\"-0.10\" x2=\"0.35\" y2=\"-0.58\"/><line x1=\"-0.72\" y1=\"0.62\" x2=\"0.65\" y2=\"0.12\"/><line x1=\"-0.32\" y1=\"1.32\" x2=\"1.05\" y2=\"0.82\"/><line x1=\"0.15\" y1=\"1.95\" x2=\"1.35\" y2=\"1.48\"/></g>","area":5.09948,"verts":[[0.5772,-2.0363],[0.8921,-2.2112],[1.172,-2.1413],[1.277,-1.8263],[1.067,-1.3365],[0.4372,-0.4267],[-0.0527,0.3081],[-0.2276,0.763],[-0.1576,1.0079],[0.0873,0.9729],[0.4372,0.693],[0.8221,0.588],[1.0321,0.798],[1.0321,1.1829],[0.7521,1.5328],[0.3322,1.7777],[-0.2276,1.8127],[-0.7875,1.5678],[-1.1024,1.1479],[-1.1724,0.5181],[-0.9624,-0.2168],[-0.5075,-0.9516],[0.0523,-1.6164]]},"Engel":{"name":"Engel","en":"Angel","color":"#A8D8EA","art":"<ellipse cx=\"-1.02\" cy=\"0.56\" rx=\"0.70\" ry=\"0.44\" transform=\"rotate(22 -1.02 0.56)\" fill=\"#FFFDF8\" stroke=\"#D8E9F0\" stroke-width=\"0.06\"/><ellipse cx=\"1.05\" cy=\"0.54\" rx=\"0.70\" ry=\"0.44\" transform=\"rotate(-22 1.05 0.54)\" fill=\"#FFFDF8\" stroke=\"#D8E9F0\" stroke-width=\"0.06\"/><circle cx=\"0.08\" cy=\"1.52\" r=\"0.56\" fill=\"#E6AE75\"/><path d=\"M-0.36,1.96 Q0.08,2.18 0.52,1.96\" fill=\"none\" stroke=\"#FFD166\" stroke-width=\"0.14\" stroke-linecap=\"round\"/><path d=\"M-0.16,1.52 Q-0.08,1.42 0.0,1.52\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><path d=\"M0.16,1.52 Q0.24,1.42 0.32,1.52\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><circle cx=\"-0.24\" cy=\"1.64\" r=\"0.10\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"0.40\" cy=\"1.64\" r=\"0.10\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-1.22,-1.24 Q-0.60,-1.00 0.0,-1.24 Q0.60,-1.00 1.22,-1.24\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><circle cx=\"-0.44\" cy=\"-0.44\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"0.44\" cy=\"-0.44\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"0.0\" cy=\"-0.82\" r=\"0.13\" fill=\"#FFFDF8\"/>","area":9.7337,"verts":[[-0.2882,-1.2693],[-0.4282,-1.7242],[-0.2182,-2.2141],[0.2017,-2.3541],[0.6215,-2.2141],[0.7965,-1.7942],[0.6215,-1.3043],[1.1114,-1.4793],[1.5313,-1.1994],[1.7762,-0.7095],[1.9512,-0.2196],[1.4963,-0.0796],[0.8665,-0.1846],[1.0064,0.6902],[1.2514,1.5299],[1.0764,1.8449],[0.8315,1.7749],[0.6215,1.9848],[0.3766,1.8798],[0.1667,2.0198],[-0.1133,1.9148],[-0.3932,2.0198],[-0.6731,1.9148],[-0.953,1.9848],[-1.233,1.8099],[-1.5129,1.8449],[-1.6879,1.46],[-1.128,0.6902],[-0.6731,-0.1496],[-1.268,-0.1846],[-1.8628,-0.3596],[-1.5479,-0.9544],[-1.128,-1.3743],[-0.7081,-1.4793]]},"Schaf":{"name":"Schaf","en":"Sheep","color":"#FFFDF8","art":"<rect x=\"-2.4\" y=\"-1.6\" width=\"1.42\" height=\"3.2\" fill=\"#C97E41\"/><rect x=\"1.25\" y=\"-1.6\" width=\"1.25\" height=\"3.2\" fill=\"#C97E41\"/><g fill=\"#FFFDF8\" stroke=\"#E5DAC9\" stroke-width=\"0.06\"><circle cx=\"0.22\" cy=\"0.04\" r=\"0.96\"/><circle cx=\"-0.45\" cy=\"-0.46\" r=\"0.40\"/><circle cx=\"0.25\" cy=\"-0.70\" r=\"0.42\"/><circle cx=\"0.86\" cy=\"-0.44\" r=\"0.40\"/><circle cx=\"0.96\" cy=\"0.18\" r=\"0.40\"/><circle cx=\"0.56\" cy=\"0.70\" r=\"0.42\"/><circle cx=\"-0.15\" cy=\"0.70\" r=\"0.42\"/><circle cx=\"-0.60\" cy=\"0.22\" r=\"0.38\"/></g><path d=\"M-0.18,-0.22 Q0.08,-0.44 0.34,-0.18 Q0.58,-0.40 0.72,-0.10\" fill=\"none\" stroke=\"#DED2BF\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><path d=\"M-0.25,0.28 Q0.10,0.08 0.42,0.34\" fill=\"none\" stroke=\"#DED2BF\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><circle cx=\"-1.52\" cy=\"-0.18\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.56\" cy=\"-0.22\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.52\" cy=\"0.22\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.56\" cy=\"0.18\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.32\" cy=\"-0.36\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"-1.32\" cy=\"0.40\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-1.76,-0.04 Q-1.88,0.02 -1.76,0.08\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.07\" stroke-linecap=\"round\"/>","area":8.69728,"verts":[[-2.113,-0.8018],[-2.2179,-1.1517],[-1.973,-1.1867],[-1.6931,-0.8368],[-1.3781,-0.5219],[-1.0282,-0.4869],[-0.7483,-0.9418],[-0.2934,-1.3617],[0.3014,-1.5016],[0.8963,-1.3617],[1.3162,-1.0118],[1.4911,-0.6619],[2.2259,-0.6968],[2.2959,-0.4869],[2.2259,-0.277],[1.5611,-0.172],[1.5611,0.2129],[2.2609,0.2829],[2.2959,0.5278],[2.1909,0.7378],[1.4911,0.6678],[1.2462,1.0877],[0.7913,1.4376],[0.1964,1.5076],[-0.3984,1.3326],[-0.7833,0.9477],[-1.0632,0.5278],[-1.5181,0.5278],[-1.833,0.9477],[-2.113,1.0877],[-2.2179,0.7728],[-2.043,0.3879],[-2.2529,0.003],[-2.2529,-0.3819]]}},"submissions":[{"path":"submissions/anthropic/claude-fable-5-2/submission.json","ok":true,"errors":[],"model":{"name":"Claude Fable 5.2","slug":"claude-fable-5-2","provider":"Anthropic","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://www.anthropic.com"},"run":{"submitted_date":"2026-12-07","solver_summary":"C signed-distance surrogate rebuilt for v2.0 polygons + joint L-BFGS relaxation + basin-hopping overlap repair + pool-based multiset ladder.","hardware":"Apple M2 Ultra (6 workers, 353 s)","harness":"Claude Agent","seed_source":"repaired v1 seeds -> v2.0","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":5,"Glocke":6,"Stern":2,"Hahn":6,"Zuckerstange":3,"Engel":6,"Schaf":3},"dough_area_cm2":362.9326357582775,"figures_area_cm2":281.3761861034585,"waste_area_cm2":81.556449654819,"waste_pct":22.471511685473693,"utilization_pct":77.5284883145263,"min_dist_cm":0.010736683145064803,"min_edge_cm":0.020712708524242358,"sat_verified":true,"aabb_pairs":583,"tri_sat_certs":52795},"placements":[["Lebkuchenmann",0.70548,7.59469,0.406852],["Schwein",-6.35831,-4.74779,0.352469],["Schwein",-5.03692,-7.48407,2.229467],["Glocke",-8.51835,-3.01143,1.191505],["Glocke",-10.65425,1.42967,2.524946],["Zuckerstange",-10.99367,3.75778,5.326413],["Engel",-6.07088,-1.46715,0.994081],["Lebkuchenmann",-4.83122,5.79797,4.150511],["Sternschnuppe",4.28925,8.65434,3.653164],["Schwein",8.53753,4.79223,1.38591],["Tannenbaum",-2.13736,7.27803,4.010658],["Tannenbaum",9.58943,-0.31176,4.274785],["Schwein",-8.04842,5.61616,0.242174],["Schwein",-9.65305,-0.5308,0.216233],["Hahn",5.25657,5.84187,3.72935],["Glocke",-6.52474,3.55388,1.611157],["Glocke",1.76712,-9.45292,0.283338],["Glocke",3.59051,-7.9597,3.437037],["Glocke",7.70216,7.66168,4.932179],["Stern",2.19054,0.65564,2.731961],["Stern",7.18752,1.17702,3.450039],["Hahn",-3.8797,0.62616,4.944234],["Hahn",0.51839,-6.26633,4.477645],["Hahn",1.53915,4.92511,2.870331],["Hahn",1.41517,-3.29328,3.474101],["Hahn",7.24079,-4.23689,4.420366],["Sternschnuppe",-7.98456,2.00122,5.938454],["Schaf",4.88273,-5.38859,2.079101],["Zuckerstange",7.66688,-1.80169,0.626475],["Zuckerstange",9.82731,3.07814,2.449541],["Engel",-2.43526,3.83204,1.579745],["Engel",-1.32231,-9.17244,0.488863],["Engel",-1.29235,-1.94744,4.754324],["Engel",4.32253,-1.14401,2.130637],["Engel",-2.81533,-5.32137,3.363991],["Schaf",-0.3807,1.36416,4.048288],["Schaf",4.95112,2.82286,3.426801]],"rank":1},{"path":"submissions/openai/codex-gpt-6-2-astra/submission.json","ok":true,"errors":[],"model":{"name":"Codex GPT-6.2 Astra","slug":"codex-gpt-6-2-astra","provider":"OpenAI","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://openai.com"},"run":{"submitted_date":"2026-12-07","solver_summary":"Shape substitutions, spatial crossovers, and continuous SE(2) translation-rotation polishing adapted to exact v2.0 silhouettes.","hardware":"Apple M2 Ultra (6 workers)","harness":"Codex CLI","seed_source":"adapted Astra layouts -> v2.0","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":6,"Glocke":4,"Stern":2,"Hahn":6,"Zuckerstange":4,"Engel":5,"Schaf":4},"dough_area_cm2":362.9326357582775,"figures_area_cm2":280.7138047138045,"waste_area_cm2":82.218831044473,"waste_pct":22.654019766696557,"utilization_pct":77.34598023330344,"min_dist_cm":0.010039996331372671,"min_edge_cm":0.020041524711763098,"sat_verified":true,"aabb_pairs":580,"tri_sat_certs":54796},"placements":[["Sternschnuppe",5.11554,6.02078,0.767696],["Sternschnuppe",8.19528,6.20673,4.743835],["Tannenbaum",9.5774,4.28758,4.462131],["Schwein",1.0819,7.62179,0.764848],["Schwein",5.6849,-5.30267,1.729086],["Schwein",9.76576,0.67696,4.47816],["Glocke",3.80814,-6.49771,4.121797],["Glocke",4.00721,8.00237,4.917111],["Stern",2.50883,0.9985,0.919287],["Stern",7.13825,2.02171,1.539111],["Hahn",-1.46602,-9.25536,3.361516],["Hahn",0.74036,-5.73889,4.612186],["Hahn",1.37632,4.89637,2.921769],["Hahn",2.26738,-2.65343,3.808306],["Hahn",7.83344,-3.68584,4.576599],["Zuckerstange",6.52838,8.71222,3.963155],["Zuckerstange",7.87622,-1.2031,0.759584],["Engel",2.02647,-8.90277,1.760893],["Engel",4.89296,-0.63747,5.851525],["Schaf",4.80086,3.58016,3.528357],["Lebkuchenmann",-9.50233,-0.37204,5.953389],["Lebkuchenmann",-4.68234,5.72065,4.142073],["Tannenbaum",-1.70785,7.53177,3.796724],["Schwein",-11.17442,2.20771,1.399206],["Schwein",-7.82091,5.69733,0.193144],["Schwein",-6.40528,-4.84259,0.27019],["Glocke",-8.63301,-2.95386,1.231056],["Glocke",-5.64388,2.93137,0.88738],["Hahn",-4.04303,0.23587,5.036972],["Zuckerstange",-9.37329,3.19603,3.392659],["Zuckerstange",-7.46304,2.17712,2.980229],["Engel",-2.51323,3.87537,5.526203],["Engel",-0.87324,-1.93026,1.237164],["Engel",-0.34944,1.55161,5.882387],["Schaf",-5.84123,-1.71108,5.552409],["Schaf",-4.25246,-7.24001,2.792243],["Schaf",-2.78117,-4.68933,2.098942]],"rank":2},{"path":"submissions/google/gemini-4-carbon/submission.json","ok":true,"errors":[],"model":{"name":"Gemini 4 Carbon","slug":"gemini-4-carbon","provider":"Google","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://deepmind.google"},"run":{"submitted_date":"2026-12-07","solver_summary":"C++17 convex-decomposition clearance fields, concavity-aware advancing-front pocket nesting, and continuous SE(2) relaxation on v2.0 silhouettes.","hardware":"Apple M2 Ultra (6 workers)","harness":"Antigravity","seed_source":"v2.0 clean-room solver","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":3,"Tannenbaum":2,"Schwein":5,"Glocke":4,"Stern":2,"Hahn":6,"Zuckerstange":5,"Engel":4,"Schaf":4},"dough_area_cm2":362.9326357582775,"figures_area_cm2":274.83318028772544,"waste_area_cm2":88.09945547055207,"waste_pct":24.27432718649986,"utilization_pct":75.72567281350014,"min_dist_cm":0.010298954991615664,"min_edge_cm":0.020299500689127517,"sat_verified":true,"aabb_pairs":581,"tri_sat_certs":53161},"placements":[["Lebkuchenmann",1.25331,7.38477,0.470527],["Schwein",-6.31819,-4.82695,0.332847],["Schwein",-4.95188,-7.47131,2.333546],["Glocke",-8.53778,-3.06222,1.222629],["Tannenbaum",-10.24997,1.82197,0.822026],["Zuckerstange",-11.17959,3.44678,5.416504],["Engel",-6.1876,-1.62781,0.931807],["Lebkuchenmann",-5.24592,5.76085,4.249163],["Sternschnuppe",5.43243,5.30272,0.626602],["Sternschnuppe",8.67194,5.12327,4.580153],["Sternschnuppe",-2.11439,7.37964,4.015879],["Tannenbaum",9.62157,-0.15157,4.241682],["Schwein",-8.33906,5.50967,0.246828],["Schwein",-9.71759,-0.44633,0.196528],["Schwein",5.08814,-5.7621,1.606495],["Glocke",-5.76036,2.89553,0.900635],["Glocke",1.7651,-9.68119,2.565027],["Glocke",3.32558,-7.70774,4.042836],["Schaf",4.75694,8.14421,2.71708],["Stern",2.39695,0.64562,5.012033],["Stern",7.34895,1.31975,0.353733],["Hahn",-4.06212,0.24839,4.989993],["Hahn",0.49504,-6.37383,4.548851],["Hahn",1.62609,4.67268,2.843991],["Hahn",2.2131,-3.17877,3.880276],["Hahn",7.33355,-4.2279,4.486746],["Zuckerstange",-7.55115,2.16672,3.08517],["Zuckerstange",7.66746,8.27018,3.682274],["Zuckerstange",7.82189,-1.75135,0.663658],["Zuckerstange",9.83552,3.28586,2.65319],["Engel",-2.4773,3.83179,5.538603],["Engel",-1.27312,-9.16237,0.472887],["Hahn",-1.03851,-2.37335,4.957209],["Engel",4.72915,-0.92058,5.889841],["Schaf",-2.96788,-5.17113,2.046134],["Schaf",-0.40273,1.19163,3.973],["Schaf",4.95218,3.00451,3.419479]],"rank":3},{"path":"submissions/google/gemini-4-neon/submission.json","ok":true,"errors":[],"model":{"name":"Gemini 4 Neon","slug":"gemini-4-neon","provider":"Google","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://deepmind.google"},"run":{"submitted_date":"2026-12-07","solver_summary":"Zero-pad 2D FFT raster NFP + wall-solid jigsaw pocket portfolio + coordinate-descent SE(2) squeeze (v2.0 reference).","hardware":"Apple M2 Ultra (single-process Python/NumPy)","harness":"src/gingerbread_bench/run_benchmark.py","seed_source":"from scratch","is_baseline":false},"metrics":{"n_pieces":35,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":6,"Glocke":6,"Stern":2,"Hahn":6,"Zuckerstange":4,"Engel":3,"Schaf":2},"dough_area_cm2":362.9326357582775,"figures_area_cm2":255.79553106825804,"waste_area_cm2":107.13710469001947,"waste_pct":29.51983209395794,"utilization_pct":70.48016790604207,"min_dist_cm":0.01080581406025026,"min_edge_cm":0.021448360430544967,"sat_verified":true,"aabb_pairs":524,"tri_sat_certs":40749},"placements":[["Schwein",-10.364,-0.68,1.989675],["Glocke",-11.044,2.68,0.418879],["Hahn",-8.528,4.868,1.012198],["Engel",-7.372,-3.496,6.073746],["Schaf",-4.942,-7.072,5.550147],["Stern",-1.832,-9.112,5.166268],["Tannenbaum",-5.304,6.302,3.874631],["Zuckerstange",1.604,-10.092,1.361357],["Lebkuchenmann",-1.564,7.236,5.654867],["Sternschnuppe",2.176,8.478,3.769911],["Hahn",8.18646,6.75873,5.969026],["Engel",3.632,-7.644,1.570796],["Schaf",8.664,-2.788,4.18879],["Schwein",9.702,3.196,4.607669],["Lebkuchenmann",6.08,-4.924,1.849956],["Stern",5.548,7.78,4.607669],["Glocke",-8.5,0.952,3.560472],["Sternschnuppe",8.498,0.134,3.734911],["Tannenbaum",-4.486,4.214,3.700191],["Zuckerstange",-3.242,-5.576,4.18879],["Schwein",2.448,6.302,3.455752],["Schwein",0.436,-6.896,4.502949],["Schwein",7.05,2.856,1.116917],["Schwein",-4.692,-2.856,1.570796],["Glocke",-6.488,-0.028,0.418879],["Glocke",3.194,-4.758,2.722714],["Glocke",-1.32,4.352,4.921828],["Glocke",5.44,-2.108,5.654867],["Hahn",4.516,4.176,5.026548],["Hahn",-3.876,0.912,2.827433],["Hahn",-0.34,-3.604,3.769911],["Hahn",3.942,0.002,2.094395],["Engel",0.748,2.34,5.445427],["Zuckerstange",-1.864,-1.088,5.864306],["Zuckerstange",1.564,-1.332,0.418879]],"rank":4},{"path":"submissions/baseline/naive-human-grid/submission.json","ok":true,"errors":[],"model":{"name":"Naive Human Grid (0 deg)","slug":"naive-human-grid","provider":"Reference Baseline","category":"baseline","open_weights":true,"license":"MIT","parameters":null,"url":null},"run":{"submitted_date":"2026-12-07","solver_summary":"Axis-aligned 0-degree row stamping with 3 mm kitchen hand spacing on calibrated v2.0 silhouettes (21 cookies).","hardware":"Deterministic reference (Python)","harness":"src/gingerbread_bench/optimizer.py","seed_source":"from scratch","is_baseline":true},"metrics":{"n_pieces":21,"counts":{"Lebkuchenmann":3,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":2,"Glocke":2,"Stern":2,"Hahn":2,"Zuckerstange":2,"Engel":2,"Schaf":2},"dough_area_cm2":362.9326357582775,"figures_area_cm2":150.65381083562892,"waste_area_cm2":212.2788249226486,"waste_pct":58.489869470992346,"utilization_pct":41.51013052900766,"min_dist_cm":0.3060168645844482,"min_edge_cm":0.16494344160626148,"sat_verified":true,"aabb_pairs":183,"tri_sat_certs":14057},"placements":[["Hahn",-0.37248,-8.55873,0.0],["Engel",-3.89248,-7.27873,0.0],["Schaf",3.78752,-6.31873,0.0],["Schwein",-0.69248,-4.71873,0.0],["Lebkuchenmann",-6.77248,-3.75873,0.0],["Stern",6.66752,-3.75873,0.0],["Glocke",2.82752,-3.11873,0.0],["Sternschnuppe",-4.53248,-1.83873,0.0],["Tannenbaum",-0.05248,-1.19873,0.0],["Zuckerstange",-9.97248,-1.19873,0.0],["Lebkuchenmann",5.70752,-0.55873,0.0],["Sternschnuppe",-4.21248,0.72127,0.0],["Tannenbaum",1.86752,1.36127,0.0],["Schwein",-9.97248,2.32127,0.0],["Glocke",9.22752,0.08127,0.0],["Stern",7.30752,2.64127,0.0],["Hahn",-1.01248,3.60127,0.0],["Zuckerstange",3.78752,3.92127,0.0],["Engel",-6.77248,4.56127,0.0],["Schaf",7.62752,5.84127,0.0],["Lebkuchenmann",0.90752,6.80127,0.0]],"rank":5}],"history":[{"label":"Naive Grid","tag":"0 deg, 3 mm","waste":58.4903,"util":41.5097,"n":21},{"label":"v2 Bridge","tag":"1.5 mm gap","waste":39.11,"util":60.89,"n":28},{"label":"Neon v2.0","tag":"FFT + Jigsaw","waste":29.5204,"util":70.4796,"n":35},{"label":"Carbon v2.0","tag":"C++ Pockets","waste":24.2743,"util":75.7257,"n":37},{"label":"Astra v2.0","tag":"Swap + Polish","waste":22.654,"util":77.346,"n":37},{"label":"Fable v2.0","tag":"SDF + L-BFGS","waste":22.4715,"util":77.5285,"n":37}]};
+const DATA = {"benchmark":"Gingerbread Bench Arena","version":"2.0","dough":{"radius_cm":10.7,"width_cm":23.45,"height_cm":21.16,"area_cm2":362.9326,"boundary":[[10.905,0.0],[10.916,0.214],[10.924,0.429],[10.931,0.645],[10.936,0.861],[10.94,1.077],[10.942,1.295],[10.943,1.514],[10.944,1.733],[10.943,1.954],[10.942,2.176],[10.939,2.4],[10.936,2.625],[10.931,2.852],[10.924,3.081],[10.915,3.311],[10.904,3.543],[10.89,3.776],[10.872,4.011],[10.851,4.247],[10.826,4.484],[10.796,4.722],[10.76,4.96],[10.718,5.199],[10.67,5.437],[10.615,5.674],[10.552,5.91],[10.482,6.143],[10.403,6.375],[10.315,6.603],[10.218,6.827],[10.112,7.048],[9.996,7.263],[9.871,7.472],[9.736,7.675],[9.592,7.872],[9.438,8.061],[9.274,8.241],[9.102,8.414],[8.921,8.577],[8.731,8.731],[8.534,8.876],[8.329,9.01],[8.117,9.134],[7.899,9.248],[7.675,9.352],[7.446,9.445],[7.213,9.528],[6.976,9.601],[6.736,9.665],[6.493,9.718],[6.249,9.763],[6.004,9.798],[5.759,9.826],[5.514,9.845],[5.269,9.858],[5.026,9.863],[4.784,9.863],[4.544,9.857],[4.307,9.846],[4.072,9.83],[3.84,9.811],[3.611,9.789],[3.386,9.764],[3.163,9.736],[2.945,9.707],[2.729,9.677],[2.517,9.645],[2.308,9.613],[2.102,9.581],[1.899,9.548],[1.699,9.516],[1.502,9.483],[1.307,9.451],[1.115,9.419],[0.924,9.386],[0.736,9.354],[0.55,9.322],[0.365,9.29],[0.182,9.257],[0.0,9.224],[-0.18,9.19],[-0.36,9.156],[-0.538,9.12],[-0.715,9.083],[-0.891,9.045],[-1.066,9.005],[-1.24,8.963],[-1.413,8.92],[-1.585,8.875],[-1.756,8.828],[-1.926,8.779],[-2.095,8.728],[-2.264,8.676],[-2.432,8.621],[-2.598,8.566],[-2.765,8.509],[-2.93,8.451],[-3.096,8.392],[-3.261,8.332],[-3.426,8.271],[-3.591,8.21],[-3.757,8.15],[-3.923,8.089],[-4.091,8.028],[-4.259,7.968],[-4.429,7.909],[-4.601,7.851],[-4.776,7.793],[-4.952,7.736],[-5.132,7.68],[-5.314,7.625],[-5.501,7.571],[-5.69,7.517],[-5.884,7.463],[-6.081,7.41],[-6.283,7.356],[-6.488,7.302],[-6.698,7.246],[-6.912,7.189],[-7.13,7.13],[-7.352,7.069],[-7.577,7.004],[-7.805,6.936],[-8.036,6.863],[-8.268,6.786],[-8.503,6.703],[-8.738,6.615],[-8.974,6.52],[-9.209,6.418],[-9.442,6.309],[-9.674,6.193],[-9.902,6.068],[-10.126,5.935],[-10.345,5.793],[-10.558,5.643],[-10.764,5.485],[-10.962,5.317],[-11.152,5.141],[-11.331,4.956],[-11.5,4.764],[-11.658,4.563],[-11.804,4.355],[-11.937,4.139],[-12.057,3.918],[-12.163,3.69],[-12.255,3.456],[-12.333,3.218],[-12.396,2.976],[-12.444,2.73],[-12.478,2.482],[-12.497,2.232],[-12.501,1.98],[-12.491,1.728],[-12.468,1.476],[-12.432,1.224],[-12.382,0.975],[-12.321,0.727],[-12.248,0.481],[-12.165,0.239],[-12.072,0.0],[-11.97,-0.235],[-11.86,-0.466],[-11.743,-0.692],[-11.619,-0.914],[-11.49,-1.132],[-11.356,-1.344],[-11.219,-1.552],[-11.079,-1.755],[-10.936,-1.953],[-10.792,-2.147],[-10.648,-2.336],[-10.503,-2.522],[-10.359,-2.703],[-10.215,-2.881],[-10.073,-3.056],[-9.933,-3.227],[-9.795,-3.397],[-9.659,-3.563],[-9.525,-3.728],[-9.394,-3.891],[-9.265,-4.053],[-9.139,-4.213],[-9.015,-4.373],[-8.893,-4.531],[-8.773,-4.689],[-8.655,-4.847],[-8.539,-5.005],[-8.424,-5.162],[-8.309,-5.319],[-8.196,-5.476],[-8.083,-5.633],[-7.97,-5.79],[-7.856,-5.947],[-7.742,-6.104],[-7.628,-6.26],[-7.512,-6.416],[-7.395,-6.571],[-7.276,-6.726],[-7.156,-6.88],[-7.033,-7.033],[-6.909,-7.185],[-6.782,-7.337],[-6.653,-7.487],[-6.521,-7.635],[-6.387,-7.782],[-6.25,-7.928],[-6.111,-8.073],[-5.969,-8.215],[-5.824,-8.356],[-5.676,-8.495],[-5.526,-8.633],[-5.373,-8.768],[-5.218,-8.902],[-5.059,-9.034],[-4.898,-9.164],[-4.735,-9.292],[-4.568,-9.418],[-4.399,-9.542],[-4.227,-9.663],[-4.052,-9.782],[-3.874,-9.899],[-3.694,-10.013],[-3.511,-10.125],[-3.325,-10.233],[-3.136,-10.338],[-2.944,-10.439],[-2.749,-10.537],[-2.552,-10.63],[-2.352,-10.719],[-2.149,-10.803],[-1.943,-10.882],[-1.735,-10.955],[-1.525,-11.023],[-1.312,-11.084],[-1.097,-11.138],[-0.88,-11.185],[-0.662,-11.224],[-0.442,-11.256],[-0.221,-11.279],[-0.0,-11.294],[0.222,-11.3],[0.444,-11.297],[0.666,-11.285],[0.886,-11.264],[1.106,-11.233],[1.325,-11.193],[1.541,-11.144],[1.756,-11.085],[1.967,-11.017],[2.176,-10.941],[2.382,-10.856],[2.584,-10.762],[2.782,-10.661],[2.976,-10.553],[3.166,-10.437],[3.352,-10.315],[3.533,-10.188],[3.709,-10.055],[3.882,-9.917],[4.049,-9.776],[4.213,-9.631],[4.372,-9.483],[4.527,-9.334],[4.679,-9.183],[4.827,-9.03],[4.972,-8.878],[5.114,-8.725],[5.254,-8.573],[5.391,-8.422],[5.528,-8.272],[5.662,-8.124],[5.796,-7.978],[5.93,-7.833],[6.063,-7.691],[6.197,-7.551],[6.331,-7.413],[6.466,-7.276],[6.602,-7.142],[6.739,-7.009],[6.878,-6.878],[7.018,-6.748],[7.16,-6.619],[7.303,-6.49],[7.448,-6.361],[7.594,-6.232],[7.741,-6.102],[7.889,-5.972],[8.037,-5.839],[8.186,-5.705],[8.334,-5.569],[8.482,-5.429],[8.628,-5.287],[8.773,-5.142],[8.916,-4.993],[9.057,-4.841],[9.194,-4.685],[9.328,-4.524],[9.458,-4.36],[9.583,-4.192],[9.704,-4.02],[9.82,-3.843],[9.93,-3.663],[10.034,-3.479],[10.132,-3.292],[10.224,-3.101],[10.309,-2.908],[10.389,-2.711],[10.461,-2.512],[10.528,-2.31],[10.588,-2.106],[10.642,-1.9],[10.69,-1.693],[10.733,-1.485],[10.77,-1.275],[10.803,-1.064],[10.831,-0.852],[10.855,-0.64],[10.875,-0.427],[10.891,-0.214]]},"shape_order":["Lebkuchenmann","Sternschnuppe","Tannenbaum","Schwein","Glocke","Stern","Hahn","Zuckerstange","Engel","Schaf"],"shapes":{"Lebkuchenmann":{"name":"Lebkuchenmann","en":"Gingerbread Man","color":"#C97738","art":"<path d=\"M-0.72,-1.18 Q-0.38,-1.02 -0.02,-1.20\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-0.88,1.08 Q-0.52,0.92 -0.18,1.10\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M1.12,-0.98 Q1.28,-0.65 1.10,-0.32\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M1.08,0.38 Q1.26,0.72 1.05,1.02\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><circle cx=\"-1.46\" cy=\"0.02\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.50\" cy=\"-0.02\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.46\" cy=\"0.42\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.50\" cy=\"0.38\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.24\" cy=\"-0.14\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.82\"/><circle cx=\"-1.24\" cy=\"0.58\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.82\"/><path d=\"M-1.15,0.06 Q-0.98,0.22 -1.15,0.38\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.10\" stroke-linecap=\"round\"/><circle cx=\"-0.22\" cy=\"0.06\" r=\"0.20\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.07\"/><circle cx=\"0.36\" cy=\"0.02\" r=\"0.20\" fill=\"#3B8C5E\" stroke=\"#FFFDF8\" stroke-width=\"0.07\"/>","area":6.97582,"verts":[[-1.8775,-0.0205],[-1.9475,-0.3354],[-1.8076,-0.6853],[-1.4926,-0.8602],[-1.1427,-0.7903],[-0.8978,-0.6153],[-0.8278,-1.0002],[-0.8628,-1.3851],[-0.6529,-1.63],[-0.3379,-1.63],[-0.058,-1.3851],[0.012,-0.8602],[0.4668,-0.7903],[1.0267,-1.1052],[1.4816,-1.2101],[1.7615,-1.0702],[1.8315,-0.7553],[1.5866,-0.4054],[0.9917,-0.0205],[0.8517,0.1545],[1.3766,0.3644],[1.7615,0.6794],[1.8315,1.0293],[1.6565,1.2742],[1.2716,1.2742],[0.7818,0.9243],[0.2919,0.7843],[0.047,1.3442],[-0.163,1.6591],[-0.5129,1.7291],[-0.7928,1.4842],[-0.8628,1.0293],[-0.7928,0.6444],[-1.1427,0.4694],[-1.5626,0.3295]]},"Sternschnuppe":{"name":"Sternschnuppe","en":"Shooting Star","color":"#FCE28B","art":"<path d=\"M-2.25,-0.52 Q-1.05,-0.32 0.15,-0.02\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-1.95,-0.92 Q-0.85,-0.55 0.10,-0.25\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.12\" stroke-linecap=\"round\"/><path d=\"M-1.75,-0.15 Q-0.85,-0.05 -0.05,0.20\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"0.11\" stroke-linecap=\"round\"/><circle cx=\"-1.25\" cy=\"-0.62\" r=\"0.09\" fill=\"#E0424F\"/><circle cx=\"-0.65\" cy=\"-0.15\" r=\"0.09\" fill=\"#3B8C5E\"/><circle cx=\"-1.55\" cy=\"-0.25\" r=\"0.08\" fill=\"#FFD166\"/><circle cx=\"0.72\" cy=\"0.14\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"0.69\" cy=\"0.10\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"1.18\" cy=\"0.14\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"1.15\" cy=\"0.10\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"0.55\" cy=\"0.32\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"1.35\" cy=\"0.32\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M0.82,0.34 Q0.95,0.48 1.08,0.34\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/>","area":5.97184,"verts":[[-2.6297,0.3481],[-1.8599,0.0331],[-0.7402,-0.2468],[-0.0404,-0.4217],[-0.0404,-1.1216],[0.6594,-1.1216],[1.0793,-1.7164],[1.4642,-1.0516],[2.199,-1.0166],[1.7441,-0.4217],[1.9541,0.3481],[1.2193,0.3131],[0.7294,0.9779],[0.3095,0.3481],[-0.1804,0.488],[-0.7402,1.0129],[-1.1601,1.6777],[-1.475,1.1878],[-1.8949,1.0829],[-1.8599,0.768],[-2.5248,0.558]]},"Tannenbaum":{"name":"Tannenbaum","en":"Pine Tree","color":"#3B8C5E","art":"<rect x=\"1.20\" y=\"-0.9\" width=\"1.1\" height=\"1.8\" fill=\"#BD6D32\"/><path d=\"M-1.10,-0.56 Q-0.82,0.0 -1.10,0.56\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><path d=\"M-0.20,-0.96 Q0.14,0.0 -0.20,0.96\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><path d=\"M0.70,-1.14 Q1.00,0.0 0.70,1.14\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><circle cx=\"-1.68\" cy=\"0.0\" r=\"0.21\" fill=\"#FFD166\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"-0.62\" cy=\"-0.30\" r=\"0.16\" fill=\"#E0424F\"/><circle cx=\"-0.58\" cy=\"0.36\" r=\"0.16\" fill=\"#FFD166\"/><circle cx=\"0.28\" cy=\"-0.54\" r=\"0.16\" fill=\"#FF99B6\"/><circle cx=\"0.30\" cy=\"0.04\" r=\"0.17\" fill=\"#E0424F\"/><circle cx=\"0.28\" cy=\"0.58\" r=\"0.16\" fill=\"#FFD166\"/>","area":5.96388,"verts":[[-2.3598,-0.0028],[-1.555,-0.5976],[-1.2401,-0.4576],[-0.4353,-1.1575],[-0.0154,-0.5276],[0.7894,-1.4374],[1.2793,-0.4576],[1.8391,-0.6676],[1.8741,0.5221],[1.2793,0.4521],[0.6844,1.5369],[0.0896,0.4871],[-0.4353,1.117],[-1.1701,0.4871],[-1.555,0.6621]]},"Schwein":{"name":"Schwein","en":"Lucky Pig","color":"#F7B2C0","art":"<ellipse cx=\"1.56\" cy=\"-0.06\" rx=\"0.38\" ry=\"0.28\" fill=\"#E57A93\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"1.48\" cy=\"-0.07\" r=\"0.065\" fill=\"#5A1E2E\"/><circle cx=\"1.67\" cy=\"-0.05\" r=\"0.065\" fill=\"#5A1E2E\"/><circle cx=\"0.96\" cy=\"-0.38\" r=\"0.12\" fill=\"#2A160C\"/><circle cx=\"0.92\" cy=\"-0.42\" r=\"0.04\" fill=\"#FFF\"/><circle cx=\"0.98\" cy=\"-0.04\" r=\"0.16\" fill=\"#ED6A87\" opacity=\"0.65\"/><path d=\"M1.12,0.20 Q1.30,0.34 1.44,0.22\" fill=\"none\" stroke=\"#5A1E2E\" stroke-width=\"0.07\" stroke-linecap=\"round\"/><circle cx=\"-0.32\" cy=\"-0.08\" r=\"0.16\" fill=\"#FFFDF8\" opacity=\"0.92\"/><circle cx=\"-0.10\" cy=\"-0.08\" r=\"0.16\" fill=\"#FFFDF8\" opacity=\"0.92\"/><path d=\"M-0.46,-0.02 L-0.21,0.28 L0.04,-0.02 Z\" fill=\"#FFFDF8\" opacity=\"0.92\"/><path d=\"M-1.52,-0.32 Q-1.82,-0.55 -1.62,-0.12\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.10\" stroke-linecap=\"round\"/>","area":7.21824,"verts":[[-1.4068,-1.3662],[-0.917,-1.4012],[-0.742,-1.0513],[-0.0422,-0.9813],[0.5526,-0.9813],[0.6576,-1.3312],[1.1125,-1.2612],[1.0075,-0.7363],[1.4974,-0.5964],[1.8123,-0.3165],[1.7073,-0.1065],[2.0922,-0.0365],[2.0922,0.2784],[1.7073,0.5933],[1.4274,0.8732],[1.3574,1.1882],[1.0775,1.2231],[0.7276,1.0832],[-0.0772,1.1532],[-0.952,0.9432],[-1.5118,0.6283],[-1.8967,0.7333],[-2.1067,0.4883],[-1.9667,0.1384],[-1.6868,-0.0015],[-1.5468,-0.5964]]},"Glocke":{"name":"Glocke","en":"Bell","color":"#F4C05A","art":"<path d=\"M-1.35,0.62 Q-0.95,0.92 -0.58,0.72 Q-0.18,1.02 0.22,0.78 Q0.62,1.04 1.08,0.82\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.16\" stroke-linecap=\"round\"/><path d=\"M-0.30,-0.88 Q0.22,-0.66 -0.22,-0.44 Z\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><path d=\"M0.74,-0.82 Q0.22,-0.66 0.66,-0.38 Z\" fill=\"#E0424F\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><circle cx=\"0.22\" cy=\"-0.64\" r=\"0.16\" fill=\"#C9303E\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/><path d=\"M-0.55,-0.25 Q-0.68,0.18 -0.95,0.45\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.13\" stroke-linecap=\"round\" opacity=\"0.82\"/><circle cx=\"0.15\" cy=\"0.18\" r=\"0.12\" fill=\"#FFFDF8\"/><circle cx=\"-0.22\" cy=\"1.18\" r=\"0.18\" fill=\"#E59A24\" stroke=\"#FFFDF8\" stroke-width=\"0.06\"/>","area":5.97184,"verts":[[-0.5311,-1.3271],[-0.2512,-1.537],[0.0638,-1.3271],[0.8336,-1.2921],[1.3584,-1.2221],[1.0785,-0.5573],[0.9385,0.1775],[0.9385,0.9473],[1.1135,1.2622],[0.6936,1.5072],[0.5886,1.7871],[0.3437,1.9271],[0.0988,1.7871],[-0.0062,1.5072],[-0.4611,1.4722],[-0.741,0.7024],[-1.0909,-0.0324],[-1.7558,-0.5923],[-1.1609,-0.9772]]},"Stern":{"name":"Stern","en":"Star","color":"#FFF6E5","art":"<circle cx=\"0.0\" cy=\"0.0\" r=\"0.72\" fill=\"#FCE7A2\" opacity=\"0.72\"/><circle cx=\"-0.38\" cy=\"-1.05\" r=\"0.12\" fill=\"#E0424F\"/><circle cx=\"0.88\" cy=\"-0.68\" r=\"0.12\" fill=\"#3B8C5E\"/><circle cx=\"1.05\" cy=\"0.45\" r=\"0.12\" fill=\"#E0424F\"/><circle cx=\"0.28\" cy=\"1.10\" r=\"0.12\" fill=\"#3B8C5E\"/><circle cx=\"-0.85\" cy=\"0.78\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"-1.10\" cy=\"-0.22\" r=\"0.12\" fill=\"#FF99B6\"/><circle cx=\"-0.28\" cy=\"-0.10\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-0.31\" cy=\"-0.14\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"0.28\" cy=\"-0.10\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"0.25\" cy=\"-0.14\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-0.48\" cy=\"0.10\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"0.48\" cy=\"0.10\" r=\"0.12\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-0.14,0.14 Q0.0,0.28 0.14,0.14\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/>","area":6.35078,"verts":[[0.5042,-1.6818],[0.9241,-0.807],[1.7639,-0.4921],[1.169,0.2077],[1.239,1.2224],[0.3292,1.1525],[-0.5455,1.7473],[-0.8605,0.7326],[-1.7702,0.2777],[-1.1754,-0.4571],[-1.2104,-1.3319],[-0.3706,-1.052]]},"Hahn":{"name":"Hahn","en":"Rooster","color":"#FBE7C6","art":"<circle cx=\"-1.00\" cy=\"1.15\" r=\"0.26\" fill=\"#E0424F\"/><circle cx=\"-0.84\" cy=\"1.50\" r=\"0.24\" fill=\"#E0424F\"/><path d=\"M-0.25,-0.55 Q0.55,-0.75 1.15,-0.10 Q0.65,0.45 -0.15,0.28 Z\" fill=\"#F4B956\" stroke=\"#FFFDF8\" stroke-width=\"0.08\"/><path d=\"M0.35,-0.25 Q0.85,-0.32 1.25,0.25\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.13\" stroke-linecap=\"round\"/><path d=\"M0.85,-0.65 Q1.45,-0.35 1.68,0.35\" fill=\"none\" stroke=\"#E0424F\" stroke-width=\"0.18\" stroke-linecap=\"round\"/><circle cx=\"-0.54\" cy=\"1.24\" r=\"0.12\" fill=\"#2A160C\"/><circle cx=\"-0.58\" cy=\"1.20\" r=\"0.04\" fill=\"#FFF\"/><circle cx=\"-0.38\" cy=\"1.42\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.82\"/>","area":9.85614,"verts":[[-1.1697,-2.0173],[-0.8897,-2.3672],[-0.5398,-2.4022],[-0.1549,-2.1922],[0.125,-1.8423],[0.23,-1.3175],[0.195,-0.8276],[0.9298,-0.4427],[1.5946,-0.7226],[2.1895,-0.7226],[2.3294,-0.4427],[2.1545,0.0122],[2.0495,0.3971],[1.7696,0.747],[1.4547,0.9919],[1.0698,1.2019],[0.7198,1.4818],[0.195,1.7617],[-0.5048,1.7967],[-0.6448,2.1816],[-1.1347,1.9017],[-1.6245,1.6218],[-1.4496,1.4468],[-1.0997,1.3768],[-1.1347,1.0269],[-1.4496,0.4321],[-1.4846,-0.3027],[-1.2746,-0.8976],[-1.4846,-1.0375],[-1.2746,-1.3175],[-1.5196,-1.4924],[-1.2047,-1.7723]]},"Zuckerstange":{"name":"Zuckerstange","en":"Candy Cane","color":"#FFFBF5","art":"<g stroke=\"#E03A48\" stroke-width=\"0.34\" stroke-linecap=\"round\"><line x1=\"-1.1\" y1=\"-1.55\" x2=\"0.1\" y2=\"-1.95\"/><line x1=\"-1.0\" y1=\"-0.85\" x2=\"0.4\" y2=\"-1.35\"/><line x1=\"0.15\" y1=\"-1.55\" x2=\"1.25\" y2=\"-0.85\"/><line x1=\"-0.95\" y1=\"-0.10\" x2=\"0.35\" y2=\"-0.58\"/><line x1=\"-0.72\" y1=\"0.62\" x2=\"0.65\" y2=\"0.12\"/><line x1=\"-0.32\" y1=\"1.32\" x2=\"1.05\" y2=\"0.82\"/><line x1=\"0.15\" y1=\"1.95\" x2=\"1.35\" y2=\"1.48\"/></g>","area":5.09948,"verts":[[0.5772,-2.0363],[0.8921,-2.2112],[1.172,-2.1413],[1.277,-1.8263],[1.067,-1.3365],[0.4372,-0.4267],[-0.0527,0.3081],[-0.2276,0.763],[-0.1576,1.0079],[0.0873,0.9729],[0.4372,0.693],[0.8221,0.588],[1.0321,0.798],[1.0321,1.1829],[0.7521,1.5328],[0.3322,1.7777],[-0.2276,1.8127],[-0.7875,1.5678],[-1.1024,1.1479],[-1.1724,0.5181],[-0.9624,-0.2168],[-0.5075,-0.9516],[0.0523,-1.6164]]},"Engel":{"name":"Engel","en":"Angel","color":"#A8D8EA","art":"<ellipse cx=\"-1.02\" cy=\"0.56\" rx=\"0.70\" ry=\"0.44\" transform=\"rotate(22 -1.02 0.56)\" fill=\"#FFFDF8\" stroke=\"#D8E9F0\" stroke-width=\"0.06\"/><ellipse cx=\"1.05\" cy=\"0.54\" rx=\"0.70\" ry=\"0.44\" transform=\"rotate(-22 1.05 0.54)\" fill=\"#FFFDF8\" stroke=\"#D8E9F0\" stroke-width=\"0.06\"/><circle cx=\"0.08\" cy=\"1.52\" r=\"0.56\" fill=\"#E6AE75\"/><path d=\"M-0.36,1.96 Q0.08,2.18 0.52,1.96\" fill=\"none\" stroke=\"#FFD166\" stroke-width=\"0.14\" stroke-linecap=\"round\"/><path d=\"M-0.16,1.52 Q-0.08,1.42 0.0,1.52\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><path d=\"M0.16,1.52 Q0.24,1.42 0.32,1.52\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><circle cx=\"-0.24\" cy=\"1.64\" r=\"0.10\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"0.40\" cy=\"1.64\" r=\"0.10\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-1.22,-1.24 Q-0.60,-1.00 0.0,-1.24 Q0.60,-1.00 1.22,-1.24\" fill=\"none\" stroke=\"#FFFDF8\" stroke-width=\"0.15\" stroke-linecap=\"round\"/><circle cx=\"-0.44\" cy=\"-0.44\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"0.44\" cy=\"-0.44\" r=\"0.12\" fill=\"#FFD166\"/><circle cx=\"0.0\" cy=\"-0.82\" r=\"0.13\" fill=\"#FFFDF8\"/>","area":9.7337,"verts":[[-0.2882,-1.2693],[-0.4282,-1.7242],[-0.2182,-2.2141],[0.2017,-2.3541],[0.6215,-2.2141],[0.7965,-1.7942],[0.6215,-1.3043],[1.1114,-1.4793],[1.5313,-1.1994],[1.7762,-0.7095],[1.9512,-0.2196],[1.4963,-0.0796],[0.8665,-0.1846],[1.0064,0.6902],[1.2514,1.5299],[1.0764,1.8449],[0.8315,1.7749],[0.6215,1.9848],[0.3766,1.8798],[0.1667,2.0198],[-0.1133,1.9148],[-0.3932,2.0198],[-0.6731,1.9148],[-0.953,1.9848],[-1.233,1.8099],[-1.5129,1.8449],[-1.6879,1.46],[-1.128,0.6902],[-0.6731,-0.1496],[-1.268,-0.1846],[-1.8628,-0.3596],[-1.5479,-0.9544],[-1.128,-1.3743],[-0.7081,-1.4793]]},"Schaf":{"name":"Schaf","en":"Sheep","color":"#FFFDF8","art":"<rect x=\"-2.4\" y=\"-1.6\" width=\"1.42\" height=\"3.2\" fill=\"#C97E41\"/><rect x=\"1.25\" y=\"-1.6\" width=\"1.25\" height=\"3.2\" fill=\"#C97E41\"/><g fill=\"#FFFDF8\" stroke=\"#E5DAC9\" stroke-width=\"0.06\"><circle cx=\"0.22\" cy=\"0.04\" r=\"0.96\"/><circle cx=\"-0.45\" cy=\"-0.46\" r=\"0.40\"/><circle cx=\"0.25\" cy=\"-0.70\" r=\"0.42\"/><circle cx=\"0.86\" cy=\"-0.44\" r=\"0.40\"/><circle cx=\"0.96\" cy=\"0.18\" r=\"0.40\"/><circle cx=\"0.56\" cy=\"0.70\" r=\"0.42\"/><circle cx=\"-0.15\" cy=\"0.70\" r=\"0.42\"/><circle cx=\"-0.60\" cy=\"0.22\" r=\"0.38\"/></g><path d=\"M-0.18,-0.22 Q0.08,-0.44 0.34,-0.18 Q0.58,-0.40 0.72,-0.10\" fill=\"none\" stroke=\"#DED2BF\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><path d=\"M-0.25,0.28 Q0.10,0.08 0.42,0.34\" fill=\"none\" stroke=\"#DED2BF\" stroke-width=\"0.08\" stroke-linecap=\"round\"/><circle cx=\"-1.52\" cy=\"-0.18\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.56\" cy=\"-0.22\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.52\" cy=\"0.22\" r=\"0.11\" fill=\"#2A160C\"/><circle cx=\"-1.56\" cy=\"0.18\" r=\"0.035\" fill=\"#FFF\"/><circle cx=\"-1.32\" cy=\"-0.36\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.85\"/><circle cx=\"-1.32\" cy=\"0.40\" r=\"0.11\" fill=\"#F28B9A\" opacity=\"0.85\"/><path d=\"M-1.76,-0.04 Q-1.88,0.02 -1.76,0.08\" fill=\"none\" stroke=\"#2A160C\" stroke-width=\"0.07\" stroke-linecap=\"round\"/>","area":8.69728,"verts":[[-2.113,-0.8018],[-2.2179,-1.1517],[-1.973,-1.1867],[-1.6931,-0.8368],[-1.3781,-0.5219],[-1.0282,-0.4869],[-0.7483,-0.9418],[-0.2934,-1.3617],[0.3014,-1.5016],[0.8963,-1.3617],[1.3162,-1.0118],[1.4911,-0.6619],[2.2259,-0.6968],[2.2959,-0.4869],[2.2259,-0.277],[1.5611,-0.172],[1.5611,0.2129],[2.2609,0.2829],[2.2959,0.5278],[2.1909,0.7378],[1.4911,0.6678],[1.2462,1.0877],[0.7913,1.4376],[0.1964,1.5076],[-0.3984,1.3326],[-0.7833,0.9477],[-1.0632,0.5278],[-1.5181,0.5278],[-1.833,0.9477],[-2.113,1.0877],[-2.2179,0.7728],[-2.043,0.3879],[-2.2529,0.003],[-2.2529,-0.3819]]}},"submissions":[{"path":"submissions/anthropic/claude-fable-5-2/submission.json","ok":true,"errors":[],"model":{"name":"Claude Fable 5.2","slug":"claude-fable-5-2","provider":"Anthropic","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://www.anthropic.com"},"run":{"submitted_date":"2026-12-07","solver_summary":"C signed-distance surrogate rebuilt for v2.0 polygons + joint L-BFGS relaxation + basin-hopping overlap repair + pool-based multiset ladder.","hardware":"Apple M2 Ultra (6 workers, 353 s)","harness":"Claude Agent","seed_source":"repaired v1 seeds -> v2.0","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":5,"Glocke":6,"Stern":2,"Hahn":6,"Zuckerstange":3,"Engel":6,"Schaf":3},"dough_area_cm2":362.9326357582775,"figures_area_cm2":281.3761861034585,"waste_area_cm2":81.556449654819,"waste_pct":22.471511685473693,"utilization_pct":77.5284883145263,"min_dist_cm":0.010736683145064803,"min_edge_cm":0.020712708524242358,"sat_verified":true,"aabb_pairs":583,"tri_sat_certs":52795},"placements":[["Lebkuchenmann",0.70548,7.59469,0.406852],["Schwein",-6.35831,-4.74779,0.352469],["Schwein",-5.03692,-7.48407,2.229467],["Glocke",-8.51835,-3.01143,1.191505],["Glocke",-10.65425,1.42967,2.524946],["Zuckerstange",-10.99367,3.75778,5.326413],["Engel",-6.07088,-1.46715,0.994081],["Lebkuchenmann",-4.83122,5.79797,4.150511],["Sternschnuppe",4.28925,8.65434,3.653164],["Schwein",8.53753,4.79223,1.38591],["Tannenbaum",-2.13736,7.27803,4.010658],["Tannenbaum",9.58943,-0.31176,4.274785],["Schwein",-8.04842,5.61616,0.242174],["Schwein",-9.65305,-0.5308,0.216233],["Hahn",5.25657,5.84187,3.72935],["Glocke",-6.52474,3.55388,1.611157],["Glocke",1.76712,-9.45292,0.283338],["Glocke",3.59051,-7.9597,3.437037],["Glocke",7.70216,7.66168,4.932179],["Stern",2.19054,0.65564,2.731961],["Stern",7.18752,1.17702,3.450039],["Hahn",-3.8797,0.62616,4.944234],["Hahn",0.51839,-6.26633,4.477645],["Hahn",1.53915,4.92511,2.870331],["Hahn",1.41517,-3.29328,3.474101],["Hahn",7.24079,-4.23689,4.420366],["Sternschnuppe",-7.98456,2.00122,5.938454],["Schaf",4.88273,-5.38859,2.079101],["Zuckerstange",7.66688,-1.80169,0.626475],["Zuckerstange",9.82731,3.07814,2.449541],["Engel",-2.43526,3.83204,1.579745],["Engel",-1.32231,-9.17244,0.488863],["Engel",-1.29235,-1.94744,4.754324],["Engel",4.32253,-1.14401,2.130637],["Engel",-2.81533,-5.32137,3.363991],["Schaf",-0.3807,1.36416,4.048288],["Schaf",4.95112,2.82286,3.426801]],"rank":1},{"path":"submissions/openai/codex-gpt-6-2-astra/submission.json","ok":true,"errors":[],"model":{"name":"Codex GPT-6.2 Astra","slug":"codex-gpt-6-2-astra","provider":"OpenAI","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://openai.com"},"run":{"submitted_date":"2026-12-07","solver_summary":"Shape substitutions, spatial crossovers, and continuous SE(2) translation-rotation polishing adapted to exact v2.0 silhouettes.","hardware":"Apple M2 Ultra (6 workers)","harness":"Codex CLI","seed_source":"adapted Astra layouts -> v2.0","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":6,"Glocke":4,"Stern":2,"Hahn":6,"Zuckerstange":4,"Engel":5,"Schaf":4},"dough_area_cm2":362.9326357582775,"figures_area_cm2":280.7138047138045,"waste_area_cm2":82.218831044473,"waste_pct":22.654019766696557,"utilization_pct":77.34598023330344,"min_dist_cm":0.010039996331372671,"min_edge_cm":0.020041524711763098,"sat_verified":true,"aabb_pairs":580,"tri_sat_certs":54796},"placements":[["Sternschnuppe",5.11554,6.02078,0.767696],["Sternschnuppe",8.19528,6.20673,4.743835],["Tannenbaum",9.5774,4.28758,4.462131],["Schwein",1.0819,7.62179,0.764848],["Schwein",5.6849,-5.30267,1.729086],["Schwein",9.76576,0.67696,4.47816],["Glocke",3.80814,-6.49771,4.121797],["Glocke",4.00721,8.00237,4.917111],["Stern",2.50883,0.9985,0.919287],["Stern",7.13825,2.02171,1.539111],["Hahn",-1.46602,-9.25536,3.361516],["Hahn",0.74036,-5.73889,4.612186],["Hahn",1.37632,4.89637,2.921769],["Hahn",2.26738,-2.65343,3.808306],["Hahn",7.83344,-3.68584,4.576599],["Zuckerstange",6.52838,8.71222,3.963155],["Zuckerstange",7.87622,-1.2031,0.759584],["Engel",2.02647,-8.90277,1.760893],["Engel",4.89296,-0.63747,5.851525],["Schaf",4.80086,3.58016,3.528357],["Lebkuchenmann",-9.50233,-0.37204,5.953389],["Lebkuchenmann",-4.68234,5.72065,4.142073],["Tannenbaum",-1.70785,7.53177,3.796724],["Schwein",-11.17442,2.20771,1.399206],["Schwein",-7.82091,5.69733,0.193144],["Schwein",-6.40528,-4.84259,0.27019],["Glocke",-8.63301,-2.95386,1.231056],["Glocke",-5.64388,2.93137,0.88738],["Hahn",-4.04303,0.23587,5.036972],["Zuckerstange",-9.37329,3.19603,3.392659],["Zuckerstange",-7.46304,2.17712,2.980229],["Engel",-2.51323,3.87537,5.526203],["Engel",-0.87324,-1.93026,1.237164],["Engel",-0.34944,1.55161,5.882387],["Schaf",-5.84123,-1.71108,5.552409],["Schaf",-4.25246,-7.24001,2.792243],["Schaf",-2.78117,-4.68933,2.098942]],"rank":2},{"path":"submissions/google/gemini-4-carbon/submission.json","ok":true,"errors":[],"model":{"name":"Gemini 4 Carbon","slug":"gemini-4-carbon","provider":"Google","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://deepmind.google"},"run":{"submitted_date":"2026-12-07","solver_summary":"C++17 convex-decomposition clearance fields, concavity-aware advancing-front pocket nesting, and continuous SE(2) relaxation on v2.0 silhouettes.","hardware":"Apple M2 Ultra (6 workers)","harness":"Antigravity","seed_source":"v2.0 clean-room solver","is_baseline":false},"metrics":{"n_pieces":37,"counts":{"Lebkuchenmann":2,"Sternschnuppe":3,"Tannenbaum":2,"Schwein":5,"Glocke":4,"Stern":2,"Hahn":6,"Zuckerstange":5,"Engel":4,"Schaf":4},"dough_area_cm2":362.9326357582775,"figures_area_cm2":274.83318028772544,"waste_area_cm2":88.09945547055207,"waste_pct":24.27432718649986,"utilization_pct":75.72567281350014,"min_dist_cm":0.010298954991615664,"min_edge_cm":0.020299500689127517,"sat_verified":true,"aabb_pairs":581,"tri_sat_certs":53161},"placements":[["Lebkuchenmann",1.25331,7.38477,0.470527],["Schwein",-6.31819,-4.82695,0.332847],["Schwein",-4.95188,-7.47131,2.333546],["Glocke",-8.53778,-3.06222,1.222629],["Tannenbaum",-10.24997,1.82197,0.822026],["Zuckerstange",-11.17959,3.44678,5.416504],["Engel",-6.1876,-1.62781,0.931807],["Lebkuchenmann",-5.24592,5.76085,4.249163],["Sternschnuppe",5.43243,5.30272,0.626602],["Sternschnuppe",8.67194,5.12327,4.580153],["Sternschnuppe",-2.11439,7.37964,4.015879],["Tannenbaum",9.62157,-0.15157,4.241682],["Schwein",-8.33906,5.50967,0.246828],["Schwein",-9.71759,-0.44633,0.196528],["Schwein",5.08814,-5.7621,1.606495],["Glocke",-5.76036,2.89553,0.900635],["Glocke",1.7651,-9.68119,2.565027],["Glocke",3.32558,-7.70774,4.042836],["Schaf",4.75694,8.14421,2.71708],["Stern",2.39695,0.64562,5.012033],["Stern",7.34895,1.31975,0.353733],["Hahn",-4.06212,0.24839,4.989993],["Hahn",0.49504,-6.37383,4.548851],["Hahn",1.62609,4.67268,2.843991],["Hahn",2.2131,-3.17877,3.880276],["Hahn",7.33355,-4.2279,4.486746],["Zuckerstange",-7.55115,2.16672,3.08517],["Zuckerstange",7.66746,8.27018,3.682274],["Zuckerstange",7.82189,-1.75135,0.663658],["Zuckerstange",9.83552,3.28586,2.65319],["Engel",-2.4773,3.83179,5.538603],["Engel",-1.27312,-9.16237,0.472887],["Hahn",-1.03851,-2.37335,4.957209],["Engel",4.72915,-0.92058,5.889841],["Schaf",-2.96788,-5.17113,2.046134],["Schaf",-0.40273,1.19163,3.973],["Schaf",4.95218,3.00451,3.419479]],"rank":3},{"path":"submissions/google/gemini-4-neon/submission.json","ok":true,"errors":[],"model":{"name":"Gemini 4 Neon","slug":"gemini-4-neon","provider":"Google","category":"frontier","open_weights":false,"license":"Proprietary","parameters":null,"url":"https://deepmind.google"},"run":{"submitted_date":"2026-12-07","solver_summary":"Zero-pad 2D FFT raster NFP + wall-solid jigsaw pocket portfolio + coordinate-descent SE(2) squeeze (v2.0 reference).","hardware":"Apple M2 Ultra (single-process Python/NumPy)","harness":"src/gingerbread_bench/run_benchmark.py","seed_source":"from scratch","is_baseline":false},"metrics":{"n_pieces":35,"counts":{"Lebkuchenmann":2,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":6,"Glocke":6,"Stern":2,"Hahn":6,"Zuckerstange":4,"Engel":3,"Schaf":2},"dough_area_cm2":362.9326357582775,"figures_area_cm2":255.79553106825804,"waste_area_cm2":107.13710469001947,"waste_pct":29.51983209395794,"utilization_pct":70.48016790604207,"min_dist_cm":0.01080581406025026,"min_edge_cm":0.021448360430544967,"sat_verified":true,"aabb_pairs":524,"tri_sat_certs":40749},"placements":[["Schwein",-10.364,-0.68,1.989675],["Glocke",-11.044,2.68,0.418879],["Hahn",-8.528,4.868,1.012198],["Engel",-7.372,-3.496,6.073746],["Schaf",-4.942,-7.072,5.550147],["Stern",-1.832,-9.112,5.166268],["Tannenbaum",-5.304,6.302,3.874631],["Zuckerstange",1.604,-10.092,1.361357],["Lebkuchenmann",-1.564,7.236,5.654867],["Sternschnuppe",2.176,8.478,3.769911],["Hahn",8.18646,6.75873,5.969026],["Engel",3.632,-7.644,1.570796],["Schaf",8.664,-2.788,4.18879],["Schwein",9.702,3.196,4.607669],["Lebkuchenmann",6.08,-4.924,1.849956],["Stern",5.548,7.78,4.607669],["Glocke",-8.5,0.952,3.560472],["Sternschnuppe",8.498,0.134,3.734911],["Tannenbaum",-4.486,4.214,3.700191],["Zuckerstange",-3.242,-5.576,4.18879],["Schwein",2.448,6.302,3.455752],["Schwein",0.436,-6.896,4.502949],["Schwein",7.05,2.856,1.116917],["Schwein",-4.692,-2.856,1.570796],["Glocke",-6.488,-0.028,0.418879],["Glocke",3.194,-4.758,2.722714],["Glocke",-1.32,4.352,4.921828],["Glocke",5.44,-2.108,5.654867],["Hahn",4.516,4.176,5.026548],["Hahn",-3.876,0.912,2.827433],["Hahn",-0.34,-3.604,3.769911],["Hahn",3.942,0.002,2.094395],["Engel",0.748,2.34,5.445427],["Zuckerstange",-1.864,-1.088,5.864306],["Zuckerstange",1.564,-1.332,0.418879]],"rank":4},{"path":"submissions/baseline/naive-human-grid/submission.json","ok":true,"errors":[],"model":{"name":"Naive Human Grid (0 deg)","slug":"naive-human-grid","provider":"Reference Baseline","category":"baseline","open_weights":true,"license":"MIT","parameters":null,"url":null},"run":{"submitted_date":"2026-12-07","solver_summary":"Axis-aligned 0-degree row stamping with 3 mm kitchen hand spacing on calibrated v2.0 silhouettes (21 cookies).","hardware":"Deterministic reference (Python)","harness":"src/gingerbread_bench/optimizer.py","seed_source":"from scratch","is_baseline":true},"metrics":{"n_pieces":21,"counts":{"Lebkuchenmann":3,"Sternschnuppe":2,"Tannenbaum":2,"Schwein":2,"Glocke":2,"Stern":2,"Hahn":2,"Zuckerstange":2,"Engel":2,"Schaf":2},"dough_area_cm2":362.9326357582775,"figures_area_cm2":150.65381083562892,"waste_area_cm2":212.2788249226486,"waste_pct":58.489869470992346,"utilization_pct":41.51013052900766,"min_dist_cm":0.3060168645844482,"min_edge_cm":0.16494344160626148,"sat_verified":true,"aabb_pairs":183,"tri_sat_certs":14057},"placements":[["Hahn",-0.37248,-8.55873,0.0],["Engel",-3.89248,-7.27873,0.0],["Schaf",3.78752,-6.31873,0.0],["Schwein",-0.69248,-4.71873,0.0],["Lebkuchenmann",-6.77248,-3.75873,0.0],["Stern",6.66752,-3.75873,0.0],["Glocke",2.82752,-3.11873,0.0],["Sternschnuppe",-4.53248,-1.83873,0.0],["Tannenbaum",-0.05248,-1.19873,0.0],["Zuckerstange",-9.97248,-1.19873,0.0],["Lebkuchenmann",5.70752,-0.55873,0.0],["Sternschnuppe",-4.21248,0.72127,0.0],["Tannenbaum",1.86752,1.36127,0.0],["Schwein",-9.97248,2.32127,0.0],["Glocke",9.22752,0.08127,0.0],["Stern",7.30752,2.64127,0.0],["Hahn",-1.01248,3.60127,0.0],["Zuckerstange",3.78752,3.92127,0.0],["Engel",-6.77248,4.56127,0.0],["Schaf",7.62752,5.84127,0.0],["Lebkuchenmann",0.90752,6.80127,0.0]],"rank":5}],"history":[{"label":"Naive Grid","tag":"0 deg, 3 mm","waste":58.4903,"util":41.5097,"n":21,"slug":"naive-human-grid"},{"label":"v2 Bridge","tag":"1.5 mm gap","waste":39.11,"util":60.89,"n":28,"slug":null},{"label":"Neon v2.0","tag":"FFT + Jigsaw","waste":29.5198,"util":70.4802,"n":35,"slug":"gemini-4-neon"},{"label":"Carbon v2.0","tag":"C++ Pockets","waste":24.2743,"util":75.7257,"n":37,"slug":"gemini-4-carbon"},{"label":"Astra v2.0","tag":"Swap + Polish","waste":22.654,"util":77.346,"n":37,"slug":"codex-gpt-6-2-astra"},{"label":"Fable v2.0","tag":"SDF + L-BFGS","waste":22.4715,"util":77.5285,"n":37,"slug":"claude-fable-5-2"}]};
+const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 const state = {
   category: "all",
@@ -1065,6 +1164,9 @@ const state = {
   showLabels: false,
   visibleCount: null,
   animTimer: null,
+  tourTimer: null,
+  frontierRaf: null,
+  chartsAnimated: false,
 };
 
 function transformPoly(verts, tx, ty, th) {
@@ -1078,14 +1180,106 @@ function ptsToPath(pts) {
   return "M" + pts.map(([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`).join("L") + "Z";
 }
 
+function countUp(el, target, suffix = "", decimals = 2, duration = 820) {
+  if (!el) return;
+  if (REDUCED_MOTION) {
+    el.textContent = target.toFixed(decimals) + suffix;
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = (target * eased).toFixed(decimals) + suffix;
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function buildCookieMarkup(uid, placement, idx, opts = {}) {
+  const { icedMode = true, showLabels = false, stamp = false, delayMs = 0 } = opts;
+  const [nm, tx, ty, th] = placement;
+  const sIdx = DATA.shape_order.indexOf(nm);
+  const sh = DATA.shapes[nm];
+  const deg = (th * 180) / Math.PI;
+  const stampCls = stamp && !REDUCED_MOTION ? "cookie-stamp stamping" : "cookie-stamp";
+  const delayAttr = stamp && !REDUCED_MOTION && delayMs > 0 ? ` style="animation-delay:${delayMs}ms"` : "";
+
+  let bodyMarkup;
+  if (icedMode) {
+    bodyMarkup = `
+      <g transform="translate(${tx.toFixed(4)},${(-ty).toFixed(4)}) rotate(${(-deg).toFixed(4)})">
+        <g class="${stampCls}"${delayAttr}>
+          <use href="#${uid}-cookie-${sIdx}" />
+        </g>
+      </g>
+    `;
+  } else {
+    const poly = transformPoly(sh.verts, tx, ty, th);
+    const d = ptsToPath(poly);
+    bodyMarkup = `<g class="${stampCls}"${delayAttr}><path class="cookie-outline" d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" /></g>`;
+  }
+
+  return `
+    <g class="cookie-g" data-idx="${idx}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}" style="cursor:pointer">
+      ${bodyMarkup}
+      ${showLabels ? `<circle cx="${tx.toFixed(3)}" cy="${(-ty).toFixed(3)}" r="0.46" fill="#23150E" fill-opacity="0.82" pointer-events="none"/><text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.52" font-weight="800" fill="#FAF6F0" font-family="JetBrains Mono, monospace" pointer-events="none">${idx + 1}</text>` : ""}
+    </g>
+  `;
+}
+
+function buildFlourBurstMarkup(tx, ty, delayMs = 0) {
+  if (REDUCED_MOTION) return "";
+  const sx = tx.toFixed(3);
+  const sy = (-ty).toFixed(3);
+  const d = delayMs > 0 ? `animation-delay:${delayMs}ms;` : "";
+  const offsets = [
+    [-0.95, -0.75, "#FFFDF8"],
+    [0.98, -0.62, "#FFD166"],
+    [-0.78, 0.88, "#FFD166"],
+    [0.86, 0.78, "#FFFDF8"],
+  ];
+  const sparkles = offsets
+    .map(
+      ([ox, oy, col], k) =>
+        `<circle class="sparkle-dot" cx="${(tx + ox).toFixed(3)}" cy="${(-ty + oy).toFixed(3)}" r="${k % 2 === 0 ? 0.16 : 0.13}" fill="${col}" stroke="#3F1C09" stroke-width="0.04" style="${d}" />`
+    )
+    .join("");
+  return `
+    <g class="burst-g" pointer-events="none">
+      <circle class="flour-puff" cx="${sx}" cy="${sy}" r="1.25" fill="none" stroke="#FFFDF8" stroke-width="0.14" stroke-dasharray="0.45 0.35" style="${d}" />
+      ${sparkles}
+    </g>
+  `;
+}
+
+function attachCookieHover(svgEl, g) {
+  const readout = document.getElementById("hover-readout").firstElementChild;
+  g.addEventListener("mouseenter", () => {
+    g.style.opacity = "0.92";
+    readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+  });
+  g.addEventListener("mouseleave", () => {
+    g.style.opacity = "1";
+    readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
+  });
+}
+
 function renderDoughSVG(svgEl, submission, opts = {}) {
-  const { interactive = false, visibleCount = null, icedMode = true, showHatch = true, showLabels = false } = opts;
+  const {
+    interactive = false,
+    visibleCount = null,
+    icedMode = true,
+    showHatch = true,
+    showLabels = false,
+    cascade = false,
+    cascadeStepMs = 24,
+  } = opts;
   const uid = svgEl.id || "svg";
   const bndPath = ptsToPath(DATA.dough.boundary);
   const pls = submission.placements;
   const limit = visibleCount === null ? pls.length : Math.min(visibleCount, pls.length);
 
-  // Build reusable local-space cookie defs (clipPath + iced gingerbread art)
   let defs = `
       <pattern id="${uid}-hatch" width="0.62" height="0.62" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
         <line x1="0" y1="0" x2="0" y2="0.62" stroke="#9C602C" stroke-width="0.10" stroke-opacity="0.28" />
@@ -1114,58 +1308,61 @@ function renderDoughSVG(svgEl, submission, opts = {}) {
     `;
   });
 
-  let html = `
+  let cookiesHtml = "";
+  let burstsHtml = "";
+  for (let i = 0; i < limit; i++) {
+    const delayMs = cascade ? i * cascadeStepMs : 0;
+    cookiesHtml += buildCookieMarkup(uid, pls[i], i, {
+      icedMode,
+      showLabels,
+      stamp: cascade,
+      delayMs,
+    });
+    if (cascade && i % 3 === 0) {
+      burstsHtml += buildFlourBurstMarkup(pls[i][1], pls[i][2], delayMs);
+    }
+  }
+
+  svgEl.innerHTML = `
     <defs>${defs}</defs>
-    <!-- Soft board drop shadow under dough sheet -->
     <path d="${bndPath}" transform="translate(0.18, 0.22)" fill="#23150E" fill-opacity="0.12" />
     <path d="${bndPath}" fill="url(#${uid}-dough-grad)" stroke="#3F1C09" stroke-width="0.22" stroke-linejoin="round" />
+    ${showHatch ? `<path d="${bndPath}" fill="url(#${uid}-hatch)" pointer-events="none" />` : ""}
+    <g class="cookies-layer">${cookiesHtml}</g>
+    <g class="bursts-layer">${burstsHtml}</g>
   `;
 
-  if (showHatch) {
-    html += `<path d="${bndPath}" fill="url(#${uid}-hatch)" pointer-events="none" />`;
-  }
-
-  for (let i = 0; i < limit; i++) {
-    const [nm, tx, ty, th] = pls[i];
-    const sIdx = DATA.shape_order.indexOf(nm);
-    const sh = DATA.shapes[nm];
-    const deg = (th * 180) / Math.PI;
-
-    let bodyMarkup;
-    if (icedMode) {
-      bodyMarkup = `
-        <g transform="translate(${tx.toFixed(4)},${(-ty).toFixed(4)}) rotate(${(-deg).toFixed(4)})">
-          <use href="#${uid}-cookie-${sIdx}" />
-        </g>
-      `;
-    } else {
-      const poly = transformPoly(sh.verts, tx, ty, th);
-      const d = ptsToPath(poly);
-      bodyMarkup = `<path class="cookie-outline" d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" />`;
-    }
-
-    html += `
-      <g class="cookie-g" data-idx="${i}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}" style="cursor:pointer">
-        ${bodyMarkup}
-        ${showLabels ? `<circle cx="${tx.toFixed(3)}" cy="${(-ty).toFixed(3)}" r="0.46" fill="#23150E" fill-opacity="0.82" pointer-events="none"/><text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.52" font-weight="800" fill="#FAF6F0" font-family="JetBrains Mono, monospace" pointer-events="none">${i + 1}</text>` : ""}
-      </g>
-    `;
-  }
-
-  svgEl.innerHTML = html;
-
   if (interactive) {
-    const readout = document.getElementById("hover-readout").firstElementChild;
-    svgEl.querySelectorAll(".cookie-g").forEach((g) => {
-      g.addEventListener("mouseenter", () => {
-        g.style.opacity = "0.86";
-        readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
-      });
-      g.addEventListener("mouseleave", () => {
-        g.style.opacity = "1";
-        readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
-      });
-    });
+    svgEl.querySelectorAll(".cookie-g").forEach((g) => attachCookieHover(svgEl, g));
+  }
+}
+
+function appendStampedCookie(svgEl, submission, idx) {
+  const uid = svgEl.id || "svg";
+  const layer = svgEl.querySelector(".cookies-layer");
+  const burstLayer = svgEl.querySelector(".bursts-layer");
+  if (!layer) return;
+
+  const p = submission.placements[idx];
+  const temp = document.createElementNS(SVG_NS, "g");
+  temp.innerHTML = buildCookieMarkup(uid, p, idx, {
+    icedMode: state.icedMode,
+    showLabels: state.showLabels,
+    stamp: true,
+    delayMs: 0,
+  });
+  const cookieNode = temp.firstElementChild;
+  layer.appendChild(cookieNode);
+  attachCookieHover(svgEl, cookieNode);
+
+  if (burstLayer && !REDUCED_MOTION) {
+    const bTemp = document.createElementNS(SVG_NS, "g");
+    bTemp.innerHTML = buildFlourBurstMarkup(p[1], p[2], 0);
+    const burstNode = bTemp.firstElementChild;
+    if (burstNode) {
+      burstLayer.appendChild(burstNode);
+      setTimeout(() => burstNode.remove(), 620);
+    }
   }
 }
 
@@ -1173,14 +1370,21 @@ function getSelectedSubmission() {
   return DATA.submissions.find((s) => s.model.slug === state.selectedSlug) || DATA.submissions[0];
 }
 
-function renderHero() {
+function renderHero(animateCascade = false) {
   const best = DATA.submissions[0];
   const m = best.metrics;
   document.getElementById("ticker-sota").textContent = `${m.utilization_pct.toFixed(2)}% UTIL / ${m.waste_pct.toFixed(2)}% WASTE`;
-  document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
-  document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
-  document.getElementById("hero-pieces").textContent = String(m.n_pieces);
-  document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  if (animateCascade) {
+    countUp(document.getElementById("hero-util"), m.utilization_pct, "%", 2, 850);
+    countUp(document.getElementById("hero-waste"), m.waste_pct, "%", 2, 850);
+    countUp(document.getElementById("hero-pieces"), m.n_pieces, "", 0, 750);
+    countUp(document.getElementById("hero-models"), DATA.submissions.length, "", 0, 600);
+  } else {
+    document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
+    document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
+    document.getElementById("hero-pieces").textContent = String(m.n_pieces);
+    document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  }
   document.getElementById("hero-card-model").textContent = `#1 ${best.model.name}`;
   document.getElementById("hero-card-stats").textContent =
     `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} cookies · gap ${(m.min_dist_cm * 10).toFixed(3)} mm`;
@@ -1189,12 +1393,15 @@ function renderHero() {
     icedMode: true,
     showHatch: true,
     showLabels: false,
+    cascade: animateCascade,
+    cascadeStepMs: 24,
   });
 }
 
 function renderLeaderboard() {
   let rows = DATA.submissions.filter((s) => {
     if (state.category === "all") return true;
+    if (state.category === "models") return s.model.category !== "baseline";
     return s.model.category === state.category;
   });
 
@@ -1205,9 +1412,6 @@ function renderLeaderboard() {
   });
 
   const tbody = document.getElementById("lb-body");
-  const emptyBanner = document.getElementById("empty-open-banner");
-  emptyBanner.classList.toggle("show", state.category === "open-weights" && rows.length === 0);
-
   tbody.innerHTML = rows
     .map((s) => {
       const m = s.metrics;
@@ -1219,7 +1423,7 @@ function renderLeaderboard() {
           : s.model.category === "baseline"
             ? "cat-baseline"
             : "cat-frontier";
-      const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open" : s.model.category;
+      const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open Weights" : s.model.category;
       return `
         <tr class="${sel}" data-slug="${s.model.slug}">
           <td><span class="rank-badge ${rankClass}">${s.rank}</span></td>
@@ -1246,16 +1450,37 @@ function renderLeaderboard() {
 
   tbody.querySelectorAll("tr").forEach((tr) => {
     tr.addEventListener("click", () => {
-      stopAnimation();
+      stopAllArenaAnimations();
       state.selectedSlug = tr.dataset.slug;
       state.visibleCount = null;
       renderLeaderboard();
-      renderInspector();
+      renderInspector({ cascade: true, cascadeStepMs: 16 });
     });
   });
 }
 
-function renderInspector() {
+function renderCountsGrid(countsObj, highlightShape = null) {
+  const countsGrid = document.getElementById("counts-grid");
+  countsGrid.innerHTML = DATA.shape_order
+    .map((nm) => {
+      const sh = DATA.shapes[nm];
+      const c = countsObj[nm] || 0;
+      const pop = nm === highlightShape ? " chip-pop" : "";
+      return `
+        <div class="count-chip${pop}" data-shape="${nm}" title="${sh.en} · ${sh.area.toFixed(2)} cm² each">
+          <div class="count-chip-top">
+            <span class="swatch" style="background:${sh.color}"></span>
+            <span class="mono">&times;${c}</span>
+          </div>
+          <div class="count-chip-name">${sh.en}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderInspector(opts = {}) {
+  const { cascade = false, cascadeStepMs = 18 } = opts;
   const s = getSelectedSubmission();
   const m = s.metrics;
   document.getElementById("insp-name").textContent = s.model.name;
@@ -1271,55 +1496,117 @@ function renderInspector() {
     icedMode: state.icedMode,
     showHatch: state.showHatch,
     showLabels: state.showLabels,
+    cascade,
+    cascadeStepMs,
   });
 
-  const countsGrid = document.getElementById("counts-grid");
-  countsGrid.innerHTML = DATA.shape_order
-    .map((nm) => {
-      const sh = DATA.shapes[nm];
-      const c = m.counts[nm];
-      return `
-        <div class="count-chip" title="${sh.en} · ${sh.area.toFixed(2)} cm² each">
-          <div class="count-chip-top">
-            <span class="swatch" style="background:${sh.color}"></span>
-            <span class="mono">&times;${c}</span>
-          </div>
-          <div class="count-chip-name">${sh.en}</div>
-        </div>
-      `;
-    })
-    .join("");
+  renderCountsGrid(m.counts);
 }
 
-function stopAnimation() {
+function stopStampAnimation() {
   if (state.animTimer) {
     clearInterval(state.animTimer);
     state.animTimer = null;
   }
   const btn = document.getElementById("btn-animate");
-  btn.classList.remove("active");
-  btn.innerHTML = "&#9654; Stamp Sequence";
+  if (btn) {
+    btn.classList.remove("active");
+    btn.innerHTML = "&#9654; Stamp Sequence";
+  }
 }
 
-function startAnimation() {
+function stopTour() {
+  if (state.tourTimer) {
+    clearInterval(state.tourTimer);
+    state.tourTimer = null;
+  }
+  const btn = document.getElementById("btn-tour");
+  if (btn) {
+    btn.classList.remove("active");
+    btn.innerHTML = "&#10022; Frontier Tour";
+  }
+}
+
+function stopAllArenaAnimations() {
+  stopStampAnimation();
+  stopTour();
+}
+
+function startStampAnimation() {
   const s = getSelectedSubmission();
-  stopAnimation();
+  const m = s.metrics;
+  stopAllArenaAnimations();
   state.visibleCount = 0;
+
   const btn = document.getElementById("btn-animate");
   btn.classList.add("active");
   btn.textContent = "■ Stop";
-  renderInspector();
+
+  const svgEl = document.getElementById("insp-svg");
+  const pillEl = document.getElementById("insp-util-pill");
+  const metaEl = document.getElementById("insp-meta");
+
+  // Render empty dough sheet once, then lovingly stamp cookie-by-cookie
+  renderDoughSVG(svgEl, s, {
+    interactive: true,
+    visibleCount: 0,
+    icedMode: state.icedMode,
+    showHatch: state.showHatch,
+    showLabels: state.showLabels,
+  });
+
+  const liveCounts = {};
+  DATA.shape_order.forEach((nm) => { liveCounts[nm] = 0; });
+  let liveArea = 0;
+  let idx = 0;
+  pillEl.textContent = "0.00% UTIL";
+  renderCountsGrid(liveCounts);
+
   state.animTimer = setInterval(() => {
-    state.visibleCount += 1;
-    if (state.visibleCount >= s.placements.length) {
+    if (idx >= s.placements.length) {
       state.visibleCount = null;
-      stopAnimation();
+      stopStampAnimation();
+      renderCountsGrid(m.counts);
+      pillEl.textContent = `${m.utilization_pct.toFixed(2)}% UTIL`;
+      metaEl.textContent = `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${m.tri_sat_certs.toLocaleString()} Q-SAT proofs`;
+      return;
     }
-    renderInspector();
-  }, 115);
+    const nm = s.placements[idx][0];
+    liveCounts[nm] += 1;
+    liveArea += DATA.shapes[nm].area;
+    const liveUtil = (100 * liveArea) / m.dough_area_cm2;
+    const liveWaste = 100 - liveUtil;
+
+    appendStampedCookie(svgEl, s, idx);
+    pillEl.textContent = `${liveUtil.toFixed(2)}% UTIL`;
+    metaEl.textContent = `Stamping ${idx + 1} / ${m.n_pieces} · ${liveWaste.toFixed(2)}% waste · ${liveArea.toFixed(1)} cm²`;
+    renderCountsGrid(liveCounts, nm);
+    idx += 1;
+  }, 135);
 }
 
-function renderBarsChart() {
+function startFrontierTour() {
+  stopAllArenaAnimations();
+  const order = [...DATA.submissions].sort((a, b) => b.metrics.waste_pct - a.metrics.waste_pct);
+  let step = 0;
+  const btn = document.getElementById("btn-tour");
+  btn.classList.add("active");
+  btn.textContent = "■ Stop Tour";
+
+  function showStep() {
+    const s = order[step % order.length];
+    state.selectedSlug = s.model.slug;
+    state.visibleCount = null;
+    renderLeaderboard();
+    renderInspector({ cascade: true, cascadeStepMs: 22 });
+    step += 1;
+  }
+
+  showStep();
+  state.tourTimer = setInterval(showStep, 2600);
+}
+
+function renderBarsChart(animate = false) {
   const svg = document.getElementById("chart-bars");
   const rows = DATA.submissions;
   const padL = 192;
@@ -1346,20 +1633,30 @@ function renderBarsChart() {
     html += `
       <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
       <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
-      <rect x="${padL}" y="${y + 4}" width="${w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
+      <rect class="bar-anim" data-target-w="${w.toFixed(1)}" x="${padL}" y="${y + 4}" width="${animate && !REDUCED_MOTION ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 70}ms" />
       <text x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${u.toFixed(1)}%</text>
     `;
   });
 
   svg.innerHTML = html;
+  if (animate && !REDUCED_MOTION) {
+    requestAnimationFrame(() => {
+      svg.querySelectorAll(".bar-anim").forEach((r) => r.setAttribute("width", r.dataset.targetW));
+    });
+  }
 }
 
-function renderFrontierChart() {
+function renderFrontierChart(animate = false) {
+  if (state.frontierRaf) {
+    cancelAnimationFrame(state.frontierRaf);
+    state.frontierRaf = null;
+  }
   const svg = document.getElementById("chart-frontier");
   const hist = DATA.history;
   const subEl = document.getElementById("frontier-sub");
+  const livePill = document.getElementById("frontier-live-pill");
   if (subEl && hist.length >= 2) {
-    subEl.textContent = `Progression from axis-aligned kitchen stamping (${hist[0].waste.toFixed(1)}%) to strict v2.0 Arena SOTA (${hist[hist.length - 1].waste.toFixed(2)}%).`;
+    subEl.textContent = `From kitchen grid (${hist[0].waste.toFixed(1)}%) to v2.0 SOTA (${hist[hist.length - 1].waste.toFixed(2)}%). Click any model dot to inspect.`;
   }
   const W = 560;
   const H = 264;
@@ -1376,7 +1673,13 @@ function renderFrontierChart() {
   const xOf = (i) => padL + (i / Math.max(1, hist.length - 1)) * plotW;
   const yOf = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
 
-  let html = "";
+  let html = `
+    <defs>
+      <clipPath id="frontier-area-clip">
+        <rect id="frontier-clip-rect" x="${padL}" y="0" width="${animate && !REDUCED_MOTION ? 0 : plotW + padR}" height="${H}" />
+      </clipPath>
+    </defs>
+  `;
   [20, 30, 40, 50, 60].forEach((tick) => {
     const y = yOf(tick);
     html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DDD0C3" stroke-width="1" stroke-dasharray="3 3" />`;
@@ -1388,10 +1691,10 @@ function renderFrontierChart() {
     `M${pts[0][0]},${padT + plotH} ` +
     pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
     ` L${pts[pts.length - 1][0]},${padT + plotH} Z`;
-  html += `<path d="${areaD}" fill="#F8D5C4" fill-opacity="0.55" />`;
+  html += `<path d="${areaD}" fill="#F8D5C4" fill-opacity="0.58" clip-path="url(#frontier-area-clip)" />`;
 
   const lineD = "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
-  html += `<path d="${lineD}" fill="none" stroke="#23150E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />`;
+  html += `<path id="frontier-line" d="${lineD}" fill="none" stroke="#23150E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />`;
 
   hist.forEach((d, i) => {
     const [x, y] = pts[i];
@@ -1400,18 +1703,101 @@ function renderFrontierChart() {
     const labelDy = isFirst ? -12 : isLast ? -13 : i % 2 === 0 ? -12 : 18;
     const anchor = isFirst ? "start" : isLast ? "end" : "middle";
     const lx = isFirst ? x + 4 : isLast ? x + 4 : x;
+    const hiddenStyle = animate && !REDUCED_MOTION ? ' style="opacity:0;transform:scale(0.3)"' : "";
+    const clickCls = d.slug ? " clickable" : "";
     html += `
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 6.5 : 5}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
-      <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
+      <g class="frontier-dot${clickCls}" data-idx="${i}" data-slug="${d.slug || ""}"${hiddenStyle}>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 7 : 5.2}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
+        <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
+      </g>
       <text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#23150E">${d.label}</text>
       <text x="${x.toFixed(1)}" y="${padT + plotH + 32}" text-anchor="middle" font-size="9.5" fill="#5C473B">${d.n} pcs</text>
     `;
   });
 
+  // Glowing traveler dot for animation
+  const lastPt = pts[pts.length - 1];
+  html += `
+    <g id="frontier-traveler" style="opacity:${animate && !REDUCED_MOTION ? 1 : 0}" pointer-events="none">
+      <circle id="frontier-halo" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="11" fill="#FFD166" fill-opacity="0.45" />
+      <circle id="frontier-runner" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="5.5" fill="#FFD166" stroke="#23150E" stroke-width="2" />
+    </g>
+  `;
+
   svg.innerHTML = html;
+
+  svg.querySelectorAll(".frontier-dot.clickable").forEach((g) => {
+    g.addEventListener("click", () => {
+      const slug = g.dataset.slug;
+      if (!slug) return;
+      stopAllArenaAnimations();
+      state.selectedSlug = slug;
+      state.visibleCount = null;
+      renderLeaderboard();
+      renderInspector({ cascade: true, cascadeStepMs: 18 });
+      document.getElementById("arena").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  if (!animate || REDUCED_MOTION) {
+    if (livePill) livePill.textContent = `${hist[hist.length - 1].waste.toFixed(2)}% WASTE`;
+    return;
+  }
+
+  const lineEl = svg.querySelector("#frontier-line");
+  const clipRect = svg.querySelector("#frontier-clip-rect");
+  const traveler = svg.querySelector("#frontier-traveler");
+  const halo = svg.querySelector("#frontier-halo");
+  const runner = svg.querySelector("#frontier-runner");
+  const dots = [...svg.querySelectorAll(".frontier-dot")];
+  const totalLen = lineEl.getTotalLength();
+
+  lineEl.style.strokeDasharray = `${totalLen}`;
+  lineEl.style.strokeDashoffset = `${totalLen}`;
+
+  const duration = 1850;
+  const start = performance.now();
+
+  function step(now) {
+    const rawT = Math.min(1, (now - start) / duration);
+    const t = 1 - Math.pow(1 - rawT, 2.4);
+    const curLen = t * totalLen;
+    lineEl.style.strokeDashoffset = `${totalLen - curLen}`;
+
+    const pt = lineEl.getPointAtLength(curLen);
+    clipRect.setAttribute("width", Math.max(0, pt.x - padL).toFixed(1));
+    halo.setAttribute("cx", pt.x.toFixed(1));
+    halo.setAttribute("cy", pt.y.toFixed(1));
+    runner.setAttribute("cx", pt.x.toFixed(1));
+    runner.setAttribute("cy", pt.y.toFixed(1));
+
+    // Interpolate live waste readout cleanly from y coordinate
+    const liveWaste = maxY - ((pt.y - padT) / plotH) * (maxY - minY);
+    if (livePill) livePill.textContent = `${liveWaste.toFixed(2)}% WASTE`;
+
+    dots.forEach((dot, i) => {
+      if (pt.x >= pts[i][0] - 2) {
+        dot.style.opacity = "1";
+        dot.style.transform = "scale(1)";
+      }
+    });
+
+    if (rawT < 1) {
+      state.frontierRaf = requestAnimationFrame(step);
+    } else {
+      state.frontierRaf = null;
+      if (livePill) livePill.textContent = `${hist[hist.length - 1].waste.toFixed(2)}% WASTE`;
+      traveler.style.opacity = "0";
+      dots.forEach((dot) => {
+        dot.style.opacity = "1";
+        dot.style.transform = "scale(1)";
+      });
+    }
+  }
+  state.frontierRaf = requestAnimationFrame(step);
 }
 
-function renderShapesChart() {
+function renderShapesChart(animate = false) {
   const svg = document.getElementById("chart-shapes");
   const top3 = DATA.submissions.slice(0, 3);
   const shapes = DATA.shape_order;
@@ -1429,7 +1815,6 @@ function renderShapesChart() {
   const maxArea = 65;
 
   let html = "";
-  // Legend
   const modelFills = ["#1B4332", "#E07A5F", "#FFD166"];
   top3.forEach((s, idx) => {
     const lx = padL + idx * 215;
@@ -1445,6 +1830,7 @@ function renderShapesChart() {
     html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}</text>`;
   });
 
+  const baseY = padT + plotH;
   shapes.forEach((nm, i) => {
     const gx = padL + i * groupW + 10;
     const bw = (groupW - 26) / top3.length;
@@ -1454,20 +1840,51 @@ function renderShapesChart() {
       const totalA = cnt * unitArea;
       const bh = (totalA / maxArea) * plotH;
       const bx = gx + mIdx * (bw + 2);
-      const by = padT + plotH - bh;
+      const by = baseY - bh;
+      const initY = animate && !REDUCED_MOTION ? baseY : by;
+      const initH = animate && !REDUCED_MOTION ? 0 : bh;
       html += `
-        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" />
+        <rect class="bar-anim" data-target-y="${by.toFixed(1)}" data-target-h="${bh.toFixed(1)}" x="${bx.toFixed(1)}" y="${initY.toFixed(1)}" width="${bw.toFixed(1)}" height="${initH.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 35 + mIdx * 45}ms" />
         <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${cnt}</text>
       `;
     });
     const cx = padL + i * groupW + groupW / 2;
     html += `
-      <text x="${cx.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${DATA.shapes[nm].en}</text>
-      <text x="${cx.toFixed(1)}" y="${padT + plotH + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
+      <text x="${cx.toFixed(1)}" y="${baseY + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${DATA.shapes[nm].en}</text>
+      <text x="${cx.toFixed(1)}" y="${baseY + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
     `;
   });
 
   svg.innerHTML = html;
+  if (animate && !REDUCED_MOTION) {
+    requestAnimationFrame(() => {
+      svg.querySelectorAll(".bar-anim").forEach((r) => {
+        r.setAttribute("y", r.dataset.targetY);
+        r.setAttribute("height", r.dataset.targetH);
+      });
+    });
+  }
+}
+
+function setupScrollAnimations() {
+  if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
+  const chartsEl = document.getElementById("charts");
+  if (!chartsEl) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !state.chartsAnimated && window.scrollY > 40) {
+          state.chartsAnimated = true;
+          renderBarsChart(true);
+          renderFrontierChart(true);
+          renderShapesChart(true);
+          observer.disconnect();
+        }
+      });
+    },
+    { threshold: 0.18 }
+  );
+  observer.observe(chartsEl);
 }
 
 function wireEvents() {
@@ -1489,36 +1906,55 @@ function wireEvents() {
     });
   });
 
+  document.getElementById("btn-hero-replay").addEventListener("click", () => {
+    renderHero(true);
+  });
+
   document.getElementById("btn-animate").addEventListener("click", () => {
     if (state.animTimer) {
-      stopAnimation();
+      stopStampAnimation();
       state.visibleCount = null;
       renderInspector();
     } else {
-      startAnimation();
+      startStampAnimation();
     }
   });
 
+  document.getElementById("btn-tour").addEventListener("click", () => {
+    if (state.tourTimer) {
+      stopTour();
+    } else {
+      startFrontierTour();
+    }
+  });
+
+  document.getElementById("btn-replay-frontier").addEventListener("click", () => {
+    renderFrontierChart(true);
+  });
+
   document.getElementById("btn-iced").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.icedMode = !state.icedMode;
     e.currentTarget.classList.toggle("active", state.icedMode);
     renderInspector();
   });
 
   document.getElementById("btn-hatch").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.showHatch = !state.showHatch;
     e.currentTarget.classList.toggle("active", state.showHatch);
     renderInspector();
   });
 
   document.getElementById("btn-labels").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.showLabels = !state.showLabels;
     e.currentTarget.classList.toggle("active", state.showLabels);
     renderInspector();
   });
 
   document.getElementById("btn-reset").addEventListener("click", () => {
-    stopAnimation();
+    stopAllArenaAnimations();
     state.visibleCount = null;
     renderInspector();
   });
@@ -1543,12 +1979,13 @@ function wireEvents() {
   });
 }
 
-renderHero();
+renderHero(true);
 renderLeaderboard();
 renderInspector();
-renderBarsChart();
-renderFrontierChart();
-renderShapesChart();
+renderBarsChart(false);
+renderFrontierChart(false);
+renderShapesChart(false);
+setupScrollAnimations();
 wireEvents();
 </script>
 </body>

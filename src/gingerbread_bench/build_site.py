@@ -201,12 +201,12 @@ SHAPE_LABELS_EN: dict[str, str] = {
 }
 
 MILESTONE_HISTORY: list[dict[str, Any]] = [
-    {"label": "Naive Grid", "tag": "0 deg, 3 mm", "waste": 58.4903, "util": 41.5097, "n": 21},
-    {"label": "v2 Bridge", "tag": "1.5 mm gap", "waste": 39.11, "util": 60.89, "n": 28},
-    {"label": "Neon v2.0", "tag": "FFT + Jigsaw", "waste": 29.5204, "util": 70.4796, "n": 35},
-    {"label": "Carbon v2.0", "tag": "C++ Pockets", "waste": 24.2743, "util": 75.7257, "n": 37},
-    {"label": "Astra v2.0", "tag": "Swap + Polish", "waste": 22.6540, "util": 77.3460, "n": 37},
-    {"label": "Fable v2.0", "tag": "SDF + L-BFGS", "waste": 22.4715, "util": 77.5285, "n": 37},
+    {"label": "Naive Grid", "tag": "0 deg, 3 mm", "waste": 58.4903, "util": 41.5097, "n": 21, "slug": "naive-human-grid"},
+    {"label": "v2 Bridge", "tag": "1.5 mm gap", "waste": 39.11, "util": 60.89, "n": 28, "slug": None},
+    {"label": "Neon v2.0", "tag": "FFT + Jigsaw", "waste": 29.5198, "util": 70.4802, "n": 35, "slug": "gemini-4-neon"},
+    {"label": "Carbon v2.0", "tag": "C++ Pockets", "waste": 24.2743, "util": 75.7257, "n": 37, "slug": "gemini-4-carbon"},
+    {"label": "Astra v2.0", "tag": "Swap + Polish", "waste": 22.6540, "util": 77.3460, "n": 37, "slug": "codex-gpt-6-2-astra"},
+    {"label": "Fable v2.0", "tag": "SDF + L-BFGS", "waste": 22.4715, "util": 77.5285, "n": 37, "slug": "claude-fable-5-2"},
 ]
 
 
@@ -354,6 +354,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--butter);
     vertical-align: middle;
     margin-right: 6px;
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.7);
+    animation: livePulse 2.2s ease-out infinite;
+  }
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.72); }
+    70% { box-shadow: 0 0 0 7px rgba(255, 209, 102, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
   }
   .ticker code {
     font-family: var(--font-mono);
@@ -728,14 +735,96 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
 
-  .empty-open-banner {
-    display: none;
-    padding: 26px 20px;
-    text-align: center;
-    background: var(--butter-soft);
-    border-top: 1.5px solid var(--ink);
+  .lb-footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    background: #F6EFE6;
+    border-top: 1.5px solid #E3D7C9;
+    font-size: 12.5px;
+    color: var(--ink-muted);
   }
-  .empty-open-banner.show { display: block; }
+  .lb-footer-note strong { color: var(--ink); }
+
+  /* Loving cookie & chart animations */
+  .cookie-stamp {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .cookie-stamp.stamping {
+    animation: cookieStampIn 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes cookieStampIn {
+    0%   { opacity: 0; transform: scale(1.28) rotate(-5deg); }
+    58%  { opacity: 1; transform: scale(0.92) rotate(1.5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .cookie-g {
+    transition: filter 0.16s ease, opacity 0.16s ease;
+  }
+  .cookie-g:hover {
+    filter: drop-shadow(0 0.22px 0.35px rgba(35, 21, 14, 0.42));
+  }
+  .flour-puff {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: flourPuff 520ms ease-out both;
+    pointer-events: none;
+  }
+  @keyframes flourPuff {
+    0%   { opacity: 0; transform: scale(0.35); }
+    18%  { opacity: 0.9; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.75); }
+  }
+  .sparkle-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: sparklePop 560ms ease-out both;
+    pointer-events: none;
+  }
+  @keyframes sparklePop {
+    0%   { opacity: 0; transform: scale(0.2); }
+    35%  { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 0; transform: scale(0.4) translateY(-0.45px); }
+  }
+  .count-chip {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease;
+  }
+  .count-chip.chip-pop {
+    background: var(--butter-soft);
+    transform: scale(1.07);
+  }
+  .chart-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .chart-head-row .chart-sub { margin-bottom: 0; }
+  .frontier-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+  }
+  .frontier-dot.clickable { cursor: pointer; }
+  .frontier-dot.clickable:hover { transform: scale(1.28); }
+  .bar-anim {
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.78s cubic-bezier(0.22, 1, 0.36, 1), y 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .util-bar-fill {
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot, .cookie-stamp.stamping, .flour-puff, .sparkle-dot { animation: none !important; }
+    .bar-anim, .util-bar-fill, .count-chip, .frontier-dot { transition: none !important; }
+  }
 
   /* Inspector Card */
   .inspector-body { padding: 18px; }
@@ -1053,7 +1142,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
           <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
         </div>
-        <span class="pill pill-butter">Q-SAT PROVED</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="toggle-btn" id="btn-hero-replay" title="Replay cookie stamping animation">&#8635; Replay</button>
+          <span class="pill pill-butter">Q-SAT PROVED</span>
+        </div>
       </div>
       <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
     </div>
@@ -1071,10 +1163,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <div class="filter-bar">
-      <div class="filter-group" id="category-filters" role="group" aria-label="Filter models by category">
-        <button type="button" class="filter-chip active" data-cat="all">All</button>
-        <button type="button" class="filter-chip" data-cat="frontier">Frontier</button>
-        <button type="button" class="filter-chip" data-cat="open-weights">Open Weights</button>
+      <div class="filter-group" id="category-filters" role="group" aria-label="Filter models">
+        <button type="button" class="filter-chip active" data-cat="all">All Ranked Together</button>
+        <button type="button" class="filter-chip" data-cat="models">AI Models (Frontier &amp; Open)</button>
         <button type="button" class="filter-chip" data-cat="baseline">Baseline</button>
       </div>
       <div class="filter-group" id="sort-controls" role="group" aria-label="Sort leaderboard">
@@ -1103,12 +1194,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <tbody id="lb-body"></tbody>
           </table>
         </div>
-        <div class="empty-open-banner" id="empty-open-banner">
-          <strong>No open-weights submission merged yet.</strong>
-          <p style="margin:6px 0 14px; font-size:13.5px; color:var(--ink-muted);">
-            Run Qwen, DeepSeek, Llama, Gemma, or a classical OR solver under the fixed ruleset and claim the #1 open-weights spot via PR.
-          </p>
-          <a class="btn btn-butter btn-sm" href="#submit">Open First Open-Weights PR</a>
+        <div class="lb-footer-note">
+          <span><strong>Unified ranking:</strong> Frontier, open-weights (Qwen, DeepSeek, Llama, Gemma), and OR solvers compete in the same leaderboard.</span>
+          <a class="pill pill-butter" href="#submit">+ Submit Model PR</a>
         </div>
       </div>
 
@@ -1126,6 +1214,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="inspector-controls">
             <button type="button" class="toggle-btn" id="btn-animate">&#9654; Stamp Sequence</button>
+            <button type="button" class="toggle-btn" id="btn-tour">&#10022; Frontier Tour</button>
             <button type="button" class="toggle-btn active" id="btn-iced">Iced Cookies</button>
             <button type="button" class="toggle-btn active" id="btn-hatch">Scrap Dough Hatch</button>
             <button type="button" class="toggle-btn" id="btn-labels">Shape IDs</button>
@@ -1162,8 +1251,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div class="chart-card">
-        <h3 class="chart-title">Waste Reduction Frontier</h3>
-        <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
+        <div class="chart-head-row">
+          <div>
+            <h3 class="chart-title">Waste Reduction Frontier</h3>
+            <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <span class="pill pill-butter mono" id="frontier-live-pill">22.47% WASTE</span>
+            <button type="button" class="toggle-btn" id="btn-replay-frontier">&#9654; Replay</button>
+          </div>
+        </div>
         <svg id="chart-frontier" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Waste reduction frontier chart"></svg>
       </div>
 
@@ -1331,6 +1428,8 @@ python3 src/gingerbread_bench/build_site.py</pre>
 
 <script>
 const DATA = __ARENA_DATA_JSON__;
+const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 const state = {
   category: "all",
@@ -1341,6 +1440,9 @@ const state = {
   showLabels: false,
   visibleCount: null,
   animTimer: null,
+  tourTimer: null,
+  frontierRaf: null,
+  chartsAnimated: false,
 };
 
 function transformPoly(verts, tx, ty, th) {
@@ -1354,14 +1456,106 @@ function ptsToPath(pts) {
   return "M" + pts.map(([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`).join("L") + "Z";
 }
 
+function countUp(el, target, suffix = "", decimals = 2, duration = 820) {
+  if (!el) return;
+  if (REDUCED_MOTION) {
+    el.textContent = target.toFixed(decimals) + suffix;
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = (target * eased).toFixed(decimals) + suffix;
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function buildCookieMarkup(uid, placement, idx, opts = {}) {
+  const { icedMode = true, showLabels = false, stamp = false, delayMs = 0 } = opts;
+  const [nm, tx, ty, th] = placement;
+  const sIdx = DATA.shape_order.indexOf(nm);
+  const sh = DATA.shapes[nm];
+  const deg = (th * 180) / Math.PI;
+  const stampCls = stamp && !REDUCED_MOTION ? "cookie-stamp stamping" : "cookie-stamp";
+  const delayAttr = stamp && !REDUCED_MOTION && delayMs > 0 ? ` style="animation-delay:${delayMs}ms"` : "";
+
+  let bodyMarkup;
+  if (icedMode) {
+    bodyMarkup = `
+      <g transform="translate(${tx.toFixed(4)},${(-ty).toFixed(4)}) rotate(${(-deg).toFixed(4)})">
+        <g class="${stampCls}"${delayAttr}>
+          <use href="#${uid}-cookie-${sIdx}" />
+        </g>
+      </g>
+    `;
+  } else {
+    const poly = transformPoly(sh.verts, tx, ty, th);
+    const d = ptsToPath(poly);
+    bodyMarkup = `<g class="${stampCls}"${delayAttr}><path class="cookie-outline" d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" /></g>`;
+  }
+
+  return `
+    <g class="cookie-g" data-idx="${idx}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}" style="cursor:pointer">
+      ${bodyMarkup}
+      ${showLabels ? `<circle cx="${tx.toFixed(3)}" cy="${(-ty).toFixed(3)}" r="0.46" fill="#23150E" fill-opacity="0.82" pointer-events="none"/><text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.52" font-weight="800" fill="#FAF6F0" font-family="JetBrains Mono, monospace" pointer-events="none">${idx + 1}</text>` : ""}
+    </g>
+  `;
+}
+
+function buildFlourBurstMarkup(tx, ty, delayMs = 0) {
+  if (REDUCED_MOTION) return "";
+  const sx = tx.toFixed(3);
+  const sy = (-ty).toFixed(3);
+  const d = delayMs > 0 ? `animation-delay:${delayMs}ms;` : "";
+  const offsets = [
+    [-0.95, -0.75, "#FFFDF8"],
+    [0.98, -0.62, "#FFD166"],
+    [-0.78, 0.88, "#FFD166"],
+    [0.86, 0.78, "#FFFDF8"],
+  ];
+  const sparkles = offsets
+    .map(
+      ([ox, oy, col], k) =>
+        `<circle class="sparkle-dot" cx="${(tx + ox).toFixed(3)}" cy="${(-ty + oy).toFixed(3)}" r="${k % 2 === 0 ? 0.16 : 0.13}" fill="${col}" stroke="#3F1C09" stroke-width="0.04" style="${d}" />`
+    )
+    .join("");
+  return `
+    <g class="burst-g" pointer-events="none">
+      <circle class="flour-puff" cx="${sx}" cy="${sy}" r="1.25" fill="none" stroke="#FFFDF8" stroke-width="0.14" stroke-dasharray="0.45 0.35" style="${d}" />
+      ${sparkles}
+    </g>
+  `;
+}
+
+function attachCookieHover(svgEl, g) {
+  const readout = document.getElementById("hover-readout").firstElementChild;
+  g.addEventListener("mouseenter", () => {
+    g.style.opacity = "0.92";
+    readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+  });
+  g.addEventListener("mouseleave", () => {
+    g.style.opacity = "1";
+    readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
+  });
+}
+
 function renderDoughSVG(svgEl, submission, opts = {}) {
-  const { interactive = false, visibleCount = null, icedMode = true, showHatch = true, showLabels = false } = opts;
+  const {
+    interactive = false,
+    visibleCount = null,
+    icedMode = true,
+    showHatch = true,
+    showLabels = false,
+    cascade = false,
+    cascadeStepMs = 24,
+  } = opts;
   const uid = svgEl.id || "svg";
   const bndPath = ptsToPath(DATA.dough.boundary);
   const pls = submission.placements;
   const limit = visibleCount === null ? pls.length : Math.min(visibleCount, pls.length);
 
-  // Build reusable local-space cookie defs (clipPath + iced gingerbread art)
   let defs = `
       <pattern id="${uid}-hatch" width="0.62" height="0.62" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
         <line x1="0" y1="0" x2="0" y2="0.62" stroke="#9C602C" stroke-width="0.10" stroke-opacity="0.28" />
@@ -1390,58 +1584,61 @@ function renderDoughSVG(svgEl, submission, opts = {}) {
     `;
   });
 
-  let html = `
+  let cookiesHtml = "";
+  let burstsHtml = "";
+  for (let i = 0; i < limit; i++) {
+    const delayMs = cascade ? i * cascadeStepMs : 0;
+    cookiesHtml += buildCookieMarkup(uid, pls[i], i, {
+      icedMode,
+      showLabels,
+      stamp: cascade,
+      delayMs,
+    });
+    if (cascade && i % 3 === 0) {
+      burstsHtml += buildFlourBurstMarkup(pls[i][1], pls[i][2], delayMs);
+    }
+  }
+
+  svgEl.innerHTML = `
     <defs>${defs}</defs>
-    <!-- Soft board drop shadow under dough sheet -->
     <path d="${bndPath}" transform="translate(0.18, 0.22)" fill="#23150E" fill-opacity="0.12" />
     <path d="${bndPath}" fill="url(#${uid}-dough-grad)" stroke="#3F1C09" stroke-width="0.22" stroke-linejoin="round" />
+    ${showHatch ? `<path d="${bndPath}" fill="url(#${uid}-hatch)" pointer-events="none" />` : ""}
+    <g class="cookies-layer">${cookiesHtml}</g>
+    <g class="bursts-layer">${burstsHtml}</g>
   `;
 
-  if (showHatch) {
-    html += `<path d="${bndPath}" fill="url(#${uid}-hatch)" pointer-events="none" />`;
-  }
-
-  for (let i = 0; i < limit; i++) {
-    const [nm, tx, ty, th] = pls[i];
-    const sIdx = DATA.shape_order.indexOf(nm);
-    const sh = DATA.shapes[nm];
-    const deg = (th * 180) / Math.PI;
-
-    let bodyMarkup;
-    if (icedMode) {
-      bodyMarkup = `
-        <g transform="translate(${tx.toFixed(4)},${(-ty).toFixed(4)}) rotate(${(-deg).toFixed(4)})">
-          <use href="#${uid}-cookie-${sIdx}" />
-        </g>
-      `;
-    } else {
-      const poly = transformPoly(sh.verts, tx, ty, th);
-      const d = ptsToPath(poly);
-      bodyMarkup = `<path class="cookie-outline" d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" />`;
-    }
-
-    html += `
-      <g class="cookie-g" data-idx="${i}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}" style="cursor:pointer">
-        ${bodyMarkup}
-        ${showLabels ? `<circle cx="${tx.toFixed(3)}" cy="${(-ty).toFixed(3)}" r="0.46" fill="#23150E" fill-opacity="0.82" pointer-events="none"/><text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.52" font-weight="800" fill="#FAF6F0" font-family="JetBrains Mono, monospace" pointer-events="none">${i + 1}</text>` : ""}
-      </g>
-    `;
-  }
-
-  svgEl.innerHTML = html;
-
   if (interactive) {
-    const readout = document.getElementById("hover-readout").firstElementChild;
-    svgEl.querySelectorAll(".cookie-g").forEach((g) => {
-      g.addEventListener("mouseenter", () => {
-        g.style.opacity = "0.86";
-        readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
-      });
-      g.addEventListener("mouseleave", () => {
-        g.style.opacity = "1";
-        readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
-      });
-    });
+    svgEl.querySelectorAll(".cookie-g").forEach((g) => attachCookieHover(svgEl, g));
+  }
+}
+
+function appendStampedCookie(svgEl, submission, idx) {
+  const uid = svgEl.id || "svg";
+  const layer = svgEl.querySelector(".cookies-layer");
+  const burstLayer = svgEl.querySelector(".bursts-layer");
+  if (!layer) return;
+
+  const p = submission.placements[idx];
+  const temp = document.createElementNS(SVG_NS, "g");
+  temp.innerHTML = buildCookieMarkup(uid, p, idx, {
+    icedMode: state.icedMode,
+    showLabels: state.showLabels,
+    stamp: true,
+    delayMs: 0,
+  });
+  const cookieNode = temp.firstElementChild;
+  layer.appendChild(cookieNode);
+  attachCookieHover(svgEl, cookieNode);
+
+  if (burstLayer && !REDUCED_MOTION) {
+    const bTemp = document.createElementNS(SVG_NS, "g");
+    bTemp.innerHTML = buildFlourBurstMarkup(p[1], p[2], 0);
+    const burstNode = bTemp.firstElementChild;
+    if (burstNode) {
+      burstLayer.appendChild(burstNode);
+      setTimeout(() => burstNode.remove(), 620);
+    }
   }
 }
 
@@ -1449,14 +1646,21 @@ function getSelectedSubmission() {
   return DATA.submissions.find((s) => s.model.slug === state.selectedSlug) || DATA.submissions[0];
 }
 
-function renderHero() {
+function renderHero(animateCascade = false) {
   const best = DATA.submissions[0];
   const m = best.metrics;
   document.getElementById("ticker-sota").textContent = `${m.utilization_pct.toFixed(2)}% UTIL / ${m.waste_pct.toFixed(2)}% WASTE`;
-  document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
-  document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
-  document.getElementById("hero-pieces").textContent = String(m.n_pieces);
-  document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  if (animateCascade) {
+    countUp(document.getElementById("hero-util"), m.utilization_pct, "%", 2, 850);
+    countUp(document.getElementById("hero-waste"), m.waste_pct, "%", 2, 850);
+    countUp(document.getElementById("hero-pieces"), m.n_pieces, "", 0, 750);
+    countUp(document.getElementById("hero-models"), DATA.submissions.length, "", 0, 600);
+  } else {
+    document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
+    document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
+    document.getElementById("hero-pieces").textContent = String(m.n_pieces);
+    document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  }
   document.getElementById("hero-card-model").textContent = `#1 ${best.model.name}`;
   document.getElementById("hero-card-stats").textContent =
     `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} cookies · gap ${(m.min_dist_cm * 10).toFixed(3)} mm`;
@@ -1465,12 +1669,15 @@ function renderHero() {
     icedMode: true,
     showHatch: true,
     showLabels: false,
+    cascade: animateCascade,
+    cascadeStepMs: 24,
   });
 }
 
 function renderLeaderboard() {
   let rows = DATA.submissions.filter((s) => {
     if (state.category === "all") return true;
+    if (state.category === "models") return s.model.category !== "baseline";
     return s.model.category === state.category;
   });
 
@@ -1481,9 +1688,6 @@ function renderLeaderboard() {
   });
 
   const tbody = document.getElementById("lb-body");
-  const emptyBanner = document.getElementById("empty-open-banner");
-  emptyBanner.classList.toggle("show", state.category === "open-weights" && rows.length === 0);
-
   tbody.innerHTML = rows
     .map((s) => {
       const m = s.metrics;
@@ -1495,7 +1699,7 @@ function renderLeaderboard() {
           : s.model.category === "baseline"
             ? "cat-baseline"
             : "cat-frontier";
-      const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open" : s.model.category;
+      const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open Weights" : s.model.category;
       return `
         <tr class="${sel}" data-slug="${s.model.slug}">
           <td><span class="rank-badge ${rankClass}">${s.rank}</span></td>
@@ -1522,16 +1726,37 @@ function renderLeaderboard() {
 
   tbody.querySelectorAll("tr").forEach((tr) => {
     tr.addEventListener("click", () => {
-      stopAnimation();
+      stopAllArenaAnimations();
       state.selectedSlug = tr.dataset.slug;
       state.visibleCount = null;
       renderLeaderboard();
-      renderInspector();
+      renderInspector({ cascade: true, cascadeStepMs: 16 });
     });
   });
 }
 
-function renderInspector() {
+function renderCountsGrid(countsObj, highlightShape = null) {
+  const countsGrid = document.getElementById("counts-grid");
+  countsGrid.innerHTML = DATA.shape_order
+    .map((nm) => {
+      const sh = DATA.shapes[nm];
+      const c = countsObj[nm] || 0;
+      const pop = nm === highlightShape ? " chip-pop" : "";
+      return `
+        <div class="count-chip${pop}" data-shape="${nm}" title="${sh.en} · ${sh.area.toFixed(2)} cm² each">
+          <div class="count-chip-top">
+            <span class="swatch" style="background:${sh.color}"></span>
+            <span class="mono">&times;${c}</span>
+          </div>
+          <div class="count-chip-name">${sh.en}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderInspector(opts = {}) {
+  const { cascade = false, cascadeStepMs = 18 } = opts;
   const s = getSelectedSubmission();
   const m = s.metrics;
   document.getElementById("insp-name").textContent = s.model.name;
@@ -1547,55 +1772,117 @@ function renderInspector() {
     icedMode: state.icedMode,
     showHatch: state.showHatch,
     showLabels: state.showLabels,
+    cascade,
+    cascadeStepMs,
   });
 
-  const countsGrid = document.getElementById("counts-grid");
-  countsGrid.innerHTML = DATA.shape_order
-    .map((nm) => {
-      const sh = DATA.shapes[nm];
-      const c = m.counts[nm];
-      return `
-        <div class="count-chip" title="${sh.en} · ${sh.area.toFixed(2)} cm² each">
-          <div class="count-chip-top">
-            <span class="swatch" style="background:${sh.color}"></span>
-            <span class="mono">&times;${c}</span>
-          </div>
-          <div class="count-chip-name">${sh.en}</div>
-        </div>
-      `;
-    })
-    .join("");
+  renderCountsGrid(m.counts);
 }
 
-function stopAnimation() {
+function stopStampAnimation() {
   if (state.animTimer) {
     clearInterval(state.animTimer);
     state.animTimer = null;
   }
   const btn = document.getElementById("btn-animate");
-  btn.classList.remove("active");
-  btn.innerHTML = "&#9654; Stamp Sequence";
+  if (btn) {
+    btn.classList.remove("active");
+    btn.innerHTML = "&#9654; Stamp Sequence";
+  }
 }
 
-function startAnimation() {
+function stopTour() {
+  if (state.tourTimer) {
+    clearInterval(state.tourTimer);
+    state.tourTimer = null;
+  }
+  const btn = document.getElementById("btn-tour");
+  if (btn) {
+    btn.classList.remove("active");
+    btn.innerHTML = "&#10022; Frontier Tour";
+  }
+}
+
+function stopAllArenaAnimations() {
+  stopStampAnimation();
+  stopTour();
+}
+
+function startStampAnimation() {
   const s = getSelectedSubmission();
-  stopAnimation();
+  const m = s.metrics;
+  stopAllArenaAnimations();
   state.visibleCount = 0;
+
   const btn = document.getElementById("btn-animate");
   btn.classList.add("active");
   btn.textContent = "■ Stop";
-  renderInspector();
+
+  const svgEl = document.getElementById("insp-svg");
+  const pillEl = document.getElementById("insp-util-pill");
+  const metaEl = document.getElementById("insp-meta");
+
+  // Render empty dough sheet once, then lovingly stamp cookie-by-cookie
+  renderDoughSVG(svgEl, s, {
+    interactive: true,
+    visibleCount: 0,
+    icedMode: state.icedMode,
+    showHatch: state.showHatch,
+    showLabels: state.showLabels,
+  });
+
+  const liveCounts = {};
+  DATA.shape_order.forEach((nm) => { liveCounts[nm] = 0; });
+  let liveArea = 0;
+  let idx = 0;
+  pillEl.textContent = "0.00% UTIL";
+  renderCountsGrid(liveCounts);
+
   state.animTimer = setInterval(() => {
-    state.visibleCount += 1;
-    if (state.visibleCount >= s.placements.length) {
+    if (idx >= s.placements.length) {
       state.visibleCount = null;
-      stopAnimation();
+      stopStampAnimation();
+      renderCountsGrid(m.counts);
+      pillEl.textContent = `${m.utilization_pct.toFixed(2)}% UTIL`;
+      metaEl.textContent = `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${m.tri_sat_certs.toLocaleString()} Q-SAT proofs`;
+      return;
     }
-    renderInspector();
-  }, 115);
+    const nm = s.placements[idx][0];
+    liveCounts[nm] += 1;
+    liveArea += DATA.shapes[nm].area;
+    const liveUtil = (100 * liveArea) / m.dough_area_cm2;
+    const liveWaste = 100 - liveUtil;
+
+    appendStampedCookie(svgEl, s, idx);
+    pillEl.textContent = `${liveUtil.toFixed(2)}% UTIL`;
+    metaEl.textContent = `Stamping ${idx + 1} / ${m.n_pieces} · ${liveWaste.toFixed(2)}% waste · ${liveArea.toFixed(1)} cm²`;
+    renderCountsGrid(liveCounts, nm);
+    idx += 1;
+  }, 135);
 }
 
-function renderBarsChart() {
+function startFrontierTour() {
+  stopAllArenaAnimations();
+  const order = [...DATA.submissions].sort((a, b) => b.metrics.waste_pct - a.metrics.waste_pct);
+  let step = 0;
+  const btn = document.getElementById("btn-tour");
+  btn.classList.add("active");
+  btn.textContent = "■ Stop Tour";
+
+  function showStep() {
+    const s = order[step % order.length];
+    state.selectedSlug = s.model.slug;
+    state.visibleCount = null;
+    renderLeaderboard();
+    renderInspector({ cascade: true, cascadeStepMs: 22 });
+    step += 1;
+  }
+
+  showStep();
+  state.tourTimer = setInterval(showStep, 2600);
+}
+
+function renderBarsChart(animate = false) {
   const svg = document.getElementById("chart-bars");
   const rows = DATA.submissions;
   const padL = 192;
@@ -1622,20 +1909,30 @@ function renderBarsChart() {
     html += `
       <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
       <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
-      <rect x="${padL}" y="${y + 4}" width="${w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
+      <rect class="bar-anim" data-target-w="${w.toFixed(1)}" x="${padL}" y="${y + 4}" width="${animate && !REDUCED_MOTION ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 70}ms" />
       <text x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${u.toFixed(1)}%</text>
     `;
   });
 
   svg.innerHTML = html;
+  if (animate && !REDUCED_MOTION) {
+    requestAnimationFrame(() => {
+      svg.querySelectorAll(".bar-anim").forEach((r) => r.setAttribute("width", r.dataset.targetW));
+    });
+  }
 }
 
-function renderFrontierChart() {
+function renderFrontierChart(animate = false) {
+  if (state.frontierRaf) {
+    cancelAnimationFrame(state.frontierRaf);
+    state.frontierRaf = null;
+  }
   const svg = document.getElementById("chart-frontier");
   const hist = DATA.history;
   const subEl = document.getElementById("frontier-sub");
+  const livePill = document.getElementById("frontier-live-pill");
   if (subEl && hist.length >= 2) {
-    subEl.textContent = `Progression from axis-aligned kitchen stamping (${hist[0].waste.toFixed(1)}%) to strict v2.0 Arena SOTA (${hist[hist.length - 1].waste.toFixed(2)}%).`;
+    subEl.textContent = `From kitchen grid (${hist[0].waste.toFixed(1)}%) to v2.0 SOTA (${hist[hist.length - 1].waste.toFixed(2)}%). Click any model dot to inspect.`;
   }
   const W = 560;
   const H = 264;
@@ -1652,7 +1949,13 @@ function renderFrontierChart() {
   const xOf = (i) => padL + (i / Math.max(1, hist.length - 1)) * plotW;
   const yOf = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
 
-  let html = "";
+  let html = `
+    <defs>
+      <clipPath id="frontier-area-clip">
+        <rect id="frontier-clip-rect" x="${padL}" y="0" width="${animate && !REDUCED_MOTION ? 0 : plotW + padR}" height="${H}" />
+      </clipPath>
+    </defs>
+  `;
   [20, 30, 40, 50, 60].forEach((tick) => {
     const y = yOf(tick);
     html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DDD0C3" stroke-width="1" stroke-dasharray="3 3" />`;
@@ -1664,10 +1967,10 @@ function renderFrontierChart() {
     `M${pts[0][0]},${padT + plotH} ` +
     pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
     ` L${pts[pts.length - 1][0]},${padT + plotH} Z`;
-  html += `<path d="${areaD}" fill="#F8D5C4" fill-opacity="0.55" />`;
+  html += `<path d="${areaD}" fill="#F8D5C4" fill-opacity="0.58" clip-path="url(#frontier-area-clip)" />`;
 
   const lineD = "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
-  html += `<path d="${lineD}" fill="none" stroke="#23150E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />`;
+  html += `<path id="frontier-line" d="${lineD}" fill="none" stroke="#23150E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />`;
 
   hist.forEach((d, i) => {
     const [x, y] = pts[i];
@@ -1676,18 +1979,101 @@ function renderFrontierChart() {
     const labelDy = isFirst ? -12 : isLast ? -13 : i % 2 === 0 ? -12 : 18;
     const anchor = isFirst ? "start" : isLast ? "end" : "middle";
     const lx = isFirst ? x + 4 : isLast ? x + 4 : x;
+    const hiddenStyle = animate && !REDUCED_MOTION ? ' style="opacity:0;transform:scale(0.3)"' : "";
+    const clickCls = d.slug ? " clickable" : "";
     html += `
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 6.5 : 5}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
-      <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
+      <g class="frontier-dot${clickCls}" data-idx="${i}" data-slug="${d.slug || ""}"${hiddenStyle}>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 7 : 5.2}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
+        <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
+      </g>
       <text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#23150E">${d.label}</text>
       <text x="${x.toFixed(1)}" y="${padT + plotH + 32}" text-anchor="middle" font-size="9.5" fill="#5C473B">${d.n} pcs</text>
     `;
   });
 
+  // Glowing traveler dot for animation
+  const lastPt = pts[pts.length - 1];
+  html += `
+    <g id="frontier-traveler" style="opacity:${animate && !REDUCED_MOTION ? 1 : 0}" pointer-events="none">
+      <circle id="frontier-halo" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="11" fill="#FFD166" fill-opacity="0.45" />
+      <circle id="frontier-runner" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="5.5" fill="#FFD166" stroke="#23150E" stroke-width="2" />
+    </g>
+  `;
+
   svg.innerHTML = html;
+
+  svg.querySelectorAll(".frontier-dot.clickable").forEach((g) => {
+    g.addEventListener("click", () => {
+      const slug = g.dataset.slug;
+      if (!slug) return;
+      stopAllArenaAnimations();
+      state.selectedSlug = slug;
+      state.visibleCount = null;
+      renderLeaderboard();
+      renderInspector({ cascade: true, cascadeStepMs: 18 });
+      document.getElementById("arena").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  if (!animate || REDUCED_MOTION) {
+    if (livePill) livePill.textContent = `${hist[hist.length - 1].waste.toFixed(2)}% WASTE`;
+    return;
+  }
+
+  const lineEl = svg.querySelector("#frontier-line");
+  const clipRect = svg.querySelector("#frontier-clip-rect");
+  const traveler = svg.querySelector("#frontier-traveler");
+  const halo = svg.querySelector("#frontier-halo");
+  const runner = svg.querySelector("#frontier-runner");
+  const dots = [...svg.querySelectorAll(".frontier-dot")];
+  const totalLen = lineEl.getTotalLength();
+
+  lineEl.style.strokeDasharray = `${totalLen}`;
+  lineEl.style.strokeDashoffset = `${totalLen}`;
+
+  const duration = 1850;
+  const start = performance.now();
+
+  function step(now) {
+    const rawT = Math.min(1, (now - start) / duration);
+    const t = 1 - Math.pow(1 - rawT, 2.4);
+    const curLen = t * totalLen;
+    lineEl.style.strokeDashoffset = `${totalLen - curLen}`;
+
+    const pt = lineEl.getPointAtLength(curLen);
+    clipRect.setAttribute("width", Math.max(0, pt.x - padL).toFixed(1));
+    halo.setAttribute("cx", pt.x.toFixed(1));
+    halo.setAttribute("cy", pt.y.toFixed(1));
+    runner.setAttribute("cx", pt.x.toFixed(1));
+    runner.setAttribute("cy", pt.y.toFixed(1));
+
+    // Interpolate live waste readout cleanly from y coordinate
+    const liveWaste = maxY - ((pt.y - padT) / plotH) * (maxY - minY);
+    if (livePill) livePill.textContent = `${liveWaste.toFixed(2)}% WASTE`;
+
+    dots.forEach((dot, i) => {
+      if (pt.x >= pts[i][0] - 2) {
+        dot.style.opacity = "1";
+        dot.style.transform = "scale(1)";
+      }
+    });
+
+    if (rawT < 1) {
+      state.frontierRaf = requestAnimationFrame(step);
+    } else {
+      state.frontierRaf = null;
+      if (livePill) livePill.textContent = `${hist[hist.length - 1].waste.toFixed(2)}% WASTE`;
+      traveler.style.opacity = "0";
+      dots.forEach((dot) => {
+        dot.style.opacity = "1";
+        dot.style.transform = "scale(1)";
+      });
+    }
+  }
+  state.frontierRaf = requestAnimationFrame(step);
 }
 
-function renderShapesChart() {
+function renderShapesChart(animate = false) {
   const svg = document.getElementById("chart-shapes");
   const top3 = DATA.submissions.slice(0, 3);
   const shapes = DATA.shape_order;
@@ -1705,7 +2091,6 @@ function renderShapesChart() {
   const maxArea = 65;
 
   let html = "";
-  // Legend
   const modelFills = ["#1B4332", "#E07A5F", "#FFD166"];
   top3.forEach((s, idx) => {
     const lx = padL + idx * 215;
@@ -1721,6 +2106,7 @@ function renderShapesChart() {
     html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="JetBrains Mono, monospace" fill="#5C473B">${tick}</text>`;
   });
 
+  const baseY = padT + plotH;
   shapes.forEach((nm, i) => {
     const gx = padL + i * groupW + 10;
     const bw = (groupW - 26) / top3.length;
@@ -1730,20 +2116,51 @@ function renderShapesChart() {
       const totalA = cnt * unitArea;
       const bh = (totalA / maxArea) * plotH;
       const bx = gx + mIdx * (bw + 2);
-      const by = padT + plotH - bh;
+      const by = baseY - bh;
+      const initY = animate && !REDUCED_MOTION ? baseY : by;
+      const initH = animate && !REDUCED_MOTION ? 0 : bh;
       html += `
-        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" />
+        <rect class="bar-anim" data-target-y="${by.toFixed(1)}" data-target-h="${bh.toFixed(1)}" x="${bx.toFixed(1)}" y="${initY.toFixed(1)}" width="${bw.toFixed(1)}" height="${initH.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" style="transition-delay:${i * 35 + mIdx * 45}ms" />
         <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${cnt}</text>
       `;
     });
     const cx = padL + i * groupW + groupW / 2;
     html += `
-      <text x="${cx.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${DATA.shapes[nm].en}</text>
-      <text x="${cx.toFixed(1)}" y="${padT + plotH + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
+      <text x="${cx.toFixed(1)}" y="${baseY + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#23150E">${DATA.shapes[nm].en}</text>
+      <text x="${cx.toFixed(1)}" y="${baseY + 33}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5C473B">${unitArea.toFixed(2)} cm²</text>
     `;
   });
 
   svg.innerHTML = html;
+  if (animate && !REDUCED_MOTION) {
+    requestAnimationFrame(() => {
+      svg.querySelectorAll(".bar-anim").forEach((r) => {
+        r.setAttribute("y", r.dataset.targetY);
+        r.setAttribute("height", r.dataset.targetH);
+      });
+    });
+  }
+}
+
+function setupScrollAnimations() {
+  if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
+  const chartsEl = document.getElementById("charts");
+  if (!chartsEl) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !state.chartsAnimated && window.scrollY > 40) {
+          state.chartsAnimated = true;
+          renderBarsChart(true);
+          renderFrontierChart(true);
+          renderShapesChart(true);
+          observer.disconnect();
+        }
+      });
+    },
+    { threshold: 0.18 }
+  );
+  observer.observe(chartsEl);
 }
 
 function wireEvents() {
@@ -1765,36 +2182,55 @@ function wireEvents() {
     });
   });
 
+  document.getElementById("btn-hero-replay").addEventListener("click", () => {
+    renderHero(true);
+  });
+
   document.getElementById("btn-animate").addEventListener("click", () => {
     if (state.animTimer) {
-      stopAnimation();
+      stopStampAnimation();
       state.visibleCount = null;
       renderInspector();
     } else {
-      startAnimation();
+      startStampAnimation();
     }
   });
 
+  document.getElementById("btn-tour").addEventListener("click", () => {
+    if (state.tourTimer) {
+      stopTour();
+    } else {
+      startFrontierTour();
+    }
+  });
+
+  document.getElementById("btn-replay-frontier").addEventListener("click", () => {
+    renderFrontierChart(true);
+  });
+
   document.getElementById("btn-iced").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.icedMode = !state.icedMode;
     e.currentTarget.classList.toggle("active", state.icedMode);
     renderInspector();
   });
 
   document.getElementById("btn-hatch").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.showHatch = !state.showHatch;
     e.currentTarget.classList.toggle("active", state.showHatch);
     renderInspector();
   });
 
   document.getElementById("btn-labels").addEventListener("click", (e) => {
+    stopAllArenaAnimations();
     state.showLabels = !state.showLabels;
     e.currentTarget.classList.toggle("active", state.showLabels);
     renderInspector();
   });
 
   document.getElementById("btn-reset").addEventListener("click", () => {
-    stopAnimation();
+    stopAllArenaAnimations();
     state.visibleCount = null;
     renderInspector();
   });
@@ -1819,12 +2255,13 @@ function wireEvents() {
   });
 }
 
-renderHero();
+renderHero(true);
 renderLeaderboard();
 renderInspector();
-renderBarsChart();
-renderFrontierChart();
-renderShapesChart();
+renderBarsChart(false);
+renderFrontierChart(false);
+renderShapesChart(false);
+setupScrollAnimations();
 wireEvents();
 </script>
 </body>
