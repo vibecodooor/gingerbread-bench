@@ -24,26 +24,61 @@ jobs:
           fetch-depth: 0
           sparse-checkout: submissions
           persist-credentials: false
-      - name: Check that the PR changes only data used by the verifier
+      - name: Enforce single-account submission allowlist (no docs/code edits)
+        id: allowlist
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          REPO_OWNER: ${{ github.repository_owner }}
         run: |
-          if ! git -C candidate diff --quiet "$BASE_SHA...HEAD" -- src/gingerbread_bench; then
-            echo "::error::Submit verifier changes in a separate PR."
-            exit 1
-          fi
           python3 -I - <<'PY'
+          import os
+          import re
           import subprocess
           import sys
+
+          base = os.environ["BASE_SHA"]
+          author = os.environ["PR_AUTHOR"].lower()
+          owner = os.environ["REPO_OWNER"].lower()
+
+          changed_raw = subprocess.check_output(
+              ["git", "-C", "candidate", "diff", "--name-only", f"{base}...HEAD"],
+              text=True,
+          )
+          changed = [p.strip() for p in changed_raw.splitlines() if p.strip()]
+          if not changed:
+              sys.exit("PR contains no changed files.")
+
+          pat = re.compile(r"^submissions/([A-Za-z0-9][A-Za-z0-9._-]*)/([A-Za-z0-9][A-Za-z0-9._-]*)/submission\.json$")
+          allowed_targets = []
+          for p in changed:
+              m = pat.match(p)
+              if not m:
+                  sys.exit(
+                      f"Submission PRs may only add or update submissions/<github-login>/<slug>/submission.json "
+                      f"(do not edit docs/index.html or verifier code). Disallowed path: {p}"
+                  )
+              ns = m.group(1).lower()
+              if author != owner and ns != author:
+                  sys.exit(
+                      f"Submission namespace '{m.group(1)}' must match your GitHub login '{os.environ['PR_AUTHOR']}'."
+                  )
+              allowed_targets.append(f"candidate/{p}")
+
+          # Ensure all tracked files under submissions/ are plain non-executable blobs
           tree = subprocess.check_output(["git", "-C", "candidate", "ls-tree", "-rz", "HEAD", "--", "submissions"])
           for entry in tree.split(b"\0"):
               if entry and not entry.startswith(b"100644 blob "):
                   sys.exit("Submission files must be ordinary non-executable files.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("files=" + " ".join(allowed_targets) + "\n")
+          print("Allowed submission files:", allowed_targets)
           PY
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install numpy
-      - name: Verify the PR submissions with the base verifier
-        run: python3 -I src/gingerbread_bench/verify_submission.py candidate/submissions/*/*/submission.json
+      - name: Verify changed PR submission(s) with the base verifier
+        run: python3 -I src/gingerbread_bench/verify_submission.py ${{ steps.allowlist.outputs.files }}

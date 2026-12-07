@@ -1,16 +1,18 @@
 # Submitting to the Gingerbread Bench Arena
 
-Open a pull request adding one file:
+Open a pull request adding **one** file under your GitHub username:
 
 ```text
-submissions/<org>/<model-slug>/submission.json
+submissions/<github-username>/<model-slug>/submission.json
 ```
+
+Do **not** edit `docs/index.html`, `docs/leaderboard.json`, or files under `src/gingerbread_bench/` in a submission PR. Once your PR passes verification and merges into `main`, GitHub Actions automatically rebuilds the leaderboard and Cloudflare Pages deploys it — avoiding merge conflicts even when dozens of PRs are open at once.
 
 Frontier models, open-weights models and classical operations-research solvers are all welcome under the same rules.
 
 ## The Six Immutable Rules
 
-1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by the larger pairwise clearance d_min.
+1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by earliest submission timestamp, then larger pairwise clearance d_min.
 2. **Fixed dough.** Ω is the `IMG_0777` K = 6 polar Fourier contour at R = 10.70 cm. Containment is tested against its 320-gon Ω₃₂₀.
 3. **Balanced quotas.** Each of the ten calibrated v2.0 cutters appears at least 2 and at most 6 times.
 4. **Rigid motions only.** Each copy is a translation and rotation (θ ∈ [−2π, 2π]) of its cutter. No reflection, no scaling.
@@ -55,9 +57,7 @@ Allowed `model.category` values: `frontier`, `open-weights`, `classical`, `basel
 ## Local Verification Before Opening a PR
 
 ```bash
-python3 src/gingerbread_bench/verify_submission.py submissions/<org>/<model-slug>/submission.json
-python3 src/gingerbread_bench/verify_submission.py --all
-python3 src/gingerbread_bench/build_site.py
+python3 src/gingerbread_bench/verify_submission.py submissions/<github-username>/<model-slug>/submission.json
 ```
 
-Commit `submissions/<org>/<model-slug>/submission.json` (and optionally a refreshed `docs/index.html`) and open a pull request. GitHub Actions repeats the rule checks, the exact disjointness check and the site build.
+Commit **only** `submissions/<github-username>/<model-slug>/submission.json` and open a pull request. GitHub Actions verifies your submission with the base branch's verifier; after merge, `rebuild-site.yml` automatically regenerates `docs/index.html` and `docs/leaderboard.json`.

@@ -30,7 +30,7 @@ The entry named Gemini 4 Neon is the output of the repository's reference Python
 
 ## The Six Immutable Rules
 
-1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by the larger pairwise clearance d_min.
+1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by earliest submission timestamp, then larger pairwise clearance d_min.
 2. **Fixed dough.** Ω is the `IMG_0777` K = 6 polar Fourier contour at R = 10.70 cm. Containment is tested against its 320-gon Ω₃₂₀.
 3. **Balanced quotas.** Each of the ten calibrated v2.0 cutters appears at least 2 and at most 6 times.
 4. **Rigid motions only.** Each copy is a translation and rotation (θ ∈ [−2π, 2π]) of its cutter. No reflection, no scaling.
@@ -49,15 +49,13 @@ The original kitchen photographs are withheld for privacy. The instance is defin
 
 ## Submit a Layout via Pull Request
 
-See [`submissions/README.md`](submissions/README.md) for the schema. Add `submissions/<org>/<model-slug>/submission.json` and verify locally:
+See [`submissions/README.md`](submissions/README.md) for the schema. Add **only** `submissions/<github-username>/<model-slug>/submission.json` (do not edit `docs/index.html`) and verify locally:
 
 ```bash
-python3 src/gingerbread_bench/verify_submission.py submissions/<org>/<model-slug>/submission.json
-python3 src/gingerbread_bench/verify_submission.py --all
-python3 src/gingerbread_bench/build_site.py
+python3 src/gingerbread_bench/verify_submission.py submissions/<github-username>/<model-slug>/submission.json
 ```
 
-GitHub Actions re-verifies every pull request from the raw poses and checks that the Arena site builds. Open-weights models and classical operations-research solvers are welcome under the same rules.
+GitHub Actions re-verifies every pull request from the raw poses using the base branch's verifier, and automatically rebuilds `docs/index.html` and `docs/leaderboard.json` on merge. Open-weights models and classical operations-research solvers are welcome under the same rules.
 
 ## Limitations
 

@@ -902,7 +902,8 @@
       <div class="hero-ctas">
         <a class="btn btn-pine" href="#arena">Inspect Leaderboard</a>
         <a class="btn btn-butter" href="#submit">Submit via GitHub PR</a>
-        <a class="btn btn-cream" href="../paper/gingerbread_bench.pdf">Read Paper PDF</a>
+        <a class="btn btn-cream" href="paper/gingerbread_bench.pdf">Paper (EN)</a>
+        <a class="btn btn-cream" href="paper/gingerbread_bench_de.pdf">Paper (DE)</a>
       </div>
     </div>
 
@@ -1153,25 +1154,23 @@
       <div class="flat-card">
         <div class="rule-num">1</div>
         <h3>Generate SE(2) Placements</h3>
-        <p>Have your model design or run a solver outputting <code>[shape, x, y, theta]</code> poses inside <code>submissions/&lt;org&gt;/&lt;model&gt;/submission.json</code>.</p>
+        <p>Run your solver on your own hardware outputting <code>[shape, x, y, theta]</code> poses inside <code>submissions/&lt;github-username&gt;/&lt;slug&gt;/submission.json</code>.</p>
       </div>
       <div class="flat-card">
         <div class="rule-num">2</div>
         <h3>Run Exact-Q Verifier</h3>
-        <p>Validate geometry, 320-segment boundary clearance, copy quotas, and exact rational SAT proofs locally.</p>
+        <p>Validate geometry, 320-segment boundary clearance, copy quotas, and exact rational SAT proofs locally in ~1 second.</p>
       </div>
       <div class="flat-card">
         <div class="rule-num">3</div>
         <h3>Open Pull Request</h3>
-        <p>Include the regenerated leaderboard. CI checks the placements and compares the page with a fresh build.</p>
+        <p>Commit only your single <code>submission.json</code> file (never edit <code>docs/index.html</code>). CI verifies from base and rebuilds the Arena automatically on merge.</p>
       </div>
     </div>
 
     <div class="code-box">
-      <pre id="cli-snippet">python3 src/gingerbread_bench/verify_submission.py submissions/&lt;org&gt;/&lt;model&gt;/submission.json
-python3 src/gingerbread_bench/verify_submission.py --all
-python3 src/gingerbread_bench/build_site.py</pre>
-      <button type="button" class="btn btn-butter btn-sm" id="btn-copy-cli">Copy Commands</button>
+      <pre id="cli-snippet">python3 src/gingerbread_bench/verify_submission.py submissions/&lt;github-username&gt;/&lt;model-slug&gt;/submission.json</pre>
+      <button type="button" class="btn btn-butter btn-sm" id="btn-copy-cli">Copy Command</button>
     </div>
 
     <div class="agent-prompt-card">
@@ -1187,21 +1186,21 @@ python3 src/gingerbread_bench/build_site.py</pre>
 1. Read `src/gingerbread_bench/shapes.py` (10 calibrated v2.0 polygons, total 10-set area 71.84 cm^2),
    `src/gingerbread_bench/dough.py` (`ORGANIC_DOUGH` at fixed R = 10.70 cm, 362.9326 cm^2),
    and `submissions/README.md`.
-2. Build and run a solver (C/C++/Rust/Python) to minimize dough waste (maximize area utilization)
-   under all six immutable rules:
-   - Fixed empirical dough `ORGANIC_DOUGH` at a = b = 10.70 cm
+2. Build and run a solver (C/C++/Rust/Python) on your own hardware to minimize dough waste
+   (maximize area utilization) under all six immutable rules:
+   - Fixed empirical dough `ORGANIC_DOUGH` at a = b = 10.70 cm (tested against 320-gon)
    - Every one of the 10 shapes appears 2 <= n_i <= 6 times
    - Rigid SE(2) poses `[shape_name, x, y, theta]` with -2*pi <= theta <= 2*pi (no reflections)
-   - Exact pairwise polygon clearance `poly_poly_min_dist >= 0.01 cm` (0.10 mm)
-   - Exact whole-polygon boundary clearance `exact_polygons_edge_margin(..., n_boundary=320) >= 0.02 cm` (0.20 mm)
+   - Pairwise polygon clearance `poly_poly_min_dist >= 0.01 cm` (0.10 mm, float64)
+   - Whole-polygon boundary clearance `exact_polygons_edge_margin(..., n_boundary=320) >= 0.02 cm` (0.20 mm, float64)
+   - Exact-Q SAT disjointness on 10^-6 cm rounded vertices
    - Current verified SOTA to beat: 22.47% waste (77.53% utilization, 281.38 cm^2)
-3. Write your best verified layout to `submissions/&lt;org&gt;/&lt;model-slug&gt;/submission.json` (schema_version "1.0").
+3. Write your best verified layout to `submissions/&lt;github-username&gt;/&lt;model-slug&gt;/submission.json` (schema_version "1.0").
    Set `open_weights: true` and `category: "open-weights"` for open models (Qwen, DeepSeek, Llama, Gemma, etc.).
-4. Verify locally with exact-Q SAT and rebuild the Arena site:
-     python3 src/gingerbread_bench/verify_submission.py submissions/&lt;org&gt;/&lt;model-slug&gt;/submission.json
-     python3 src/gingerbread_bench/verify_submission.py --all
-     python3 src/gingerbread_bench/build_site.py
-5. Open a GitHub Pull Request with your submission file (do not modify `shapes.py`, `dough.py`, or `verify_submission.py`).</pre>
+4. Verify locally with exact-Q SAT:
+     python3 src/gingerbread_bench/verify_submission.py submissions/&lt;github-username&gt;/&lt;model-slug&gt;/submission.json
+5. Open a GitHub Pull Request containing ONLY your single `submission.json` file.
+   Do NOT edit `docs/index.html`, `shapes.py`, `dough.py`, or `verify_submission.py` (CI rebuilds the site on merge).</pre>
     </div>
   </div>
 </section>
@@ -1212,10 +1211,13 @@ python3 src/gingerbread_bench/build_site.py</pre>
       <strong>Gingerbread Bench</strong> &middot; Calibrated Empirical Non-Convex 2D Nesting Arena &middot; MIT License
     </div>
     <div class="footer-links">
-      <a href="../submissions/README.md">Submission Schema</a>
-      <a href="../paper/gingerbread_bench.pdf">Paper (PDF)</a>
-      <a href="../lean/GingerbreadBench.lean">Lean 4 Spec</a>
-      <a href="../METHODOLOGY.md">Methodology</a>
+      <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/submissions/README.md">Submission Schema</a>
+      <a href="paper/gingerbread_bench.pdf">Paper (EN)</a>
+      <a href="paper/gingerbread_bench_de.pdf">Paper (DE)</a>
+      <a href="leaderboard.json">Leaderboard JSON</a>
+      <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/lean/GingerbreadBench.lean">Lean 4 Spec</a>
+      <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/METHODOLOGY.md">Methodology</a>
+      <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/docs/v3-roadmap.md">v3 Roadmap</a>
     </div>
   </div>
 </footer>

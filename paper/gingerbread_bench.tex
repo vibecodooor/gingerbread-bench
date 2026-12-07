@@ -158,13 +158,13 @@ which is to be minimized subject to
   & \operatorname{dist}(P_{i,k}, P_{j,l}) \ge d_{\min} = 0.10\mm && \text{for all distinct copies}, \label{eq:pair}\\
   & P_{i,k} \subset \Omega_{320} \ \text{ and } \ \operatorname{dist}(P_{i,k}, \partial\Omega_{320}) \ge m = 0.20\mm && \text{for every copy}. \label{eq:contain}
 \end{align}
-Constraint~\eqref{eq:contain} implies $P_{i,k} \subset \Omega$ by the sagitta bound of Section~\ref{sec:instance}. Among layouts with equal waste, the one with the larger smallest pairwise distance ranks first.
+Constraint~\eqref{eq:contain} implies $P_{i,k} \subset \Omega$ by the sagitta bound of Section~\ref{sec:instance}. Among layouts with equal waste, the earliest submission timestamp ranks first, with larger smallest pairwise distance $d_{\min}$ as the secondary tie-break.
 
 The objective depends only on the counts $n_i$. The poses decide whether a count vector is feasible. Utilization is $\eta = 1 - \rho$.
 
 \paragraph{The six immutable rules.} The repository, the submission guide and this paper use the same wording:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Objective.} Minimize dough waste $\rho = 1 - \sum_i n_i A_i / A(\Omega)$, measured against the exact Parseval area $A(\Omega) = 362.9326\sqcm$. Ties are broken by the larger pairwise clearance $d_{\min}$.
+  \item \textbf{Objective.} Minimize dough waste $\rho = 1 - \sum_i n_i A_i / A(\Omega)$, measured against the exact Parseval area $A(\Omega) = 362.9326\sqcm$. Ties are broken by earliest submission timestamp, then larger pairwise clearance $d_{\min}$.
   \item \textbf{Fixed dough.} $\Omega$ is the \texttt{IMG\_0777} $K = 6$ polar Fourier contour at $R = 10.70\cm$. Containment is tested against its 320-gon $\Omega_{320}$.
   \item \textbf{Balanced quotas.} Each of the ten calibrated v2.0 cutters appears at least $2$ and at most $6$ times.
   \item \textbf{Rigid motions only.} Each copy is a translation and rotation ($\theta \in [-2\pi, 2\pi]$) of its cutter. No reflection, no scaling.

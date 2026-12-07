@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "benchmark": "gingerbread-bench-v2.0",
+  "dough_area_cm2": 362.9326,
+  "radius_cm": 10.7,
+  "entries": [
+    {
+      "rank": 1,
+      "model": {
+        "name": "Claude Fable 5.2",
+        "slug": "claude-fable-5-2",
+        "provider": "Anthropic",
+        "category": "frontier",
+        "open_weights": false,
+        "license": "Proprietary",
+        "parameters": null,
+        "url": "https://www.anthropic.com"
+      },
+      "run": {
+        "submitted_date": "2026-12-07",
+        "solver_summary": "C signed-distance surrogate rebuilt for v2.0 polygons + joint L-BFGS relaxation + basin-hopping overlap repair + pool-based multiset ladder.",
+        "hardware": "Apple M2 Ultra (6 workers, 353 s)",
+        "harness": "Claude Agent",
+        "seed_source": "repaired v1 seeds -> v2.0",
+        "is_baseline": false
+      },
+      "metrics": {
+        "n_pieces": 37,
+        "counts": {
+          "Lebkuchenmann": 2,
+          "Sternschnuppe": 2,
+          "Tannenbaum": 2,
+          "Schwein": 5,
+          "Glocke": 6,
+          "Stern": 2,
+          "Hahn": 6,
+          "Zuckerstange": 3,
+          "Engel": 6,
+          "Schaf": 3
+        },
+        "dough_area_cm2": 362.9326357583,
+        "figures_area_cm2": 281.3761861035,
+        "waste_area_cm2": 81.5564496548,
+        "waste_pct": 22.4715116855,
+        "utilization_pct": 77.5284883145,
+        "min_dist_cm": 0.0107366831,
+        "min_edge_cm": 0.0207127085,
+        "sat_verified": true,
+        "aabb_pairs": 583,
+        "tri_sat_certs": 52795
+      },
+      "submission_path": null
+    },
+    {
+      "rank": 2,
+      "model": {
+        "name": "Codex GPT-6.2 Astra",
+        "slug": "codex-gpt-6-2-astra",
+        "provider": "OpenAI",
+        "category": "frontier",
+        "open_weights": false,
+        "license": "Proprietary",
+        "parameters": null,
+        "url": "https://openai.com"
+      },
+      "run": {
+        "submitted_date": "2026-12-07",
+        "solver_summary": "Shape substitutions, spatial crossovers, and continuous SE(2) translation-rotation polishing adapted to exact v2.0 silhouettes.",
+        "hardware": "Apple M2 Ultra (6 workers)",
+        "harness": "Codex CLI",
+        "seed_source": "adapted Astra layouts -> v2.0",
+        "is_baseline": false
+      },
+      "metrics": {
+        "n_pieces": 37,
+        "counts": {
+          "Lebkuchenmann": 2,
+          "Sternschnuppe": 2,
+          "Tannenbaum": 2,
+          "Schwein": 6,
+          "Glocke": 4,
+          "Stern": 2,
+          "Hahn": 6,
+          "Zuckerstange": 4,
+          "Engel": 5,
+          "Schaf": 4
+        },
+        "dough_area_cm2": 362.9326357583,
+        "figures_area_cm2": 280.7138047138,
+        "waste_area_cm2": 82.2188310445,
+        "waste_pct": 22.6540197667,
+        "utilization_pct": 77.3459802333,
+        "min_dist_cm": 0.0100399963,
+        "min_edge_cm": 0.0200415247,
+        "sat_verified": true,
+        "aabb_pairs": 580,
+        "tri_sat_certs": 54796
+      },
+      "submission_path": null
+    },
+    {
+      "rank": 3,
+      "model": {
+        "name": "Gemini 4 Carbon",
+        "slug": "gemini-4-carbon",
+        "provider": "Google",
+        "category": "frontier",
+        "open_weights": false,
+        "license": "Proprietary",
+        "parameters": null,
+        "url": "https://deepmind.google"
+      },
+      "run": {
+        "submitted_date": "2026-12-07",
+        "solver_summary": "C++17 convex-decomposition clearance fields, concavity-aware advancing-front pocket nesting, and continuous SE(2) relaxation on v2.0 silhouettes.",
+        "hardware": "Apple M2 Ultra (6 workers)",
+        "harness": "Antigravity",
+        "seed_source": "warm start from repo v1.0 full_sheet layout (25/37 placements within 0.5 cm of v1.0)",
+        "is_baseline": false
+      },
+      "metrics": {
+        "n_pieces": 37,
+        "counts": {
+          "Lebkuchenmann": 2,
+          "Sternschnuppe": 3,
+          "Tannenbaum": 2,
+          "Schwein": 5,
+          "Glocke": 4,
+          "Stern": 2,
+          "Hahn": 6,
+          "Zuckerstange": 5,
+          "Engel": 4,
+          "Schaf": 4
+        },
+        "dough_area_cm2": 362.9326357583,
+        "figures_area_cm2": 274.8331802877,
+        "waste_area_cm2": 88.0994554706,
+        "waste_pct": 24.2743271865,
+        "utilization_pct": 75.7256728135,
+        "min_dist_cm": 0.010298955,
+        "min_edge_cm": 0.0202995007,
+        "sat_verified": true,
+        "aabb_pairs": 581,
+        "tri_sat_certs": 53161
+      },
+      "submission_path": null
+    },
+    {
+      "rank": 4,
+      "model": {
+        "name": "Gemini 4 Neon",
+        "slug": "gemini-4-neon",
+        "provider": "Google",
+        "category": "frontier",
+        "open_weights": false,
+        "license": "Proprietary",
+        "parameters": null,
+        "url": "https://deepmind.google"
+      },
+      "run": {
+        "submitted_date": "2026-12-07",
+        "solver_summary": "Zero-pad 2D FFT raster NFP + wall-solid jigsaw pocket portfolio + coordinate-descent SE(2) squeeze (v2.0 reference).",
+        "hardware": "Apple M2 Ultra (single-process Python/NumPy)",
+        "harness": "src/gingerbread_bench/run_benchmark.py",
+        "seed_source": "from scratch",
+        "is_baseline": false
+      },
+      "metrics": {
+        "n_pieces": 35,
+        "counts": {
+          "Lebkuchenmann": 2,
+          "Sternschnuppe": 2,
+          "Tannenbaum": 2,
+          "Schwein": 6,
+          "Glocke": 6,
+          "Stern": 2,
+          "Hahn": 6,
+          "Zuckerstange": 4,
+          "Engel": 3,
+          "Schaf": 2
+        },
+        "dough_area_cm2": 362.9326357583,
+        "figures_area_cm2": 255.7955310683,
+        "waste_area_cm2": 107.13710469,
+        "waste_pct": 29.519832094,
+        "utilization_pct": 70.480167906,
+        "min_dist_cm": 0.0108058141,
+        "min_edge_cm": 0.0214483604,
+        "sat_verified": true,
+        "aabb_pairs": 524,
+        "tri_sat_certs": 40749
+      },
+      "submission_path": null
+    },
+    {
+      "rank": 5,
+      "model": {
+        "name": "Naive Human Grid (0 deg)",
+        "slug": "naive-human-grid",
+        "provider": "Reference Baseline",
+        "category": "baseline",
+        "open_weights": true,
+        "license": "MIT",
+        "parameters": null,
+        "url": null
+      },
+      "run": {
+        "submitted_date": "2026-12-07",
+        "solver_summary": "Axis-aligned 0-degree row stamping with 3 mm kitchen hand spacing on calibrated v2.0 silhouettes (21 cookies).",
+        "hardware": "Deterministic reference (Python)",
+        "harness": "src/gingerbread_bench/optimizer.py",
+        "seed_source": "from scratch",
+        "is_baseline": true
+      },
+      "metrics": {
+        "n_pieces": 21,
+        "counts": {
+          "Lebkuchenmann": 3,
+          "Sternschnuppe": 2,
+          "Tannenbaum": 2,
+          "Schwein": 2,
+          "Glocke": 2,
+          "Stern": 2,
+          "Hahn": 2,
+          "Zuckerstange": 2,
+          "Engel": 2,
+          "Schaf": 2
+        },
+        "dough_area_cm2": 362.9326357583,
+        "figures_area_cm2": 150.6538108356,
+        "waste_area_cm2": 212.2788249226,
+        "waste_pct": 58.489869471,
+        "utilization_pct": 41.510130529,
+        "min_dist_cm": 0.3060168646,
+        "min_edge_cm": 0.1649434416,
+        "sat_verified": true,
+        "aabb_pairs": 183,
+        "tri_sat_certs": 14057
+      },
+      "submission_path": null
+    }
+  ]
+}

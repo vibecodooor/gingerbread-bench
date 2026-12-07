@@ -1,0 +1,350 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\definecolor{doughfill}{HTML}{9A6238}
+\definecolor{doughstroke}{HTML}{4A2A12}
+\definecolor{c1}{HTML}{F59E0B}
+\definecolor{c2}{HTML}{FDE047}
+\definecolor{c3}{HTML}{34D399}
+\definecolor{c4}{HTML}{FB7185}
+\definecolor{c5}{HTML}{38BDF8}
+\definecolor{c6}{HTML}{C084FC}
+\definecolor{c7}{HTML}{FB923C}
+\definecolor{c8}{HTML}{F472B6}
+\definecolor{c9}{HTML}{60A5FA}
+\definecolor{c10}{HTML}{A3E635}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\cm}{\,\mathrm{cm}}
+\newcommand{\sqcm}{\,\mathrm{cm}^2}
+\newcommand{\mm}{\,\mathrm{mm}}
+
+\title{\textbf{Gingerbread Bench: Vollständiges nicht-konvexes 2D-Nesting in empirisch ausgerollten Lebkuchenteig-Konturen}}
+\author{Gingerbread Bench Project\\\small\texttt{github.com/vibecodooor/gingerbread-bench}}
+\date{Dezember 2026 (v2.0 · Deutsche Fassung)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gingerbread Bench ist ein offener Benchmark und eine Modell-Arena für zweidimensionales irreguläres Nesting. Die Aufgabe besteht darin, starre Kopien von zehn nicht-konvexen Keksausstecher-Polygonen so in einer fest vorgegebenen, handausgerollten Teigkontur zu platzieren, dass jeder Ausstecher zwischen zwei- und sechsmal vorkommt und möglichst wenig Restteig entsteht. Die zehn Ausstecher (Gesamtfläche eines vollständigen Satzes: $71{,}84\sqcm$) wurden anhand einer Draufsicht aus der Küche mit einem Maßstab von $0{,}175\mm$ pro Pixel nachgezeichnet. Der Teig wird durch eine polare Fourier-Kontur der Ordnung $K=6$ mit geschlossener Fläche von $362{,}93\sqcm$ beschrieben. Die Originalfotos bleiben aus Datenschutzgründen unveröffentlicht; die kalibrierten Polygone, die Fourier-Koeffizienten und der Pixelmaßstab sind veröffentlicht und definieren die Instanz eindeutig. Eingereicht werden ausschließlich rohe Posen. Ein deterministischer Verifier prüft einen paarweisen Mindestabstand von $0{,}10\mm$ sowie einen Randabstand von $0{,}20\mm$ in IEEE-754 \texttt{float64} und kontrolliert die paarweise Disjunktheit zusätzlich mit exakten rationalen Trenngeraden über auf $10^{-6}\cm$ gerundeten Eckpunkten. Das beste verifizierte Layout platziert $37$ Kekse bei $22{,}47\%$ Verschnitt ($77{,}53\%$ Auslastung); eine achsenparallele Raster-Baseline erreicht $21$ Kekse bei $58{,}49\%$ Verschnitt. Für das beste Layout sind sämtliche $583 + 52\,795$ Trenngeraden der $666$ Kekspaare dauerhaft gespeichert und werden von einem unabhängigen Ganzzahl-Prüfer erneut verifiziert. Wir dokumentieren die Seed-Abstammung jedes Eintrags: Die drei besten Layouts gehen auf v1.0-Layouts zurück und sind keine unabhängigen Neuentdeckungen. Eine Ablation über drei Teigformen mit identischem Solver-Budget zeigt keinen Teigform-Effekt jenseits des Solver-Rauschens ($30{,}74\%$ bis $31{,}04\%$ Verschnitt auf empirischer Kontur, Ellipse und Superellipse). Eine Lean-4-Datei formalisiert das Modell und beweist das Korrektheitslemma für die Dreieckstrennung; sie wird bislang nicht in CI gebaut und enthält keinen vollständigen Zehn-Ausstecher-Zeugen.
+\end{abstract}
+
+\section{Einleitung}
+Irreguläres Schneiden und Packen (Nesting) sucht überschneidungsfreie Platzierungen von Polygonen innerhalb eines Behälters mit minimalem Materialverschnitt~\cite{bennell2008geometry,bennell2009tutorial}. Das Ausstechen von Keksen aus handausgerolltem Teig liefert eine kompakte Instanz dieses Problems mit drei Eigenschaften, die klassische Benchmark-Datensätze selten gemeinsam abbilden:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Ein irregulärer Behälter.} Ausgerollter Teig ist weder Rechteck noch Ellipse. Unsere Teigplatte besitzt eine abgerundet-trapezförmige Kontur mit einer dominanten dritten polaren Fourier-Mode.
+  \item \textbf{Quoten über ein vollständiges Set.} Jeder der zehn Ausstecher muss zwischen zwei- und sechsmal verwendet werden. Der Solver wählt Stückzahlen und Posen gemeinsam.
+  \item \textbf{Starre Bewegungen ohne Spiegelung.} Ein Ausstecher hat nur eine Schneidseite; Kopien dürfen verschoben und gedreht, aber nicht gespiegelt werden. Benachbarte Schnitte dürfen bis an eine feste numerische Untergrenze heranrücken.
+\end{enumerate}
+
+Die Entscheidung, ob gegebene Polygone unter Translationen und Rotationen in einen Behälter gepackt werden können, ist $\exists\mathbb{R}$-vollständig~-- bereits für konvexe Polygone mit höchstens sieben Ecken in einem Quadrat~\cite{abrahamsen2024framework}. Dies ist eine Aussage über die allgemeine Problemfamilie; sie sagt nichts über die Schwierigkeit der hier untersuchten einzelnen festen Instanz aus, deren Optimum unbekannt ist.
+
+Dieselbe Struktur~-- nicht-konvexe Teile mit Quoten in einer irregulären Kontur~-- tritt beim Zuschnitt von Naturlederhäuten und beim Lagen-Zuschnitt von Faserverbundwerkstoffen (CFK) auf. Einen direkten Transfer in diese industriellen Domänen werten wir hier nicht aus (Abschnitt~\ref{sec:limits}).
+
+Dieses Papier fixiert die Instanz (Abschnitt~\ref{sec:instance}) und die Regeln (Abschnitt~\ref{sec:rules}), berichtet die verifizierten Arena-Layouts samt Seed-Abstammung (Abschnitt~\ref{sec:arena}), vergleicht verschiedene Teigformen unter gleichem Solver-Budget (Abschnitt~\ref{sec:ablation}) und legt genau offen, was formal verifiziert ist und was nicht (Abschnitt~\ref{sec:verification}).
+
+\section{Verwandte Arbeiten}
+\paragraph{Cutting and Packing.} In der Typologie von Wäscher et~al.~\cite{waescher2007typology} entspricht die Aufgabe am ehesten einem Output-Maximierungsproblem mit einem großen Objekt und einem schwach heterogenen Sortiment kleiner Teile, hier ergänzt um untere und obere Stückzahlschranken je Teiletyp. Die verbreiteten ESICUP-Nesting-Instanzen~\cite{esicup_datasets} sind Strip-Packing-Probleme, bei denen alle Teile in einen rechteckigen Streifen fester Breite und minimaler Länge gepackt werden. Irreguläre Behälter mit Quoten, wie beim Lederzuschnitt, sind in öffentlichen Benchmark-Sammlungen selten.
+
+\paragraph{Geometrie und Solver.} Standardwerkzeuge für Überlappungstests zwischen irregulären Teilen sind No-Fit-Polygone~\cite{bennell2008geometry} und Phi-Funktionen~\cite{chernov2010phi}. Im Open-Source-Bereich bietet \texttt{jagua-rs} eine Kollisions-Engine für irreguläres Schneiden und Packen~\cite{gardeyn2025jagua}; \texttt{sparrow}, eine darauf aufbauende Strip-Packing-Heuristik, erzielt Bestwerte auf klassischen Instanzen~\cite{gardeyn2025sparrow}. Keines der beiden Systeme wurde bislang auf unserer Instanz ausgeführt (Abschnitt~\ref{sec:limits}).
+
+\paragraph{Evaluation von KI-Systemen in der Optimierung.} FunSearch~\cite{romeraparedes2024funsearch} und AlphaEvolve~\cite{novikov2025alphaevolve} suchen mithilfe von Sprachmodellen und einem automatischen Evaluator nach Programmen und finden neue Konstruktionen für offene Probleme der Kombinatorik und Geometrie. ALE-Bench~\cite{imajuku2025alebench} bewertet Agenten auf langfristigen heuristischen Programmierwettbewerben, MLE-bench~\cite{chan2025mlebench} auf Machine-Learning-Wettbewerben. Gingerbread Bench ist bewusst enger gefasst: eine feste geometrische Instanz, Einreichung eines Layouts statt eines Programms und ein kurzer, deterministischer Geometrie-Prüfer.
+
+\section{Die Instanz}
+\label{sec:instance}
+
+\subsection{Ausstecher}
+Zehn Edelstahlausstecher wurden von oben ($1152 \times 1536$ Pixel) neben einer Essgabel fotografiert. Jede Schneidkante wurde von Hand als einfaches Polygon in Pixelkoordinaten mit $12$ bis $35$ Eckpunkten nachgezeichnet (Tabelle~\ref{tab:shapes}).
+
+\paragraph{Pixelmaßstab.} Der Benchmark fixiert $\kappa = 33\sqrt{3} \approx 57{,}158$ Pixel pro Zentimeter; ein Pixel entspricht damit $0{,}175\mm$. Eine erste Schätzung von $33$ Pixeln pro Zentimeter hatte alle Flächen um den Faktor drei zu groß angesetzt. Der korrigierte Maßstab wurde gegen die Zinkenbreite der Gabel (ca.\ $1{,}9\cm$) und die typischen Ausstechergrößen von $3{,}4$ bis $4{,}8\cm$ plausibilisiert. Er ist eine feste Konvention des Benchmarks und keine metrologische Messung.
+
+\paragraph{Version-2.0-Polygone.} Alle zehn Konturen wurden auf vergrößerten Ausschnitten gegen ein 20-Pixel-Raster neu nachgezeichnet. Die größten Korrekturen betrafen den Saum des Engels, Kamm und Schwanz des Hahns, den Stamm des Tannenbaums sowie den Rand der Glocke. Die Gesamtfläche eines Satzes sank dadurch von $74{,}65\sqcm$ (v1) auf $71{,}84\sqcm$.
+
+\paragraph{Auflösung und Abstände.} Ein Pixel ($0{,}175\mm$) ist größer als der unten verwendete paarweise Mindestabstand von $0{,}10\mm$, und der Nachzeichenfehler liegt mindestens bei einem Pixel. Die Abstandsregeln sind daher numerische Konventionen, die „Berühren ohne Überlappung“ präzise definieren~-- keine physikalischen Backtoleranzen.
+
+\paragraph{Unveröffentlichte Fotos.} Die ursprünglichen Küchenfotos bleiben aus Datenschutzgründen privat. Veröffentlicht und fixiert sind die zehn Polygone in Pixelkoordinaten, der Pixelmaßstab sowie die Fourier-Koeffizienten der Teigkontur. Diese Zahlen definieren die Instanz vollständig, sodass jedes Ergebnis dieses Papiers ohne die Fotos reproduzierbar ist. Das Nachzeichnen selbst, der Pixelmaßstab und der Kontur-Fitfehler lassen sich von Dritten nicht neu herleiten.
+
+\begin{table}[htbp]
+\centering
+\caption{Die zehn kalibrierten v2.0-Ausstecher. $L_i$ ist der Umfang, $\sigma_i$ die Solidität (Fläche geteilt durch Fläche der konvexen Hülle) und $T_i$ die Anzahl der Dreiecke aus der Ear-Clipping-Triangulierung. Ein vollständiger Satz hat $71{,}84\sqcm$ Fläche.}
+\label{tab:shapes}
+\small
+\begin{tabular}{@{}rllrrrrr@{}}
+\toprule
+\# & Name & Schema-Schlüssel & Box (cm) & $A_i$ ($\mathrm{cm}^2$) & $L_i$ (cm) & $\sigma_i$ & $T_i$ \\
+\midrule
+1  & Lebkuchenmann & \texttt{Lebkuchenmann} & $3{,}78 \times 3{,}36$ & $6{,}98$ & $14{,}69$ & $0{,}73$ & $33$ \\
+2  & Sternschnuppe & \texttt{Sternschnuppe} & $4{,}83 \times 3{,}39$ & $5{,}97$ & $14{,}53$ & $0{,}67$ & $19$ \\
+3  & Tannenbaum    & \texttt{Tannenbaum}    & $4{,}23 \times 2{,}97$ & $5{,}96$ & $13{,}56$ & $0{,}76$ & $13$ \\
+4  & Glücksschwein & \texttt{Schwein}       & $4{,}20 \times 2{,}62$ & $7{,}22$ & $12{,}44$ & $0{,}85$ & $24$ \\
+5  & Glocke        & \texttt{Glocke}        & $3{,}11 \times 3{,}46$ & $5{,}97$ & $10{,}66$ & $0{,}85$ & $17$ \\
+6  & Stern         & \texttt{Stern}         & $3{,}53 \times 3{,}43$ & $6{,}35$ & $11{,}64$ & $0{,}76$ & $10$ \\
+7  & Hahn          & \texttt{Hahn}          & $3{,}95 \times 4{,}58$ & $9{,}86$ & $15{,}19$ & $0{,}81$ & $30$ \\
+8  & Zuckerstange  & \texttt{Zuckerstange}  & $2{,}45 \times 4{,}02$ & $5{,}10$ & $12{,}46$ & $0{,}75$ & $21$ \\
+9  & Engel         & \texttt{Engel}         & $3{,}81 \times 4{,}37$ & $9{,}73$ & $16{,}78$ & $0{,}79$ & $32$ \\
+10 & Schaf         & \texttt{Schaf}         & $4{,}55 \times 3{,}01$ & $8{,}70$ & $15{,}94$ & $0{,}78$ & $32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Teigkontur}
+Der Umriss einer ausgerollten Teigplatte wurde aus einem Foto (\texttt{IMG\_0777}) segmentiert und mit $K = 6$ polaren Fourier-Moden bei einem mittleren radialen Fitfehler von $0{,}94\%$ angepasst:
+\begin{equation}
+  r_{\mathrm{emp}}(\varphi; R) = R \Bigl(1 + \sum_{k=1}^{6}\bigl(\alpha_k \cos k\varphi + \beta_k \sin k\varphi\bigr)\Bigr).
+  \label{eq:contour}
+\end{equation}
+Tabelle~\ref{tab:fourier} listet die Koeffizienten. Mode $k=3$ hat mit $0{,}1047$ die größte Amplitude.
+
+\begin{table}[htbp]
+\centering
+\caption{Fourier-Koeffizienten der Teigkontur in Gleichung~\eqref{eq:contour}.}
+\label{tab:fourier}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$k$ & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$\alpha_k$ & $0{,}00651$ & $0{,}06238$ & $-0{,}05043$ & $0{,}01624$ & $-0{,}01063$ & $-0{,}00494$ \\
+$\beta_k$  & $-0{,}00280$ & $0{,}03421$ & $0{,}09172$ & $-0{,}03225$ & $-0{,}00220$ & $-0{,}02382$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Fläche der Kontur]
+Gilt $r_{\mathrm{emp}}(\varphi; R) > 0$ für alle $\varphi$, so hat das von Gleichung~\eqref{eq:contour} umschlossene Gebiet $\Omega(R)$ die Fläche
+\begin{equation}
+  A(\Omega(R)) = \frac{1}{2}\int_0^{2\pi} r_{\mathrm{emp}}(\varphi; R)^2 \, d\varphi
+  = \pi R^2 \Bigl(1 + \frac{1}{2}\sum_{k=1}^{6}\bigl(\alpha_k^2 + \beta_k^2\bigr)\Bigr) = 1{,}009040\,\pi R^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Ausquadrieren und Ausnutzen der Orthogonalität von $1$, $\cos k\varphi$ und $\sin k\varphi$ auf $[0,2\pi)$ (Parsevalsche Gleichung).
+\end{proof}
+
+Der Benchmark fixiert $R = 10{,}70\cm$. Die Platte misst damit $23{,}4 \times 21{,}2\cm$ und besitzt die Fläche $A(\Omega) = 362{,}9326\sqcm$.
+
+\paragraph{Randdiskretisierung.} Der Verifier prüft die Enthaltenseinsbedingung gegen das Polygon $\Omega_{320}$, dessen $320$ Eckpunkte in äquidistanten Winkelschritten $\varphi$ auf der Kontur liegen. Seine Fläche beträgt $362{,}9036\sqcm$, also $0{,}029\sqcm$ weniger als die Parseval-Fläche. Auf konvexen Bögen verlaufen die Sehnen innerhalb von $\Omega$, auf konkaven Bögen außerhalb~-- mit einer maximalen Pfeilhöhe (Sagitta) von höchstens $0{,}0026\mm$. Jeder Keks, der $0{,}20\mm$ Abstand zum Rand von $\Omega_{320}$ hält, liegt somit garantiert vollständig im glatten Gebiet $\Omega$. Der Verschnitt wird stets gegen die Parseval-Fläche berechnet, sodass die Diskretisierung keinen Score verändert.
+
+\section{Problemformulierung und Regeln}
+\label{sec:rules}
+Sei $P_i \subset \mathbb{R}^2$ das abgeschlossene Polygon von Ausstecher $i$ mit Fläche $A_i$, und sei
+$P_{i,k} = R(\theta_{i,k})\,P_i + \mathbf{t}_{i,k}$ seine $k$-te platzierte Kopie mit Rotationsmatrix $R(\theta)$. Ein Layout wählt Stückzahlen $n_1,\dots,n_{10}$ sowie Posen $(\mathbf{t}_{i,k},\theta_{i,k})$ und wird nach seinem relativen Verschnitt bewertet:
+\begin{equation}
+  \rho = 1 - \frac{1}{A(\Omega)} \sum_{i=1}^{10} n_i A_i ,
+\end{equation}
+welcher minimiert wird unter den Nebenbedingungen
+\begin{align}
+  & 2 \le n_i \le 6 && \text{für jeden Ausstecher } i, \label{eq:quota}\\
+  & \operatorname{dist}(P_{i,k}, P_{j,l}) \ge d_{\min} = 0{,}10\mm && \text{für alle verschiedenen Kopien}, \label{eq:pair}\\
+  & P_{i,k} \subset \Omega_{320} \ \text{ und } \ \operatorname{dist}(P_{i,k}, \partial\Omega_{320}) \ge m = 0{,}20\mm && \text{für jede Kopie}. \label{eq:contain}
+\end{align}
+Bedingung~\eqref{eq:contain} impliziert nach der Sagitta-Schranke aus Abschnitt~\ref{sec:instance} auch $P_{i,k} \subset \Omega$. Bei identischem Verschnitt gewinnt der frühere Einreichungszeitstempel; sekundärer Tie-Break ist der größere minimale Paar-Abstand $d_{\min}$.
+
+Die Zielfunktion hängt ausschließlich von den Stückzahlen $n_i$ ab; die Posen entscheiden über die Zulässigkeit eines Stückzahlvektors. Die Auslastung ist $\eta = 1 - \rho$.
+
+\paragraph{Die sechs unveränderlichen Regeln.} Repository, Einreichungsleitfaden und dieses Papier verwenden denselben Wortlaut:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Ziel.} Minimiere den Teigverschnitt $\rho = 1 - \sum_i n_i A_i / A(\Omega)$ bezogen auf die exakte Parseval-Fläche $A(\Omega) = 362{,}9326\sqcm$. Bei Gleichstand zählt der frühere Einreichungszeitstempel, danach der größere Paar-Abstand $d_{\min}$.
+  \item \textbf{Fester Teig.} $\Omega$ ist die polare Fourier-Kontur \texttt{IMG\_0777} ($K = 6$) bei $R = 10{,}70\cm$. Enthaltensein wird gegen das 320-Eck $\Omega_{320}$ geprüft.
+  \item \textbf{Balancierte Quoten.} Jeder der zehn kalibrierten v2.0-Ausstecher kommt mindestens $2$- und höchstens $6$-mal vor.
+  \item \textbf{Nur starre Bewegungen.} Jede Kopie entsteht durch Translation und Rotation ($\theta \in [-2\pi, 2\pi]$). Keine Spiegelung, keine Skalierung.
+  \item \textbf{Mindestabstände.} Jedes Kekspaar hält mindestens $0{,}10\mm$ Polygonabstand; jeder Keks liegt vollständig in $\Omega_{320}$ mit mindestens $0{,}20\mm$ Abstand zu allen $320$ Randsegmenten. Beides wird in \texttt{float64} geprüft.
+  \item \textbf{Exakte Disjunktheit.} Nach Rundung aller Eckpunkte auf $10^{-6}\cm$ muss jedes Kekspaar durch strikte Trenngeraden in exakter rationaler Arithmetik getrennt sein.
+\end{enumerate}
+
+\paragraph{Flächenkosten eines Mindestabstands.} Ein geforderter Abstand $d$ zwischen Schnitten wirkt wie das Aufblasen jedes Kekses um $\delta = d/2$. Für einen konvexen Körper mit Fläche $A$ und Umfang $L$ liefert die Steiner-Formel exakt $A + L\delta + \pi\delta^2$~\cite{schneider2014convex}. Da unsere Ausstecher nicht konvex sind, nutzen wir $L\delta$ nur als Abschätzung erster Ordnung. Experiment~E01 in Tabelle~\ref{tab:autoresearch} verwendete einen Steg von $d = 1{,}5\mm$; seine $28$ Kekse besitzen $402{,}8\cm$ Gesamtumfang, woraus sich $30{,}2\sqcm$ ($8{,}3\%$ der Teigplatte) ergeben. Der gemessene Sprung von E01 zu E02 beträgt $16{,}1\sqcm$ ($39{,}11\%$ auf $34{,}68\%$ Verschnitt), rund die Hälfte dieser Abschätzung, und E02 bleibt über $30\%$. Da sich E01 und E02 auch bei Randabstand, Winkelauflösung und Kontaktbewertung unterscheiden, ist der Schritt keine kontrollierte Steg-Messung. Bei der Benchmark-Untergrenze $0{,}10\mm$ liegt dieselbe Abschätzung für das beste Layout (Gesamtumfang $512{,}1\cm$) bei $2{,}6\sqcm$ ($0{,}7\%$ der Platte).
+
+\paragraph{Verifier.} \texttt{verify\_submission.py} berechnet sämtliche Kennzahlen direkt aus den rohen Posen neu und ignoriert selbst gemeldete Werte. Eine frühe Version prüfte den Randabstand nur an den Polygonecken; ein Audit zeigte, dass auf konkaven Konturabschnitten eine Polygonkante den Rand schneiden kann, während alle Ecken innen liegen. Der Verifier berechnet deshalb Segment-zu-Segment-Abstände für alle Kekspaare sowie gegen alle $320$ Randsegmente.
+
+\section{Arena-Ergebnisse}
+\label{sec:arena}
+
+\subsection{Einträge, Seed-Abstammung und Protokoll}
+Tabelle~\ref{tab:lineage} führt die fünf verifizierten Einträge auf. Verifiziert sind ausschließlich die Layouts; Solver-Beschreibungen, Hardware und Laufzeiten stammen wie gemeldet aus den Einreichungsdateien und wurden nicht nachgerechnet.
+
+Die Spalte „Nahe v1.0“ zählt Platzierungen innerhalb von $0{,}5\cm$ einer gleichartigen Keks-Platzierung im \texttt{full\_sheet}-Layout der Version v1.0 (dem damals besten v1.0-Layout von Claude~Fable~5.2 auf den v1-Polygonen). Die drei besten v2.0-Einträge teilen zwischen $18$ und $25$ ihrer $37$ Platzierungen damit und starten alle von früheren Layouts~-- sie sind keine unabhängigen Neuentdeckungen. Der Eintrag Gemini~4~Neon ist die Ausgabe des Python-Referenz-Solvers im Repository (\texttt{optimizer.py}, gestartet über \texttt{run\_benchmark.py}) ab einer leeren Teigplatte.
+
+\begin{table}[htbp]
+\centering
+\caption{Abstammung und Protokoll der v2.0-Einträge. „Nahe v1.0“ zählt Platzierungen innerhalb von $0{,}5\cm$ desselben Ausstechers im v1.0-\texttt{full\_sheet}-Layout. Rechenzeit wie gemeldet auf einem Apple M2 Ultra; k.\,A.\ = keine Angabe.}
+\label{tab:lineage}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.5cm}c>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+Eintrag & Seed-Quelle & Nahe v1.0 & Gemeldete Rechenleistung \\
+\midrule
+Claude Fable 5.2    & v1-Seeds, auf v2.0-Polygone repariert & $18/37$ & M2 Ultra, 6 Worker, $353$\,s \\
+Codex GPT-6.2 Astra & Astra-Layouts, an v2.0 angepasst & $23/37$ & M2 Ultra, 6 Worker, Zeit k.\,A. \\
+Gemini 4 Carbon     & Warm-Start vom v1.0-\texttt{full\_sheet}-Layout & $25/37$ & M2 Ultra, 6 Worker, Zeit k.\,A. \\
+Gemini 4 Neon       & Leere Platte, Referenz-Solver des Repos & $0/35$ & M2 Ultra, 1 Python-Prozess, $115$\,s für gesamte Referenz-Suite \\
+Raster-Baseline     & Leere Platte, deterministisches Reihenraster & $0/21$ & deterministische Python-Referenz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gemeldete Methoden}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Konstruktiver Referenz-Solver (E00 bis E08; Eintrag Gemini~4~Neon).} Raster-Überlappungstests per FFT-Faltung auf einem $0{,}68\mm$-Gitter über $60$ Drehwinkel, Kontakt-Belohnung für Verzahnung, exakte Polygonprüfung jeder akzeptierten Pose sowie ein Portfolio aus fünf Einfüge"-reihenfolgen. Erreicht $35$ Kekse und $29{,}52\%$ Verschnitt. Einzelteil-Kompaktierung und Ruin-and-Recreate um das größte Restloch (E05 bis E08) brachten keine Verbesserung.
+  \item \textbf{Gemini~4~Carbon (E09).} Konvexe Zerlegung der Ausstecher, taschenbewusstes Einfügen und kontinuierliche Relaxation aller Posen in kompiliertem C++, gestartet vom v1.0-Layout: $37$ Kekse, $24{,}27\%$ Verschnitt.
+  \item \textbf{Codex~GPT-6.2~Astra (E10).} Ausstecher-Substitution, räumliches Crossover zwischen Layouts und kontinuierliches Nachpolieren aller Translationen und Rotationen: $37$ Kekse, $22{,}65\%$ Verschnitt.
+  \item \textbf{Claude~Fable~5.2 (E11).} Signed-Distance-Gitter in kompiliertem C für alle zehn Polygone und den Rand, gemeinsame L-BFGS-Relaxation aller Posen mit glatter Überlappungsstrafe, Basin-Hopping sowie eine Leiter diskreter Züge auf dem Stückzahlvektor (Hinzufügen, Aufwerten, Aufspalten, Tauschen): $37$ Kekse, $22{,}47\%$ Verschnitt.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Experimente auf der festen Teigplatte ($A(\Omega) = 362{,}93\sqcm$). E00 bis E08 sind Läufe des Referenz-Solvers, E09 bis E11 Arena-Einträge. $d_{\min}$ ist der kleinste Paar-Abstand.}
+\label{tab:autoresearch}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Exp & Methode & $N$ & Fläche ($\mathrm{cm}^2$) & $\eta$ (\%) & $\rho$ (\%) & $d_{\min}$ (mm) & Status \\
+\midrule
+E00 & Achsenparallele Raster-Baseline ($0^\circ$)        & 21 & $150{,}65$ & $41{,}51$ & $58{,}49$ & $3{,}06$ & keep \\
+E01 & Verzahnt, $1{,}5\mm$ Steg                           & 28 & $221{,}00$ & $60{,}89$ & $39{,}11$ & $1{,}50$ & keep \\
+E02 & Kontakt ($d_{\min} = 0{,}10\mm$), 30 Winkel         & 30 & $237{,}09$ & $65{,}32$ & $34{,}68$ & $0{,}11$ & keep \\
+E03$^\dagger$ & Kontakt-Belohnung, 60 Winkel              & 30 & $239{,}43$ & $65{,}97$ & $34{,}03$ & $0{,}11$ & keep \\
+E04$^\dagger$ & Portfolio aus Einfügereihenfolgen (Neon)  & 35 & $255{,}80$ & $70{,}48$ & $29{,}52$ & $0{,}11$ & keep \\
+E05--08$^\dagger$ & Kompaktierung \& Lückensuche          & 35 & $255{,}80$ & $70{,}48$ & $29{,}52$ & $0{,}11$ & discard \\
+E09 & Gemini 4 Carbon                                     & 37 & $274{,}83$ & $75{,}73$ & $24{,}27$ & $0{,}10$ & keep \\
+E10 & Codex GPT-6.2 Astra                                 & 37 & $280{,}71$ & $77{,}35$ & $22{,}65$ & $0{,}10$ & keep \\
+E11 & Claude Fable 5.2                                    & \textbf{37} & \textbf{281{,}38} & \textbf{77{,}53} & \textbf{22{,}47} & $0{,}11$ & keep \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\parbox{0.94\textwidth}{\footnotesize $^\dagger$ Die archivierten Referenz-Solver-Layouts von E03 bis E08 weisen einen Vollpolygon-Randabstand von $0{,}1957\mm$ auf (knapp unter $0{,}20\mm$), weil der Solver nur Eckpunkte prüft. Das eingereichte Neon-Layout entspricht E04 mit einem um $0{,}02\mm$ verschobenen Hahn; es behält exakt dieselben Kekse und dieselbe Fläche und besteht bei $0{,}2145\mm$ Randabstand.}
+\end{table}
+
+\subsection{Gleiche Stückzahl, unterschiedlicher Verschnitt}
+Die drei besten Einträge platzieren alle $37$ Kekse, ihr Verschnitt unterscheidet sich jedoch um $1{,}80$ Prozentpunkte ($6{,}54\sqcm$). Der Verschnitt hängt davon ab, welche Ausstecher wiederholt werden, nicht von der bloßen Stückzahl (Tabelle~\ref{tab:cookiemix}). Fable nutzt sechs Engel und sechs Glocken bei nur drei Zuckerstangen (Mittelwert $7{,}60\sqcm$ pro Keks). Astra hat einen Engel und zwei Glocken weniger, dafür ein Schaf, ein Glücksschwein und eine Zuckerstange mehr ($7{,}59\sqcm$). Carbon nutzt fünf Zuckerstangen und vier Engel ($7{,}43\sqcm$).
+
+Alle vier Modelleinträge halten Lebkuchenmann, Tannenbaum und Stern am Minimum von zwei Kopien und den Hahn am Maximum von sechs. Diese Übereinstimmung ist nur ein schwaches Indiz für eine strukturelle Gesetzmäßigkeit: Fable, Astra und Carbon starten alle von älteren Layouts (Tabelle~\ref{tab:lineage}), und der Referenz-Solver fügt konstruktionsbedingt nach absteigender Fläche ein. In der Ablation aus Abschnitt~\ref{sec:ablation} endet derselbe Referenz-Solver bei leicht größerem Randabstand mit sechs Zuckerstangen und nur je zwei Glücksschweinen und Glocken.
+
+\begin{table}[htbp]
+\centering
+\caption{Verifizierte Stückzahlen pro Ausstecher, sortiert nach Fläche. „Raster“ bezeichnet die achsenparallele Baseline.}
+\label{tab:cookiemix}
+\small
+\begin{tabular}{@{}lrrccccc@{}}
+\toprule
+Ausstecher & $A_i$ ($\mathrm{cm}^2$) & $\sigma_i$ & Fable & Astra & Carbon & Neon & Raster \\
+\midrule
+Hahn          & $9{,}86$ & $0{,}81$ & 6 & 6 & 6 & 6 & 2 \\
+Engel         & $9{,}73$ & $0{,}79$ & 6 & 5 & 4 & 3 & 2 \\
+Schaf         & $8{,}70$ & $0{,}78$ & 3 & 4 & 4 & 2 & 2 \\
+Glücksschwein & $7{,}22$ & $0{,}85$ & 5 & 6 & 5 & 6 & 2 \\
+Lebkuchenmann & $6{,}98$ & $0{,}73$ & 2 & 2 & 2 & 2 & 3 \\
+Stern         & $6{,}35$ & $0{,}76$ & 2 & 2 & 2 & 2 & 2 \\
+Glocke        & $5{,}97$ & $0{,}85$ & 6 & 4 & 4 & 6 & 2 \\
+Sternschnuppe & $5{,}97$ & $0{,}67$ & 2 & 2 & 3 & 2 & 2 \\
+Tannenbaum    & $5{,}96$ & $0{,}76$ & 2 & 2 & 2 & 2 & 2 \\
+Zuckerstange  & $5{,}10$ & $0{,}75$ & 3 & 4 & 5 & 4 & 2 \\
+\midrule
+Kekse $N$          & & & 37 & 37 & 37 & 35 & 21 \\
+Auslastung $\eta$ (\%) & & & $77{,}53$ & $77{,}35$ & $75{,}73$ & $70{,}48$ & $41{,}51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_packing_compare.tex}
+\caption{Verifizierte v2.0-Layouts auf der festen Teigkontur ($23{,}4 \times 21{,}2\cm$, $362{,}93\sqcm$). Die Ziffern entsprechen den Ausstecher-Indizes aus Tabelle~\ref{tab:shapes}.}
+\label{fig:compare}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_convergence.tex}
+\caption{Verschnitt der Experimente aus Tabelle~\ref{tab:autoresearch}. Ausgefüllte Punkte wurden behalten, offene verworfen. E0 bis E8 sind Läufe des Referenz-Solvers; E9 bis E11 sind Arena-Einträge mit Start von v1.0-Layouts (Tabelle~\ref{tab:lineage}).}
+\label{fig:conv}
+\end{figure}
+
+\section{Teigform-Vergleich bei gleichem Solver-Budget}
+\label{sec:ablation}
+Lässt sich die empirische Teigkontur anders packen als ein glattes Gebiet gleicher Fläche? Wir vergleichen drei Gebiete mit exakt derselben Solver-Konfiguration: die empirische Kontur, eine Ellipse und eine Lamé-Superellipse $|x/a|^p + |y/b|^p \le 1$ mit $p = 3{,}4$. Ellipse und Superellipse werden auf dieselbe Fläche ($362{,}93\sqcm$) und dasselbe Bounding-Box-Seitenverhältnis ($1{,}108$) der empirischen Kontur skaliert.
+
+Jedes Gebiet erhält identisches Budget im Referenz-Solver: die fünf Einfügereihenfolgen aus E04 auf einem $0{,}68\mm$-Gitter mit $60$ Winkeln, Quoten $2 \le n_i \le 6$ und $d_{\min} = 0{,}10\mm$, gefolgt von acht Runden Lückensuche mit einem festen Seed auf dem besten der fünf Läufe. Da der Referenz-Solver den Randabstand nur an Eckpunkten testet, landete das beste Layout auf der empirischen Kontur bei einem Solver-Margin von $0{,}20\mm$ bei nur $0{,}1957\mm$ Vollpolygon-Randabstand. Alle drei Gebiete liefen daher einheitlich mit $0{,}25\mm$ Solver-Margin; sämtliche Layouts in Tabelle~\ref{tab:ablation} bestehen die Quoten-, Abstands- und exakten Disjunktheitsprüfungen aus Abschnitt~\ref{sec:rules} gegen das 320-Eck ihres jeweiligen Gebiets. Das Skript liegt in \nolinkurl{paper/ablation_matched.py}, alle Layouts in \nolinkurl{results/ablation_matched.json}.
+
+\begin{table}[htbp]
+\centering
+\caption{Budgetgleiche Ablation über drei Teigformen gleicher Fläche ($362{,}93\sqcm$) und gleichen Seitenverhältnisses. „Spanne“ zeigt den Verschnittbereich der fünf Portfolio-Läufe vor der Schluss-Suche; die Abstände sind kanonische Vollpolygon-Werte.}
+\label{tab:ablation}
+\small
+\begin{tabular}{@{}lcrrrcrr@{}}
+\toprule
+Gebiet & Größe (cm) & $N$ & Fläche ($\mathrm{cm}^2$) & $\rho$ (\%) & Spanne (\%) & $d_{\min}$ (mm) & Rand (mm) \\
+\midrule
+Empirische Kontur       & $23{,}4 \times 21{,}2$ & 33 & $251{,}13$ & $30{,}80$ & $30{,}80$--$33{,}37$ & $0{,}111$ & $0{,}256$ \\
+Ellipse ($p = 2$)       & $22{,}6 \times 20{,}4$ & 32 & $250{,}27$ & $31{,}04$ & $31{,}39$--$33{,}27$ & $0{,}100$ & $0{,}259$ \\
+Superellipse ($p=3{,}4$) & $21{,}1 \times 19{,}0$ & 32 & $251{,}38$ & $30{,}74$ & $30{,}74$--$34{,}78$ & $0{,}104$ & $0{,}293$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Die drei Gebiete liegen innerhalb von $0{,}30$ Prozentpunkten ($1{,}1\sqcm$)~-- weniger als der kleinste Ausstecher ($5{,}10\sqcm$ bzw.\ $1{,}4$ Prozentpunkte) und deutlich weniger als die Streuung zwischen Portfolio-Läufen auf einem einzigen Gebiet ($1{,}9$ bis $4{,}0$ Punkte). Andere Einstellungen bewegen das Ergebnis stärker als die Konturform: Bei einem Seitenverhältnis von $1{,}25$ erreicht die Ellipse $29{,}44\%$ und die Superellipse $31{,}21\%$; auf der empirischen Kontur verändert allein der Solver-Margin das Ergebnis von $29{,}52\%$ (ungültig bei $0{,}20\mm$) auf $30{,}80\%$.
+
+Unter gleichen Solver-Budgets beobachten wir keinen Effekt der Teigform jenseits des Solver-Rauschens. Da der Solver deterministisch mit einem Seed lief, stellt jede Zelle genau eine Stichprobe dar und keinen Signifikanztest. Die $22{,}47\%$ des besten Arena-Layouts stammen von einem anderen Solver mit anderem Budget und sind mit Tabelle~\ref{tab:ablation} nicht vergleichbar.
+
+\section{Verifikation und Formalisierung}
+\label{sec:verification}
+Es existieren drei Prüfebenen unterschiedlicher Aussagekraft.
+
+\paragraph{Regelprüfungen in Gleitkommaarithmetik.} \texttt{verify\_submission.py} prüft Quoten, Posen, den paarweisen Abstand~\eqref{eq:pair} für alle Paare sowie den Randabstand~\eqref{eq:contain} gegen alle $320$ Randsegmente in IEEE-754-\texttt{float64} ohne Fehlerschranken. Dies ist eine sorgfältige numerische Prüfung, kein mathematischer Beweis. Der knappste akzeptierte Eintrag liegt bei $d_{\min} = 0{,}1004\mm$ und $0{,}2004\mm$ Randabstand, also $0{,}4\,\mu\mathrm{m}$ über beiden Schwellen.
+
+\paragraph{Exaktes Disjunktheitszertifikat.} Der Verifier rundet jede platzierte Ecke auf $10^{-6}\cm$, trianguliert jeden Ausstecher per Ear-Clipping und sucht für jedes Kekspaar strikte Trenngeraden in exakter rationaler Arithmetik. Ein Paar mit disjunkten Bounding-Boxen benötigt eine Gerade; jedes andere Paar eine Gerade pro Dreieckspaar. Für das beste Layout ergeben sich $583$ Bounding-Box-Geraden und $52\,795$ Dreieckspaar-Geraden für die $666$ Kekspaare. \texttt{export\_lean\_cert.py} speichert sämtliche Geraden als Ganzzahl-Tripel in \nolinkurl{results/primal_certificate_lines.json.gz}. Der Modus \texttt{-{}-verify-cert} liest diese Datei ein, ohne selbst zu suchen: Er rekonstruiert die gerundeten Eckpunkte aus den Posen, wiederholt das Ear-Clipping ganzzahlig zum Nachweis einer gültigen Triangulierung, fordert für jedes Paar und Dreieckspaar eine Trenngerade und prüft jede Gerade mit strikten Ganzzahl-Ungleichungen.
+
+Das Zertifikat beweist, dass die abgeschlossenen Polygone mit gerundeten Ecken paarweise disjunkt sind. Es beweist weder den $0{,}10\mm$-Abstand noch das Enthaltensein im Teig noch Aussagen über ungerundete Posen. Das Runden verschiebt Eckpunkte um weniger als $10^{-6}\cm$~-- vier Größenordnungen unter $d_{\min}$. Die übrigen Einträge bestehen dieselbe Suche im Verifier, ihre Trenngeraden werden jedoch nicht gespeichert.
+
+\paragraph{Lean 4.} Die Datei \texttt{lean/GingerbreadBench.lean} ist für Lean~4~\cite{demoura2021lean4} mit Mathlib~\cite{mathlib2020} geschrieben. Sie definiert Posen, Dreiecke, triangulierte Formen, das Fourier-Teiggebiet, gültige Packungen und Verschnitt und enthält genau einen Beweis, \texttt{separates\_implies\_disjoint}: Zwei abgeschlossene Dreiecke mit strikter Trenngerade sind disjunkt. Dies ist das Korrektheitslemma hinter jeder Zeile des Zertifikats.
+
+Was noch fehlt: Kein Lean-Theorem beweist, dass das 37-Keks-Layout eine gültige Packung ist. \texttt{lean/Witness.lean} listet die Posen auf und formuliert die Aussage lediglich als unbewiesene Proposition. Die Zertifikatsgeraden werden nicht in Lean importiert, und das Enthaltensein im 320-Eck ist nicht formalisiert. Das Lean-Projekt wird nicht in CI gebaut, weshalb der Beweis bis dahin als ungeprüft zu betrachten ist. Die Datei definiert zudem Optimalität auf einem endlichen Posengitter sowie globale Optimalität~-- beides als reine Definitionen. Eine untere Schranke für den Verschnitt dieser Instanz ist unbekannt; eine zertifizierte Schranke auf einem endlichen Gitter würde exakte Ganzzahl-Programmierungs-Zertifikate wie VIPR~\cite{cheung2017vipr} erfordern.
+
+\section{Eignung als KI-Evaluation}
+\label{sec:eval}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Frische Instanz.} Polygone und Kontur entstanden im Dezember 2026 und dürften nicht in früheren Trainingskorpora vorkommen. Da alle verifizierten Layouts öffentlich sind, ist die Instanz ab jetzt ein Rekord-Board.
+  \item \textbf{Deterministische Bewertung.} Jedes Layout wird in rund einer Sekunde direkt aus den rohen Posen bewertet~-- ohne LLM-als-Richter und unter Ignorieren selbst gemeldeter Scores. Rechenaufwand, Autonomie und Originalität werden nicht bewertet.
+  \item \textbf{Deutliche Spreizung zwischen Methoden.} Die Auslastung reicht von $41{,}5\%$ (Raster-Baseline) über $70{,}5\%$ (Referenz-Solver) bis zu $75{,}7\%$--$77{,}5\%$ für die drei Agenten-Einträge. Da keine obere Schranke unter $100\%$ bekannt ist, bleibt der verbleibende Spielraum offen.
+  \item \textbf{Hoher Engineering-Anspruch.} Die drei besten Einträge berichten kompilierte Geometrie-Kerne und kontinuierliche Optimierung über alle Posen; diese Angaben selbst sind nicht verifiziert.
+\end{itemize}
+
+\section{Grenzen}
+\label{sec:limits}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Eine einzige öffentliche Instanz.} Der Benchmark ist ein Rekord-Board für eine Platte~-- ohne Held-out-Instanz und ohne Varianzschätzung; Methoden lassen sich auf diese eine Kontur hin optimieren.
+  \item \textbf{Geteilte Seeds und ungleiche Protokolle.} Die drei besten Layouts gehen auf v1.0-Layouts zurück, Rechenbudgets unterscheiden sich und sind selbst gemeldet. Das Ranking vergleicht Layouts, keinen kontrollierten Modellvergleich.
+  \item \textbf{Keine klassische OR-Baseline.} Eine moderne Nesting-Heuristik wie \texttt{sparrow}~\cite{gardeyn2025sparrow} oder ein exaktes Verfahren wurde noch nicht angewendet. Wie die Agenten-Einträge gegenüber dem Stand der Technik im Operations Research abschneiden, ist offen.
+  \item \textbf{Unveröffentlichte Fotos.} Die Küchenfotos bleiben privat; Kalibrierung und Pixelmaßstab lassen sich nicht unabhängig nachprüfen, und der Nachzeichenfehler liegt über dem Paar-Abstand.
+  \item \textbf{Teilweise Verifikation.} Abstände und Enthaltensein sind Gleitkommaprüfungen; das exakte Zertifikat deckt nur Disjunktheit gerundeter Polygone ab, und Lean wird nicht in CI gebaut.
+  \item \textbf{Keine Optimalitätsschranke.} Das beste Layout liefert eine obere Schranke für den minimalen Verschnitt; von unten ist nichts bekannt.
+\end{itemize}
+
+\paragraph{Plan für v3.} Eine Familie von Instanzen aus derselben Pipeline mit mehreren Teigkonturen, mehreren Ausstecher-Sets und mindestens einer geheimen Instanz zum Test von Solver-Transfer; ein From-Scratch-Protokoll mit festem Rechenbudget; klassische Baselines auf Basis von \texttt{jagua-rs} und \texttt{sparrow}; ein exaktes Zertifikat für Abstände und Enthaltensein sowie ein in CI kompilierter Lean-Zeuge.
+
+\section{Fazit}
+Gingerbread Bench fixiert eine kompakte Nesting-Instanz mit irregulärem Behälter, Quoten und ohne Spiegelungen und bewertet Layouts deterministisch. Das beste verifizierte Layout verschwendet $22{,}47\%$ des Teigs gegenüber $58{,}49\%$ bei einem achsenparallelen Raster. Der Geltungsbereich ist bewusst eng: eine öffentliche Instanz, Einträge mit gemeinsamer Seed-Abstammung, Gleitkomma-Abstandsprüfungen mit exakter Disjunktheits-Gegenprüfung sowie eine Lean-Entwicklung, die bislang ein Lemma abdeckt. Neue Einträge werden per Pull Request als \nolinkurl{submissions/<github-login>/<slug>/submission.json} eingereicht und automatisch verifiziert.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

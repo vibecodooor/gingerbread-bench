@@ -323,13 +323,19 @@ def discover_submissions(submissions_dir: Path | None = None) -> list[Path]:
     return sorted(base.glob("*/*/submission.json"))
 
 
+def _rank_key(r: VerificationResult) -> tuple[bool, float, str, float]:
+    """Rank valid submissions by lowest waste, then earliest timestamp, then largest d_min."""
+    ts = str(r.run.get("submitted_at") or r.run.get("submitted_date") or "9999-99-99")
+    return (not r.ok, round(r.waste_pct, 9), ts, -r.min_dist_cm)
+
+
 def verify_all_submissions(
     submissions_dir: Path | None = None,
     run_sat: bool = True,
 ) -> list[VerificationResult]:
     files = discover_submissions(submissions_dir)
     results = [verify_submission_file(p, run_sat=run_sat) for p in files]
-    results.sort(key=lambda r: (not r.ok, r.waste_pct, -r.min_dist_cm))
+    results.sort(key=_rank_key)
     return results
 
 
@@ -373,7 +379,7 @@ def main() -> int:
         return 2
 
     results = [verify_submission_file(p, run_sat=not args.skip_sat) for p in targets]
-    results.sort(key=lambda r: (not r.ok, r.waste_pct, -r.min_dist_cm))
+    results.sort(key=_rank_key)
 
     if args.json:
         print(json.dumps([r.to_public_dict() for r in results], indent=2))

@@ -76,11 +76,11 @@ subject to
 2. **Pairwise clearance:** $\operatorname{dist}(P_{i,k}, P_{j,l}) \ge d_{\min} = 0.10\text{ mm}$ for all distinct copies.
 3. **Containment:** $P_{i,k} \subset \Omega_{320}$ and $\operatorname{dist}(P_{i,k}, \partial\Omega_{320}) \ge m = 0.20\text{ mm}$, which implies $P_{i,k} \subset \Omega$.
 
-Ties in $\rho$ are broken by the larger smallest pairwise distance. The objective depends only on the counts; the poses decide feasibility.
+Ties in $\rho$ are broken by earliest submission timestamp, then the larger smallest pairwise distance. The objective depends only on the counts; the poses decide feasibility.
 
 ### The Six Immutable Rules
 
-1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by the larger pairwise clearance d_min.
+1. **Objective.** Minimize dough waste ρ = 1 − Σ nᵢAᵢ / A(Ω), measured against the exact Parseval area A(Ω) = 362.9326 cm². Ties are broken by earliest submission timestamp, then larger pairwise clearance d_min.
 2. **Fixed dough.** Ω is the `IMG_0777` K = 6 polar Fourier contour at R = 10.70 cm. Containment is tested against its 320-gon Ω₃₂₀.
 3. **Balanced quotas.** Each of the ten calibrated v2.0 cutters appears at least 2 and at most 6 times.
 4. **Rigid motions only.** Each copy is a translation and rotation (θ ∈ [−2π, 2π]) of its cutter. No reflection, no scaling.
