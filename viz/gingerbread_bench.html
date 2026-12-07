@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gingerbread Bench — Auto-Research &amp; Organische Teig-Packung</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #eaeaea);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    background: var(--secondary, rgba(128,128,128,0.14));
+    padding: 3px;
+    border-radius: var(--radius, 10px);
+    border: 1px solid var(--border, rgba(128,128,128,0.22));
+  }
+  .tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground, #9a9a9a);
+    font: inherit;
+    font-size: 11.8px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: calc(var(--radius, 10px) - 3px);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab:hover { color: var(--foreground, #fff); }
+  .tab.active {
+    background: var(--card, #222);
+    color: var(--foreground, #fff);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border, rgba(128,128,128,0.28));
+    background: var(--card, rgba(128,128,128,0.08));
+    color: var(--foreground, #eaeaea);
+    font: inherit;
+    font-size: 11.8px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: var(--radius, 9px);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--primary, #3b82f6);
+  }
+  .btn.active-warn {
+    border-color: var(--warning, #eab308);
+    background: var(--warning-surface, rgba(234,179,8,0.15));
+  }
+  .btn.active-run {
+    border-color: var(--primary, #3b82f6);
+    background: var(--accent-surface, rgba(59,130,246,0.16));
+  }
+  .dot-ind {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted-foreground, #888);
+  }
+  .btn.active-warn .dot-ind { background: var(--warning, #eab308); }
+
+  .anim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--card, rgba(128,128,128,0.07));
+    border: 1px solid var(--border, rgba(128,128,128,0.2));
+    border-radius: var(--radius, 10px);
+    padding: 8px 12px;
+  }
+  .scrubber {
+    flex: 1 1 140px;
+    min-width: 110px;
+    accent-color: var(--primary, #3b82f6);
+    cursor: pointer;
+  }
+  .anim-status {
+    font-size: 11.5px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--muted-foreground, #aaa);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+  }
+  .anim-status strong {
+    color: var(--foreground, #fff);
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card, rgba(128,128,128,0.08));
+    border: 1px solid var(--border, rgba(128,128,128,0.2));
+    border-radius: var(--radius, 10px);
+    padding: 9px 11px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #999);
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+  .kpi-val.good { color: var(--success, #22c55e); }
+  .kpi-val.warn { color: var(--warning, #f59e0b); }
+  .kpi-val.bad  { color: var(--destructive, #ef4444); }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, #999);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    margin-top: 1px;
+  }
+
+  .stage {
+    position: relative;
+    background: var(--card, rgba(128,128,128,0.07));
+    border: 1px solid var(--border, rgba(128,128,128,0.2));
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+  }
+  .stage svg {
+    display: block;
+    width: 100%;
+    height: 345px;
+    user-select: none;
+  }
+  .piece-group {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .piece-group.dimmed { opacity: 0.24; }
+  .piece-group.highlighted .piece-fill { filter: brightness(1.18); }
+  .piece-group.highlighted .piece-rim { stroke-width: 0.14; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover, #18181b);
+    color: var(--popover-foreground, #f4f4f5);
+    border: 1px solid var(--border, rgba(255,255,255,0.18));
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.12s;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip strong { display: block; font-size: 12px; margin-bottom: 1px; }
+  .tooltip span {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground, #a1a1aa);
+  }
+
+  .analytics {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .analytics { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card, rgba(128,128,128,0.07));
+    border: 1px solid var(--border, rgba(128,128,128,0.2));
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted-foreground, #aaa);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--foreground, #fff);
+  }
+  .conv-svg {
+    width: 100%;
+    height: 118px;
+    display: block;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 128px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.2px;
+  }
+  .bar-name {
+    color: var(--muted-foreground, #aaa);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-row.is-active .bar-name {
+    color: var(--foreground, #fff);
+    font-weight: 700;
+  }
+  .bar-track {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--secondary, rgba(128,128,128,0.18));
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-used { height: 100%; background: var(--success, #22c55e); }
+  .bar-waste { height: 100%; background: var(--destructive, #ef4444); opacity: 0.72; }
+  .bar-pct {
+    text-align: right;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (max-width: 600px) {
+    .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card, rgba(128,128,128,0.07));
+    border: 1px solid var(--border, rgba(128,128,128,0.2));
+    border-radius: var(--radius, 8px);
+    padding: 5px 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .chip:hover, .chip.active {
+    border-color: var(--primary, #3b82f6);
+    background: var(--accent-surface, rgba(59,130,246,0.12));
+  }
+  .chip svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .chip-meta { min-width: 0; display: flex; flex-direction: column; }
+  .chip-title {
+    font-size: 10.7px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip-sub {
+    font-size: 10px;
+    color: var(--muted-foreground, #999);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-mode="compact_10" role="tab">Handteig (10)</button>
+      <button class="tab" data-mode="full_sheet" role="tab">Volles Blatt (26)</button>
+      <button class="tab" data-mode="squircle_10" role="tab">Abger. Rechteck</button>
+      <button class="tab" data-mode="ellipse_10" role="tab">Ellipse</button>
+      <button class="tab" data-mode="naive_10" role="tab">Naiv 2×5</button>
+    </div>
+    <button class="btn" id="wasteToggle" type="button">
+      <span class="dot-ind"></span>Restteig
+    </button>
+  </div>
+
+  <div class="anim-bar">
+    <button class="btn" id="btnAutoPlay" type="button">▶ Auto-Research</button>
+    <button class="btn" id="btnStampPlay" type="button">▶ Ausstech-Sequenz</button>
+    <input class="scrubber" id="scrubber" type="range" min="0" max="1000" value="1000" aria-label="Animationszeitlinie" />
+    <div class="anim-status" id="animStatus"><strong>Exp 08</strong> · Optimum (41,1 %)</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="stage" id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <div class="analytics">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Auto-Research Konvergenz (ρ)</span>
+        <code id="convReadout">78,5 % → 41,1 %</code>
+      </div>
+      <svg class="conv-svg" id="convSvg" viewBox="0 0 340 118" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <span>Restteig-Vergleich (d<sub>min</sub> = 1,5 mm)</span>
+        <code>1/3-Skala</code>
+      </div>
+      <div id="bars"></div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+</div>
+
+<script>
+const DATA = {"benchmark":"Gingerbread Bench v0.1","elapsed_sec":56.544,"px_per_cm":57.158,"clearance_cm":0.15,"margin_cm":0.15,"profiles":{"organic":{"key":"organic","label":"Empirischer Handteig (IMG_0777, Fourier K=6)","p":2.0,"harmonics":[[1,0.007,-0.003],[2,0.062,0.034],[3,-0.05,0.092],[4,0.016,-0.032],[5,-0.011,-0.002],[6,-0.005,-0.024]],"fixed_aspect":true},"squircle":{"key":"squircle","label":"Abgerundetes Rechteck (Superellipse p = 3,4)","p":3.4,"harmonics":[],"fixed_aspect":false},"ellipse":{"key":"ellipse","label":"Reine Ellipse (p = 2,0)","p":2.0,"harmonics":[],"fixed_aspect":false}},"shapes":{"Lebkuchenmann":{"verts":[[-1.823,-0.066],[-1.928,-0.416],[-1.753,-0.783],[-1.351,-0.853],[-0.983,-0.643],[-0.878,-1.028],[-0.913,-1.413],[-0.703,-1.658],[-0.354,-1.64],[-0.109,-1.343],[-0.039,-0.853],[0.381,-0.783],[0.941,-1.098],[1.431,-1.238],[1.746,-1.063],[1.798,-0.748],[1.501,-0.398],[0.906,-0.013],[0.801,0.127],[1.326,0.302],[1.746,0.634],[1.851,1.002],[1.641,1.281],[1.221,1.281],[0.696,0.932],[0.241,0.792],[0.031,1.316],[-0.144,1.631],[-0.529,1.666],[-0.843,1.456],[-0.913,1.037],[-0.843,0.617],[-1.193,0.442],[-1.578,0.302]],"area":6.983,"hull_area":9.555,"solidity":0.731,"perimeter":14.674,"radius":2.104,"width":3.779,"height":3.324},"Sternschnuppe":{"verts":[[-2.582,0.312],[-1.848,-0.002],[-0.763,-0.247],[-0.098,-0.387],[-0.133,-1.087],[0.567,-1.087],[0.987,-1.769],[1.372,-1.052],[2.141,-1.052],[1.721,-0.387],[1.966,0.382],[1.197,0.347],[0.707,1.012],[0.252,0.382],[-0.273,0.557],[-0.798,1.082],[-1.148,1.677],[-1.515,1.152],[-1.918,1.082],[-1.865,0.697],[-2.547,0.522]],"area":6.063,"hull_area":9.125,"solidity":0.664,"perimeter":14.684,"radius":2.601,"width":4.724,"height":3.447},"Tannenbaum":{"verts":[[-2.442,-0.002],[-1.602,-0.631],[-1.322,-0.509],[-0.447,-1.226],[-0.027,-0.527],[0.812,-1.541],[1.302,-0.457],[1.932,-0.736],[1.932,0.558],[1.337,0.488],[0.707,1.608],[0.077,0.523],[-0.482,1.188],[-1.217,0.523],[-1.602,0.698]],"area":6.564,"hull_area":8.695,"solidity":0.755,"perimeter":14.308,"radius":2.442,"width":4.374,"height":3.149},"Schwein":{"verts":[[-1.435,-1.39],[-0.91,-1.425],[-0.735,-1.075],[-0.035,-1.005],[0.525,-1.005],[0.7,-1.355],[1.155,-1.285],[1.015,-0.725],[1.504,-0.585],[1.819,-0.34],[1.714,-0.131],[2.099,-0.061],[2.099,0.289],[1.714,0.604],[1.434,0.884],[1.434,1.199],[1.12,1.234],[0.735,1.094],[-0.105,1.199],[-0.98,0.989],[-1.505,0.639],[-1.855,0.744],[-2.065,0.499],[-1.96,0.149],[-1.715,0.009],[-1.575,-0.585]],"area":7.45,"hull_area":8.718,"solidity":0.855,"perimeter":12.568,"radius":2.124,"width":4.164,"height":2.659},"Glocke":{"verts":[[-0.554,-1.314],[-0.309,-1.559],[0.041,-1.349],[0.776,-1.349],[1.336,-1.279],[1.091,-0.579],[0.951,0.191],[0.951,0.961],[1.126,1.276],[0.706,1.521],[0.601,1.801],[0.321,1.975],[0.076,1.801],[0.006,1.556],[-0.449,1.521],[-0.729,0.716],[-1.078,-0.019],[-1.813,-0.579],[-1.218,-0.964]],"area":6.137,"hull_area":7.265,"solidity":0.845,"perimeter":10.884,"radius":2.001,"width":3.149,"height":3.534},"Stern":{"verts":[[0.513,-1.706],[0.933,-0.796],[1.773,-0.516],[1.178,0.218],[1.283,1.233],[0.338,1.163],[-0.571,1.758],[-0.886,0.743],[-1.796,0.288],[-1.131,-0.481],[-1.236,-1.356],[-0.327,-1.111]],"area":6.509,"hull_area":8.58,"solidity":0.759,"perimeter":11.836,"radius":1.849,"width":3.569,"height":3.464},"Hahn":{"verts":[[-1.073,-2.01],[-0.968,-2.36],[-0.653,-2.43],[-0.338,-2.36],[0.012,-2.185],[0.222,-1.87],[0.292,-1.31],[0.222,-0.82],[0.991,-0.435],[1.621,-0.715],[2.216,-0.75],[2.356,-0.505],[2.181,-0.05],[2.146,0.335],[1.831,0.755],[1.481,1.0],[1.096,1.175],[0.746,1.489],[0.187,1.769],[-0.548,1.804],[-0.653,2.224],[-1.178,1.944],[-1.703,1.629],[-1.528,1.454],[-1.143,1.419],[-1.178,1.07],[-1.493,0.44],[-1.528,-0.295],[-1.248,-0.855],[-1.458,-0.995],[-1.283,-1.275],[-1.528,-1.45],[-1.178,-1.73]],"area":10.197,"hull_area":12.682,"solidity":0.804,"perimeter":15.67,"radius":2.55,"width":4.059,"height":4.654},"Zuckerstange":{"verts":[[0.554,-2.047],[0.869,-2.256],[1.149,-2.186],[1.254,-1.872],[1.079,-1.347],[0.449,-0.437],[-0.041,0.298],[-0.216,0.753],[-0.181,0.998],[0.029,0.998],[0.414,0.683],[0.799,0.543],[1.044,0.753],[1.044,1.173],[0.799,1.558],[0.344,1.802],[-0.251,1.802],[-0.811,1.558],[-1.125,1.138],[-1.195,0.508],[-0.985,-0.227],[-0.531,-0.962],[0.029,-1.627]],"area":5.292,"hull_area":6.962,"solidity":0.76,"perimeter":12.643,"radius":2.47,"width":2.449,"height":4.059},"Engel":{"verts":[[-0.35,-1.301],[-0.49,-1.756],[-0.28,-2.246],[0.14,-2.421],[0.595,-2.281],[0.77,-1.861],[0.595,-1.336],[1.12,-1.511],[1.575,-1.231],[1.82,-0.741],[2.065,-0.251],[1.54,-0.111],[0.91,-0.181],[1.085,0.659],[1.33,1.498],[1.155,1.848],[0.805,1.848],[0.525,1.988],[0.21,2.023],[-0.14,1.953],[-0.49,2.023],[-0.875,1.988],[-1.259,1.883],[-1.644,1.708],[-1.749,1.428],[-1.189,0.659],[-0.7,-0.181],[-1.294,-0.216],[-1.924,-0.391],[-1.609,-0.986],[-1.189,-1.406],[-0.735,-1.511]],"area":10.364,"hull_area":12.983,"solidity":0.798,"perimeter":16.978,"radius":2.425,"width":3.989,"height":4.444},"Schaf":{"verts":[[-2.153,-0.799],[-2.258,-1.149],[-2.048,-1.219],[-1.768,-0.869],[-1.419,-0.519],[-1.069,-0.484],[-0.824,-0.939],[-0.334,-1.359],[0.296,-1.568],[0.891,-1.429],[1.346,-1.044],[1.486,-0.694],[2.256,-0.729],[2.326,-0.519],[2.256,-0.274],[1.556,-0.169],[1.556,0.216],[2.291,0.286],[2.326,0.531],[2.221,0.741],[1.486,0.671],[1.241,1.126],[0.786,1.476],[0.156,1.581],[-0.439,1.371],[-0.824,0.986],[-1.104,0.531],[-1.558,0.531],[-1.873,0.951],[-2.153,1.126],[-2.258,0.811],[-2.083,0.391],[-2.293,0.006],[-2.293,-0.379]],"area":9.09,"hull_area":11.81,"solidity":0.77,"perimeter":16.389,"radius":2.534,"width":4.619,"height":3.149}},"naive_10":{"profile":"organic","a":10.468,"b":10.468,"width_cm":22.937,"height_cm":20.705,"dough_area":347.362,"figures_area":74.647,"waste_area":272.715,"waste_pct":78.51,"efficiency_pct":21.49,"min_dist_cm":0.35,"min_edge_cm":0.152,"n_pieces":10,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":1,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":1,"Engel":1,"Schaf":1},"placements":[["Lebkuchenmann",-9.371,-0.221,0.0],["Sternschnuppe",-4.588,-0.17,0.0],["Tannenbaum",0.345,-0.25,0.0],["Schwein",4.692,-0.121,0.0],["Glocke",8.954,-0.425,0.0],["Stern",-8.751,4.201,0.0],["Hahn",-4.925,4.33,0.0],["Zuckerstange",-1.024,4.454,0.0],["Engel",2.504,4.426,0.0],["Schaf",7.212,4.221,0.0]]},"compact_10":{"profile":"organic","a":6.321,"b":6.321,"width_cm":13.85,"height_cm":12.502,"dough_area":126.654,"figures_area":74.647,"waste_area":52.007,"waste_pct":41.062,"efficiency_pct":58.938,"min_dist_cm":0.15,"min_edge_cm":0.152,"n_pieces":10,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":1,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":1,"Engel":1,"Schaf":1},"placements":[["Lebkuchenmann",-0.389,-0.893,3.482],["Sternschnuppe",-4.837,2.337,0.914],["Tannenbaum",-1.819,-4.338,2.138],["Schwein",4.76,2.291,1.537],["Glocke",4.532,-1.236,5.697],["Stern",-1.226,2.14,6.01],["Hahn",1.392,-3.263,3.003],["Zuckerstange",1.745,4.492,4.63],["Engel",-3.94,-0.713,3.525],["Schaf",2.041,1.587,1.957]]},"ablation_10":{"organic":{"profile":"organic","a":6.321,"b":6.321,"width_cm":13.85,"height_cm":12.502,"dough_area":126.654,"figures_area":74.647,"waste_area":52.007,"waste_pct":41.062,"efficiency_pct":58.938,"min_dist_cm":0.15,"min_edge_cm":0.152,"n_pieces":10,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":1,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":1,"Engel":1,"Schaf":1},"placements":[["Lebkuchenmann",-0.389,-0.893,3.482],["Sternschnuppe",-4.837,2.337,0.914],["Tannenbaum",-1.819,-4.338,2.138],["Schwein",4.76,2.291,1.537],["Glocke",4.532,-1.236,5.697],["Stern",-1.226,2.14,6.01],["Hahn",1.392,-3.263,3.003],["Zuckerstange",1.745,4.492,4.63],["Engel",-3.94,-0.713,3.525],["Schaf",2.041,1.587,1.957]]},"squircle":{"profile":"squircle","a":6.087,"b":5.997,"width_cm":12.173,"height_cm":11.994,"dough_area":132.077,"figures_area":74.647,"waste_area":57.43,"waste_pct":43.482,"efficiency_pct":56.518,"min_dist_cm":0.151,"min_edge_cm":0.152,"n_pieces":10,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":1,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":1,"Engel":1,"Schaf":1},"placements":[["Lebkuchenmann",0.101,1.112,0.235],["Sternschnuppe",-4.446,1.948,5.103],["Tannenbaum",1.723,4.491,5.856],["Schwein",2.996,-4.281,3.322],["Glocke",-4.054,-2.362,3.729],["Stern",4.19,1.983,4.002],["Hahn",-1.661,3.532,6.231],["Zuckerstange",-0.831,-4.434,1.637],["Engel",2.309,-1.237,1.504],["Schaf",-1.641,-1.595,5.27]]},"ellipse":{"profile":"ellipse","a":6.621,"b":6.198,"width_cm":13.242,"height_cm":12.396,"dough_area":128.921,"figures_area":74.647,"waste_area":54.274,"waste_pct":42.099,"efficiency_pct":57.901,"min_dist_cm":0.151,"min_edge_cm":0.152,"n_pieces":10,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":1,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":1,"Engel":1,"Schaf":1},"placements":[["Lebkuchenmann",-1.147,-0.293,2.339],["Sternschnuppe",4.36,-1.787,4.946],["Tannenbaum",-5.095,0.217,4.982],["Schwein",1.157,-4.637,3.162],["Glocke",4.222,2.277,4.123],["Stern",0.954,2.394,4.77],["Hahn",-2.375,-2.828,2.055],["Zuckerstange",1.227,4.622,4.519],["Engel",-2.861,3.029,2.515],["Schaf",2.063,-0.678,0.987]]}},"full_sheet":{"profile":"organic","a":11.095,"b":11.095,"width_cm":24.311,"height_cm":21.946,"dough_area":390.252,"figures_area":232.48,"waste_area":157.772,"waste_pct":40.428,"efficiency_pct":59.572,"min_dist_cm":0.173,"min_edge_cm":0.152,"n_pieces":26,"counts":{"Lebkuchenmann":1,"Sternschnuppe":1,"Tannenbaum":1,"Schwein":2,"Glocke":1,"Stern":1,"Hahn":1,"Zuckerstange":2,"Engel":15,"Schaf":1},"placements":[["Engel",0.454,-9.644,0.916],["Hahn",-3.694,-8.132,3.011],["Schaf",3.854,-7.774,4.451],["Schwein",-5.852,-5.715,0.393],["Lebkuchenmann",0.454,-6.499,5.629],["Tannenbaum",-1.841,-4.289,3.534],["Stern",-7.451,-3.439,3.927],["Glocke",6.659,-5.309,1.309],["Sternschnuppe",3.004,-3.949,4.451],["Zuckerstange",-10.001,-1.484,6.152],["Engel",-3.711,-1.909,2.094],["Engel",8.444,-2.504,4.189],["Engel",0.879,-1.654,1.309],["Engel",-7.451,0.471,0.654],["Engel",5.554,-0.039,4.974],["Engel",-0.311,1.406,4.451],["Engel",-10.596,3.021,2.487],["Engel",-5.071,2.766,4.058],["Engel",9.209,1.661,0.524],["Engel",4.449,2.851,1.833],["Engel",0.114,4.466,1.309],["Engel",-3.966,6.251,1.44],["Engel",7.594,5.571,3.534],["Engel",3.684,6.676,1.963],["Schwein",-0.056,7.866,3.403],["Zuckerstange",-7.876,5.146,5.76]]},"research_log":[{"id":0,"title":"Baseline: 2×5 Raster","hypothesis":"Unrotierte Reihenanordnung ohne Verzahnung","waste_pct":78.51,"efficiency_pct":21.49,"dough_area":347.362,"a":10.468,"b":10.468,"min_dist_cm":0.35,"min_edge_cm":0.152,"status":"keep","delta_pct":0.0},{"id":1,"title":"Radial-FFT (isotrop)","hypothesis":"Fläche absteigend, 36 Winkel, r²-Zentrierung","waste_pct":54.073,"efficiency_pct":45.927,"dough_area":162.535,"a":7.161,"b":7.161,"min_dist_cm":0.168,"min_edge_cm":0.152,"status":"keep","delta_pct":-24.437},{"id":2,"title":"Empirisches Teig-Potenzial","hypothesis":"Potenzialfeld direkt an die IMG_0777-Fourier-Kontur angepasst","waste_pct":54.073,"efficiency_pct":45.927,"dough_area":162.535,"a":7.161,"b":7.161,"min_dist_cm":0.168,"min_edge_cm":0.152,"status":"discard","delta_pct":0.0},{"id":3,"title":"Kontakt-Halo-Verzahnung","hypothesis":"Belohnung direkter Nachbarkontakte schließt Innenlücken","waste_pct":54.073,"efficiency_pct":45.927,"dough_area":162.535,"a":7.161,"b":7.161,"min_dist_cm":0.168,"min_edge_cm":0.152,"status":"discard","delta_pct":0.0},{"id":4,"title":"Reihenfolgen-Portfolio (50×)","hypothesis":"Konkave Anker zuerst, schlanke Füller an den Rand","waste_pct":47.277,"efficiency_pct":52.723,"dough_area":141.584,"a":6.683,"b":6.683,"min_dist_cm":0.153,"min_edge_cm":0.152,"status":"keep","delta_pct":-6.796},{"id":5,"title":"Ruin-&-Recreate (LNS)","hypothesis":"Rand-bestimmende Figuren auslösen & 72°-FFT neu einpassen","waste_pct":43.904,"efficiency_pct":56.096,"dough_area":133.07,"a":6.479,"b":6.479,"min_dist_cm":0.153,"min_edge_cm":0.152,"status":"keep","delta_pct":-3.373},{"id":6,"title":"Exakte SE(2)-Kompaktierung","hypothesis":"Stetige Rotation/Translation + 360°-Teighüllen-Fit","waste_pct":41.61,"efficiency_pct":58.39,"dough_area":127.842,"a":6.35,"b":6.35,"min_dist_cm":0.151,"min_edge_cm":0.152,"status":"keep","delta_pct":-2.294},{"id":7,"title":"Hybrid LNS + Politur #1","hypothesis":"Topologischer Sprung + exakte Restspalt-Minimierung","waste_pct":41.23,"efficiency_pct":58.77,"dough_area":127.016,"a":6.33,"b":6.33,"min_dist_cm":0.15,"min_edge_cm":0.152,"status":"keep","delta_pct":-0.379},{"id":8,"title":"Tiefen-Kompaktierung #2","hypothesis":"90°/180°-Wende-Moves & feine Winkeloptimierung","waste_pct":41.062,"efficiency_pct":58.938,"dough_area":126.654,"a":6.321,"b":6.321,"min_dist_cm":0.15,"min_edge_cm":0.152,"status":"keep","delta_pct":-0.168},{"id":9,"title":"Konvergenz-Prüfung #3","hypothesis":"Kein tieferes Minimum gefunden (verworfen)","waste_pct":41.055,"efficiency_pct":58.945,"dough_area":126.638,"a":6.321,"b":6.321,"min_dist_cm":0.15,"min_edge_cm":0.152,"status":"discard","delta_pct":-0.007},{"id":10,"title":"Superellipsen-Transfer → Organisch","hypothesis":"Symmetrisches Squircle-Optimum in organischen Teig übertragen & poliert","waste_pct":50.025,"efficiency_pct":49.975,"dough_area":149.369,"a":6.864,"b":6.864,"min_dist_cm":0.155,"min_edge_cm":0.152,"status":"discard","delta_pct":8.963}],"anim_frames":[{"exp_id":0,"title":"Baseline: 2×5 Raster","hypothesis":"Unrotierte Reihenanordnung ohne Verzahnung","a":10.468,"b":10.468,"width_cm":22.937,"height_cm":20.705,"dough_area":347.362,"figures_area":74.647,"waste_area":272.715,"waste_pct":78.51,"efficiency_pct":21.49,"min_dist_cm":0.35,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-9.371,-0.221,0.0],["Sternschnuppe",-4.588,-0.17,0.0],["Tannenbaum",0.345,-0.25,0.0],["Schwein",4.692,-0.121,0.0],["Glocke",8.954,-0.425,0.0],["Stern",-8.751,4.201,0.0],["Hahn",-4.925,4.33,0.0],["Zuckerstange",-1.024,4.454,0.0],["Engel",2.504,4.426,0.0],["Schaf",7.212,4.221,0.0]]},{"exp_id":1,"title":"Radial-FFT (isotrop)","hypothesis":"Fläche absteigend, 36 Winkel, r²-Zentrierung","a":7.161,"b":7.161,"width_cm":15.69,"height_cm":14.163,"dough_area":162.535,"figures_area":74.647,"waste_area":87.888,"waste_pct":54.073,"efficiency_pct":45.927,"min_dist_cm":0.168,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-2.656,-2.218,5.43],["Sternschnuppe",-0.354,-5.624,0.02],["Tannenbaum",4.856,-0.841,4.558],["Schwein",-2.808,1.348,0.892],["Glocke",-5.175,2.072,3.336],["Stern",-0.662,4.201,1.59],["Hahn",2.984,2.144,4.907],["Zuckerstange",5.802,3.404,3.336],["Engel",0.302,-0.059,4.558],["Schaf",1.254,-3.041,3.685]]},{"exp_id":4,"title":"Reihenfolgen-Portfolio (50×)","hypothesis":"Konkave Anker zuerst, schlanke Füller an den Rand","a":6.683,"b":6.683,"width_cm":14.643,"height_cm":13.219,"dough_area":141.584,"figures_area":74.647,"waste_area":66.937,"waste_pct":47.277,"efficiency_pct":52.723,"min_dist_cm":0.153,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-0.012,0.758,3.216],["Sternschnuppe",4.616,3.632,5.573],["Tannenbaum",0.508,-5.24,3.216],["Schwein",-3.092,1.58,1.384],["Glocke",-0.812,3.927,5.834],["Stern",4.436,-0.523,0.86],["Hahn",1.164,-1.821,2.955],["Zuckerstange",-5.45,1.192,2.955],["Engel",-2.564,-2.663,3.74],["Schaf",2.274,3.035,1.907]]},{"exp_id":5,"title":"Ruin-&-Recreate (LNS)","hypothesis":"Rand-bestimmende Figuren auslösen & 72°-FFT neu einpassen","a":6.479,"b":6.479,"width_cm":14.196,"height_cm":12.815,"dough_area":133.07,"figures_area":74.647,"waste_area":58.423,"waste_pct":43.904,"efficiency_pct":56.096,"min_dist_cm":0.153,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",0.033,-0.913,3.313],["Sternschnuppe",-4.881,2.397,0.961],["Tannenbaum",-1.856,-4.344,2.265],["Schwein",4.821,2.419,1.392],["Glocke",4.56,-1.104,5.766],["Stern",-1.157,2.136,5.931],["Hahn",1.477,-3.359,3.051],["Zuckerstange",1.733,4.579,4.708],["Engel",-3.64,-0.515,3.579],["Schaf",2.088,1.574,2.004]]},{"exp_id":6,"title":"Exakte SE(2)-Kompaktierung","hypothesis":"Stetige Rotation/Translation + 360°-Teighüllen-Fit","a":6.35,"b":6.35,"width_cm":13.915,"height_cm":12.561,"dough_area":127.842,"figures_area":74.647,"waste_area":53.195,"waste_pct":41.61,"efficiency_pct":58.39,"min_dist_cm":0.151,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-0.152,-0.784,3.277],["Sternschnuppe",-4.946,2.262,0.94],["Tannenbaum",-1.759,-4.404,2.163],["Schwein",4.687,2.462,1.421],["Glocke",4.516,-1.327,5.647],["Stern",-1.283,2.154,6.005],["Hahn",1.401,-3.273,3.017],["Zuckerstange",1.773,4.565,4.579],["Engel",-4.131,-0.826,3.387],["Schaf",1.978,1.593,2.002]]},{"exp_id":7,"title":"Hybrid LNS + Politur #1","hypothesis":"Topologischer Sprung + exakte Restspalt-Minimierung","a":6.33,"b":6.33,"width_cm":13.87,"height_cm":12.52,"dough_area":127.016,"figures_area":74.647,"waste_area":52.369,"waste_pct":41.23,"efficiency_pct":58.77,"min_dist_cm":0.15,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-0.382,-0.908,3.473],["Sternschnuppe",-4.859,2.332,0.92],["Tannenbaum",-1.806,-4.366,2.137],["Schwein",4.85,2.181,1.591],["Glocke",4.523,-1.301,5.676],["Stern",-1.25,2.114,5.962],["Hahn",1.379,-3.293,2.995],["Zuckerstange",1.756,4.459,4.645],["Engel",-4.047,-0.77,3.449],["Schaf",2.079,1.566,1.962]]},{"exp_id":8,"title":"Tiefen-Kompaktierung #2","hypothesis":"90°/180°-Wende-Moves & feine Winkeloptimierung","a":6.321,"b":6.321,"width_cm":13.85,"height_cm":12.502,"dough_area":126.654,"figures_area":74.647,"waste_area":52.007,"waste_pct":41.062,"efficiency_pct":58.938,"min_dist_cm":0.15,"min_edge_cm":0.152,"placements":[["Lebkuchenmann",-0.389,-0.893,3.482],["Sternschnuppe",-4.837,2.337,0.914],["Tannenbaum",-1.819,-4.338,2.138],["Schwein",4.76,2.291,1.537],["Glocke",4.532,-1.236,5.697],["Stern",-1.226,2.14,6.01],["Hahn",1.392,-3.263,3.003],["Zuckerstange",1.745,4.492,4.63],["Engel",-3.94,-0.713,3.525],["Schaf",2.041,1.587,1.957]]}]};
+
+const ORDER = [
+  "Lebkuchenmann", "Sternschnuppe", "Tannenbaum", "Schwein", "Glocke",
+  "Stern", "Hahn", "Zuckerstange", "Engel", "Schaf"
+];
+
+const PALETTE = {
+  Lebkuchenmann: "#f59e0b",
+  Sternschnuppe: "#fde047",
+  Tannenbaum:    "#34d399",
+  Schwein:       "#fb7185",
+  Glocke:        "#38bdf8",
+  Stern:         "#c084fc",
+  Hahn:          "#fb923c",
+  Zuckerstange:  "#f472b6",
+  Engel:         "#60a5fa",
+  Schaf:         "#a3e635"
+};
+
+// Map mode keys to solution objects
+function getSolution(mode) {
+  if (mode === "compact_10") return DATA.compact_10;
+  if (mode === "full_sheet") return DATA.full_sheet;
+  if (mode === "squircle_10") return DATA.ablation_10.squircle;
+  if (mode === "ellipse_10") return DATA.ablation_10.ellipse;
+  return DATA.naive_10;
+}
+
+let activeMode = "compact_10";
+let highlightWaste = false;
+let hoveredShape = null;
+
+// Animation engine state
+// animKind: "none" | "autoresearch" | "stamp"
+let animKind = "none";
+let animPlaying = false;
+let animT = 1.0; // [0, 1]
+let rafId = null;
+let lastTs = null;
+
+function fmt(n, d = 1) {
+  return n.toFixed(d).replace(".", ",");
+}
+
+function transformVerts(verts, tx, ty, th) {
+  const c = Math.cos(th), s = Math.sin(th);
+  return verts.map(([x, y]) => [x * c - y * s + tx, x * s + y * c + ty]);
+}
+
+function ptsStr(pts) {
+  return pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ");
+}
+
+function doughRadius(prof, phi, a, b) {
+  let rBase;
+  if (prof.fixed_aspect) {
+    rBase = a;
+  } else {
+    const cp = Math.pow(Math.abs(Math.cos(phi)) / a, prof.p);
+    const sp = Math.pow(Math.abs(Math.sin(phi)) / b, prof.p);
+    rBase = Math.pow(cp + sp, -1.0 / prof.p);
+  }
+  let delta = 0.0;
+  for (const [k, ak, bk] of prof.harmonics) {
+    delta += ak * Math.cos(k * phi) + bk * Math.sin(k * phi);
+  }
+  return rBase * (1.0 + delta);
+}
+
+function buildDoughContour(profKey, a, b, inset = 0.0, n = 180) {
+  const prof = DATA.profiles[profKey];
+  const pts = [];
+  const eps = 1e-3;
+  for (let i = 0; i < n; i++) {
+    const phi = (2.0 * Math.PI * i) / n;
+    const r0 = doughRadius(prof, phi, a, b);
+    let r = r0;
+    if (inset > 0) {
+      const dr = (doughRadius(prof, phi + eps, a, b) - doughRadius(prof, phi - eps, a, b)) / (2.0 * eps);
+      const cosPsi = Math.max(0.35, r0 / Math.hypot(r0, dr));
+      r = Math.max(0.1, r0 - inset / cosPsi);
+    }
+    pts.push([r * Math.cos(phi), r * Math.sin(phi)]);
+  }
+  return pts;
+}
+
+function lerp(u, v, t) { return u + (v - u) * t; }
+
+function lerpAngle(a0, a1, t) {
+  let diff = ((a1 - a0 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  return a0 + diff * t;
+}
+
+function easeInOut(t) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+// Build interpolated frame along DATA.anim_frames for t in [0, 1]
+function getInterpolatedAutoResearchState(t) {
+  const frames = DATA.anim_frames;
+  const segs = frames.length - 1;
+  if (segs <= 0) {
+    const f = frames[0];
+    return { ...f, profile: "organic", progressExp: f.exp_id };
+  }
+  const scaled = Math.max(0, Math.min(segs, t * segs));
+  const i0 = Math.min(segs - 1, Math.floor(scaled));
+  const i1 = i0 + 1;
+  const u = easeInOut(scaled - i0);
+  const f0 = frames[i0], f1 = frames[i1];
+
+  const pls = f0.placements.map((p0, idx) => {
+    const p1 = f1.placements[idx];
+    return [
+      p0[0],
+      lerp(p0[1], p1[1], u),
+      lerp(p0[2], p1[2], u),
+      lerpAngle(p0[3], p1[3], u)
+    ];
+  });
+
+  const a = lerp(f0.a, f1.a, u);
+  const b = lerp(f0.b, f1.b, u);
+  const doughArea = lerp(f0.dough_area, f1.dough_area, u);
+  const figArea = f1.figures_area;
+  const wastePct = (1.0 - figArea / doughArea) * 100.0;
+  const activeFrame = u < 0.5 ? f0 : f1;
+
+  return {
+    profile: "organic",
+    a, b,
+    width_cm: lerp(f0.width_cm, f1.width_cm, u),
+    height_cm: lerp(f0.height_cm, f1.height_cm, u),
+    dough_area: doughArea,
+    figures_area: figArea,
+    waste_area: doughArea - figArea,
+    waste_pct: wastePct,
+    efficiency_pct: 100.0 - wastePct,
+    min_dist_cm: lerp(f0.min_dist_cm, f1.min_dist_cm, u),
+    min_edge_cm: lerp(f0.min_edge_cm, f1.min_edge_cm, u),
+    placements: pls,
+    exp_id: activeFrame.exp_id,
+    title: activeFrame.title,
+    hypothesis: activeFrame.hypothesis,
+    progressExp: lerp(f0.exp_id, f1.exp_id, u),
+  };
+}
+
+function renderKPIs(sol, visibleCount = null) {
+  const wasteClass = sol.waste_pct <= 42.5 ? "good" : (sol.waste_pct <= 55 ? "warn" : "bad");
+  const nShown = visibleCount !== null ? visibleCount : sol.placements.length;
+  const wCm = sol.width_cm || (sol.a * 2);
+  const hCm = sol.height_cm || (sol.b * 2);
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Restteig ρ</div>
+      <div class="kpi-val ${wasteClass}">${fmt(sol.waste_pct, 1)} %</div>
+      <div class="kpi-sub">${fmt(sol.waste_area, 1)} cm² Verschnitt</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ausnutzung η</div>
+      <div class="kpi-val">${fmt(sol.efficiency_pct, 1)} %</div>
+      <div class="kpi-sub">${fmt(sol.figures_area, 1)} cm² (${nShown} Kekse)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Teigformat (B × H)</div>
+      <div class="kpi-val">${fmt(wCm, 1)} × ${fmt(hCm, 1)}</div>
+      <div class="kpi-sub">cm · A<sub>Teig</sub> = ${fmt(sol.dough_area, 1)} cm²</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Min. Steg d<sub>min</sub></div>
+      <div class="kpi-val">${fmt(sol.min_dist_cm * 10, 1)} mm</div>
+      <div class="kpi-sub">Rand m = ${fmt((sol.min_edge_cm || DATA.margin_cm) * 10, 1)} mm</div>
+    </div>
+  `;
+}
+
+function renderConvergenceChart(activeExpId = null) {
+  const log = DATA.research_log;
+  const svg = document.getElementById("convSvg");
+  const W = 340, H = 118;
+  const padL = 34, padR = 12, padT = 10, padB = 22;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const minY = 36, maxY = 82;
+  const maxX = Math.max(1, log.length - 1);
+
+  const sx = i => padL + (i / maxX) * pw;
+  const sy = y => padT + (1.0 - (y - minY) / (maxY - minY)) * ph;
+
+  // Compute running best curve
+  let bestSoFar = 100;
+  const bestPts = log.map((e, i) => {
+    if (e.status === "keep") bestSoFar = Math.min(bestSoFar, e.waste_pct);
+    return [sx(i), sy(bestSoFar), e.id, bestSoFar];
+  });
+
+  const bestLine = bestPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const areaLine = `${sx(0).toFixed(1)},${(padT + ph).toFixed(1)} ` + bestLine + ` ${sx(maxX).toFixed(1)},${(padT + ph).toFixed(1)}`;
+
+  // Y gridlines
+  const gridVals = [40, 55, 70];
+  const gridHtml = gridVals.map(v => {
+    const y = sy(v);
+    return `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border, rgba(128,128,128,0.22))" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground, #999)" font-size="9" font-family="var(--font-mono, monospace)">${v}%</text>
+    `;
+  }).join("");
+
+  // X labels (0, 2, 4, 6, 8, 10)
+  const xLabels = log.filter((_, i) => i % 2 === 0).map(e => `
+    <text x="${sx(e.id).toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--muted-foreground, #999)" font-size="9" font-family="var(--font-mono, monospace)">E${e.id}</text>
+  `).join("");
+
+  // Points
+  const dots = log.map((e, i) => {
+    const cx = sx(i), cy = sy(Math.min(maxY, e.waste_pct));
+    const isKeep = e.status === "keep";
+    const isAct = activeExpId !== null && Math.round(activeExpId) === e.id;
+    const r = isAct ? 4.8 : (isKeep ? 3.2 : 2.3);
+    const fill = isAct ? "var(--primary, #3b82f6)" : (isKeep ? "var(--success, #22c55e)" : "var(--card, #18181b)");
+    const stroke = isAct ? "#fff" : (isKeep ? "var(--success, #22c55e)" : "var(--muted-foreground, #777)");
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"><title>Exp ${e.id} (${e.status}): ${e.title} — ρ = ${fmt(e.waste_pct, 2)} %</title></circle>`;
+  }).join("");
+
+  // Active playhead vertical line
+  let playhead = "";
+  if (activeExpId !== null) {
+    const px = sx(Math.max(0, Math.min(maxX, activeExpId)));
+    playhead = `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="var(--primary, #3b82f6)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="convFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--success, #22c55e)" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="var(--success, #22c55e)" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+    ${gridHtml}
+    <polygon points="${areaLine}" fill="url(#convFill)"/>
+    <polyline points="${bestLine}" fill="none" stroke="var(--success, #22c55e)" stroke-width="1.8" stroke-linejoin="round"/>
+    ${playhead}
+    ${dots}
+    ${xLabels}
+  `;
+}
+
+function renderBars() {
+  const rows = [
+    ["naive_10",    "Naiv 2×5 (Handteig)"],
+    ["squircle_10", "Abger. Rechteck (10)"],
+    ["ellipse_10",  "Reine Ellipse (10)"],
+    ["compact_10",  "Handteig Opt. (10)"],
+    ["full_sheet",  `Volles Blatt (${DATA.full_sheet.n_pieces})`]
+  ];
+  document.getElementById("bars").innerHTML = rows.map(([key, label]) => {
+    const s = getSolution(key);
+    return `
+      <div class="bar-row ${key === activeMode ? "is-active" : ""}">
+        <div class="bar-name">${label}</div>
+        <div class="bar-track" title="Genutzt ${fmt(s.efficiency_pct,1)} % · Restteig ${fmt(s.waste_pct,1)} %">
+          <div class="bar-used" style="width:${s.efficiency_pct.toFixed(2)}%"></div>
+          <div class="bar-waste" style="width:${s.waste_pct.toFixed(2)}%"></div>
+        </div>
+        <div class="bar-pct">${fmt(s.waste_pct, 1)} %</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSVG(sol, stampProgress = null, fixedExtent = null) {
+  const svg = document.getElementById("canvas");
+  const outerPts = buildDoughContour(sol.profile, sol.a, sol.b, 0.0, 180);
+  const innerPts = buildDoughContour(sol.profile, sol.a, sol.b, DATA.margin_cm, 180);
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of outerPts) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const doughW = maxX - minX;
+  const doughH = maxY - minY;
+
+  // Keep steady viewBox during Auto-Research animation so the shrinking dough is visibly dramatic!
+  const halfW = fixedExtent ? fixedExtent.halfW : Math.max(doughW * 0.58, 7.2);
+  const halfH = fixedExtent ? fixedExtent.halfH : Math.max(doughH * 0.62, 6.2);
+  const cxView = fixedExtent ? 0 : (minX + maxX) * 0.5;
+  const cyView = fixedExtent ? 0 : (minY + maxY) * 0.5;
+
+  svg.setAttribute("viewBox", `${(cxView - halfW).toFixed(2)} ${(cyView - halfH).toFixed(2)} ${(2 * halfW).toFixed(2)} ${(2 * halfH).toFixed(2)}`);
+
+  // Deterministic flour speckles inside dough
+  let speckles = "";
+  const prof = DATA.profiles[sol.profile];
+  for (let i = 0; i < 40; i++) {
+    const ang = i * 2.39996;
+    const rMax = doughRadius(prof, ang, sol.a, sol.b);
+    const rad = Math.sqrt((i + 0.5) / 40) * 0.90 * rMax;
+    const sx = Math.cos(ang) * rad;
+    const sy = Math.sin(ang) * rad;
+    const sr = 0.045 + (i % 3) * 0.03;
+    speckles += `<circle cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" r="${sr}" fill="#fff" opacity="0.16"/>`;
+  }
+
+  const totalP = sol.placements.length;
+  const shownFloat = stampProgress !== null ? stampProgress * totalP : totalP;
+  const shownCount = Math.min(totalP, Math.ceil(shownFloat));
+
+  const fontSize = Math.max(0.46, Math.min(0.68, halfW * 0.068));
+
+  const piecesHtml = sol.placements.map((pl, idx) => {
+    if (stampProgress !== null && idx >= shownCount) return "";
+    const [name, tx, ty, th] = pl;
+    const shapeNum = ORDER.indexOf(name) + 1;
+    const pts = transformVerts(DATA.shapes[name].verts, tx, ty, th);
+    const col = PALETTE[name];
+    const deg = ((th * 180 / Math.PI) % 360 + 360) % 360;
+    const dimCls = hoveredShape && hoveredShape !== name ? " dimmed" : (hoveredShape === name ? " highlighted" : "");
+
+    // Subtle stamp pop-in scale for active cookie in stamp animation
+    let scaleStyle = "";
+    if (stampProgress !== null && idx === shownCount - 1) {
+      const frac = Math.min(1, Math.max(0, shownFloat - idx));
+      const sc = 1.0 + 0.16 * (1.0 - frac);
+      scaleStyle = `transform: translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${sc.toFixed(3)}) translate(${(-tx).toFixed(2)}px, ${(-ty).toFixed(2)}px); opacity: ${Math.min(1, frac * 1.8).toFixed(2)};`;
+    }
+
+    return `
+      <g class="piece-group${dimCls}" style="${scaleStyle}" data-name="${name}" data-idx="${idx}" data-tx="${tx.toFixed(2)}" data-ty="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}">
+        <polygon class="piece-fill" points="${ptsStr(pts)}" fill="${col}" fill-opacity="${highlightWaste ? 0.34 : 0.87}" stroke="#3d2210" stroke-width="0.075" stroke-linejoin="round"/>
+        <polygon class="piece-rim" points="${ptsStr(pts)}" fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="0.042" stroke-linejoin="round"/>
+        <circle cx="${tx.toFixed(2)}" cy="${ty.toFixed(2)}" r="${(fontSize * 0.78).toFixed(2)}" fill="rgba(24,14,8,0.74)"/>
+        <text x="${tx.toFixed(2)}" y="${(ty + fontSize * 0.34).toFixed(2)}" text-anchor="middle" fill="#fff" font-size="${fontSize.toFixed(2)}" font-weight="700" font-family="var(--font-mono, monospace)">${shapeNum}</text>
+      </g>
+    `;
+  }).join("");
+
+  const maskPolys = sol.placements.slice(0, shownCount).map(([name, tx, ty, th]) => {
+    const pts = transformVerts(DATA.shapes[name].verts, tx, ty, th);
+    return `<polygon points="${ptsStr(pts)}" fill="black"/>`;
+  }).join("");
+
+  const labelFs = Math.max(0.46, Math.min(0.68, halfW * 0.058));
+  const yTop = minY - halfH * 0.10;
+  const xRight = maxX + halfW * 0.08;
+  const tick = halfW * 0.025;
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="doughGrad" cx="44%" cy="38%" r="68%">
+        <stop offset="0%" stop-color="#aa7244"/>
+        <stop offset="68%" stop-color="#8c5830"/>
+        <stop offset="100%" stop-color="#6d4020"/>
+      </radialGradient>
+      <pattern id="wasteHatch" width="0.55" height="0.55" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="0.55" stroke="#ef4444" stroke-width="0.18" stroke-opacity="0.80"/>
+      </pattern>
+      <mask id="wasteMask">
+        <rect x="${(cxView - halfW - 2).toFixed(1)}" y="${(cyView - halfH - 2).toFixed(1)}" width="${(2 * halfW + 4).toFixed(1)}" height="${(2 * halfH + 4).toFixed(1)}" fill="white"/>
+        ${maskPolys}
+      </mask>
+      <filter id="doughShadow" x="-12%" y="-12%" width="124%" height="124%">
+        <feDropShadow dx="0" dy="0.18" stdDeviation="0.32" flood-color="#000" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+
+    <polygon points="${ptsStr(outerPts)}" fill="url(#doughGrad)" stroke="#4a2a12" stroke-width="0.11" stroke-linejoin="round" filter="url(#doughShadow)"/>
+    ${speckles}
+    <polygon points="${ptsStr(innerPts)}" fill="none" stroke="rgba(255,245,230,0.24)" stroke-width="0.04" stroke-dasharray="0.24 0.24"/>
+
+    ${highlightWaste ? `<polygon points="${ptsStr(outerPts)}" fill="url(#wasteHatch)" mask="url(#wasteMask)"/>` : ""}
+
+    ${piecesHtml}
+
+    <g stroke="var(--muted-foreground, #9a9a9a)" stroke-width="0.048" fill="var(--muted-foreground, #9a9a9a)">
+      <line x1="${minX.toFixed(2)}" y1="${yTop.toFixed(2)}" x2="${maxX.toFixed(2)}" y2="${yTop.toFixed(2)}"/>
+      <line x1="${minX.toFixed(2)}" y1="${(yTop - tick).toFixed(2)}" x2="${minX.toFixed(2)}" y2="${(yTop + tick).toFixed(2)}"/>
+      <line x1="${maxX.toFixed(2)}" y1="${(yTop - tick).toFixed(2)}" x2="${maxX.toFixed(2)}" y2="${(yTop + tick).toFixed(2)}"/>
+      <text x="${((minX + maxX) * 0.5).toFixed(2)}" y="${(yTop - tick * 0.7).toFixed(2)}" text-anchor="middle" stroke="none" font-size="${labelFs.toFixed(2)}" font-family="var(--font-mono, monospace)">B = ${fmt(doughW, 1)} cm</text>
+
+      <line x1="${xRight.toFixed(2)}" y1="${minY.toFixed(2)}" x2="${xRight.toFixed(2)}" y2="${maxY.toFixed(2)}"/>
+      <line x1="${(xRight - tick).toFixed(2)}" y1="${minY.toFixed(2)}" x2="${(xRight + tick).toFixed(2)}" y2="${minY.toFixed(2)}"/>
+      <line x1="${(xRight - tick).toFixed(2)}" y1="${maxY.toFixed(2)}" x2="${(xRight + tick).toFixed(2)}" y2="${maxY.toFixed(2)}"/>
+      <text x="${(xRight + tick * 0.9).toFixed(2)}" y="${((minY + maxY) * 0.5).toFixed(2)}" text-anchor="middle" stroke="none" font-size="${labelFs.toFixed(2)}" font-family="var(--font-mono, monospace)" transform="rotate(90 ${(xRight + tick * 0.9).toFixed(2)} ${((minY + maxY) * 0.5).toFixed(2)})">H = ${fmt(doughH, 1)} cm</text>
+    </g>
+  `;
+
+  const tooltip = document.getElementById("tooltip");
+  const stage = document.getElementById("stage");
+  svg.querySelectorAll(".piece-group").forEach(g => {
+    g.addEventListener("mouseenter", () => {
+      const name = g.dataset.name;
+      const num = ORDER.indexOf(name) + 1;
+      const sh = DATA.shapes[name];
+      tooltip.innerHTML = `<strong>#${num} ${name}</strong><span>A = ${fmt(sh.area, 2)} cm² · (${g.dataset.tx}, ${g.dataset.ty}) cm · θ = ${g.dataset.deg}°</span>`;
+      tooltip.classList.add("show");
+    });
+    g.addEventListener("mousemove", e => {
+      const rect = stage.getBoundingClientRect();
+      let left = e.clientX - rect.left + 10;
+      let top = e.clientY - rect.top - 44;
+      if (left + 215 > rect.width) left = e.clientX - rect.left - 220;
+      if (top < 6) top = e.clientY - rect.top + 12;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    });
+    g.addEventListener("mouseleave", () => tooltip.classList.remove("show"));
+  });
+}
+
+function renderLegend(sol) {
+  const counts = {};
+  ORDER.forEach(n => counts[n] = 0);
+  sol.placements.forEach(([n]) => counts[n]++);
+
+  const el = document.getElementById("legend");
+  el.innerHTML = ORDER.map((name, idx) => {
+    const sh = DATA.shapes[name];
+    const r = sh.radius * 1.15;
+    const col = PALETTE[name];
+    const activeCls = hoveredShape === name ? " active" : "";
+    return `
+      <div class="chip${activeCls}" data-shape="${name}">
+        <svg viewBox="${-r} ${-r} ${2 * r} ${2 * r}">
+          <polygon points="${ptsStr(sh.verts)}" fill="${col}" fill-opacity="0.88" stroke="rgba(0,0,0,0.45)" stroke-width="${(r * 0.08).toFixed(2)}"/>
+        </svg>
+        <div class="chip-meta">
+          <div class="chip-title">${idx + 1}. ${name}</div>
+          <div class="chip-sub">${counts[name]}× · ${fmt(sh.area, 1)} cm²</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  el.querySelectorAll(".chip").forEach(ch => {
+    ch.addEventListener("mouseenter", () => {
+      hoveredShape = ch.dataset.shape;
+      renderCurrent();
+      ch.classList.add("active");
+    });
+    ch.addEventListener("mouseleave", () => {
+      hoveredShape = null;
+      renderCurrent();
+      ch.classList.remove("active");
+    });
+  });
+}
+
+// Precompute steady extent for Auto-Research animation (so shrinking dough is clear!)
+const AUTO_EXTENT = (() => {
+  const f0 = DATA.anim_frames[0];
+  const pts0 = buildDoughContour("organic", f0.a, f0.b, 0.0, 120);
+  let mx = 0, my = 0;
+  for (const [x, y] of pts0) {
+    mx = Math.max(mx, Math.abs(x));
+    my = Math.max(my, Math.abs(y));
+  }
+  return { halfW: mx * 1.12, halfH: my * 1.16 };
+})();
+
+function renderCurrent() {
+  const statusEl = document.getElementById("animStatus");
+  const scrub = document.getElementById("scrubber");
+  scrub.value = Math.round(animT * 1000);
+
+  if (animKind === "autoresearch") {
+    const st = getInterpolatedAutoResearchState(animT);
+    renderKPIs(st);
+    renderSVG(st, null, AUTO_EXTENT);
+    renderConvergenceChart(st.progressExp);
+    renderBars();
+    renderLegend(st);
+    statusEl.innerHTML = `<strong>Exp ${String(st.exp_id).padStart(2, "0")}</strong> · ${st.title} (${fmt(st.waste_pct, 1)} %)`;
+  } else if (animKind === "stamp") {
+    const sol = getSolution(activeMode);
+    const shown = Math.max(1, Math.min(sol.placements.length, Math.ceil(animT * sol.placements.length)));
+    renderKPIs(sol, shown);
+    renderSVG(sol, Math.max(0.02, animT), null);
+    renderConvergenceChart(null);
+    renderBars();
+    renderLegend(sol);
+    const curName = sol.placements[shown - 1][0];
+    statusEl.innerHTML = `<strong>Ausstich ${shown}/${sol.placements.length}</strong> · ${curName}`;
+  } else {
+    const sol = getSolution(activeMode);
+    renderKPIs(sol);
+    renderSVG(sol, null, null);
+    renderConvergenceChart(activeMode === "compact_10" ? DATA.anim_frames[DATA.anim_frames.length - 1].exp_id : null);
+    renderBars();
+    renderLegend(sol);
+    const profLabel = DATA.profiles[sol.profile].label.split("(")[0].trim();
+    statusEl.innerHTML = `<strong>${profLabel}</strong> · ${fmt(sol.waste_pct, 1)} % Rest`;
+  }
+}
+
+function stopAnim() {
+  animPlaying = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  lastTs = null;
+  updateAnimButtons();
+}
+
+function updateAnimButtons() {
+  const bA = document.getElementById("btnAutoPlay");
+  const bS = document.getElementById("btnStampPlay");
+  bA.classList.toggle("active-run", animKind === "autoresearch");
+  bS.classList.toggle("active-run", animKind === "stamp");
+  bA.textContent = (animKind === "autoresearch" && animPlaying) ? "⏸ Auto-Research" : "▶ Auto-Research";
+  bS.textContent = (animKind === "stamp" && animPlaying) ? "⏸ Ausstechen" : "▶ Ausstech-Sequenz";
+}
+
+function tick(ts) {
+  if (!animPlaying) return;
+  if (lastTs === null) lastTs = ts;
+  const dt = (ts - lastTs) / 1000.0;
+  lastTs = ts;
+  const duration = animKind === "autoresearch" ? 9.5 : 6.5;
+  animT += dt / duration;
+  if (animT >= 1.0) {
+    animT = 1.0;
+    renderCurrent();
+    stopAnim();
+    return;
+  }
+  renderCurrent();
+  rafId = requestAnimationFrame(tick);
+}
+
+document.getElementById("btnAutoPlay").addEventListener("click", () => {
+  if (animKind === "autoresearch" && animPlaying) {
+    stopAnim();
+    return;
+  }
+  // Switch tab visually to Handteig (10)
+  activeMode = "compact_10";
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.mode === activeMode));
+  animKind = "autoresearch";
+  if (animT >= 0.999) animT = 0.0;
+  animPlaying = true;
+  lastTs = null;
+  updateAnimButtons();
+  rafId = requestAnimationFrame(tick);
+});
+
+document.getElementById("btnStampPlay").addEventListener("click", () => {
+  if (animKind === "stamp" && animPlaying) {
+    stopAnim();
+    return;
+  }
+  animKind = "stamp";
+  if (animT >= 0.999) animT = 0.0;
+  animPlaying = true;
+  lastTs = null;
+  updateAnimButtons();
+  rafId = requestAnimationFrame(tick);
+});
+
+document.getElementById("scrubber").addEventListener("input", e => {
+  stopAnim();
+  if (animKind === "none") animKind = "autoresearch";
+  animT = Number(e.target.value) / 1000.0;
+  updateAnimButtons();
+  renderCurrent();
+});
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    stopAnim();
+    animKind = "none";
+    animT = 1.0;
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeMode = btn.dataset.mode;
+    hoveredShape = null;
+    updateAnimButtons();
+    renderCurrent();
+  });
+});
+
+document.getElementById("wasteToggle").addEventListener("click", e => {
+  highlightWaste = !highlightWaste;
+  e.currentTarget.classList.toggle("active-warn", highlightWaste);
+  renderCurrent();
+});
+
+renderCurrent();
+</script>
+</body>
+</html>
