@@ -1,7 +1,7 @@
 {
  "benchmark": "Gingerbread Bench v2.0 matched-budget domain ablation",
  "empirical_bbox_aspect": 1.1077764140165547,
- "wall_seconds": 75.66091799736023,
+ "wall_seconds": 84.48652696609497,
  "jobs": [
   {
    "domain": "organic",
@@ -22,6 +22,7 @@
      "strict_min_dist_mm": 0.11108007579186507,
      "strict_min_edge_mm": 0.19569760751706952,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": false,
      "counts": {
       "Lebkuchenmann": 2,
@@ -35,7 +36,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 9.116278171539307,
+     "seconds": 8.404338359832764,
      "placements": [
       [
        "Hahn",
@@ -226,6 +227,7 @@
      "strict_min_dist_mm": 0.10212542356762488,
      "strict_min_edge_mm": 0.2002040674287392,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -239,7 +241,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 10.950491905212402,
+     "seconds": 10.36768913269043,
      "placements": [
       [
        "Hahn",
@@ -448,6 +450,7 @@
      "strict_min_dist_mm": 0.1080581406025026,
      "strict_min_edge_mm": 0.19569760751706952,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": false,
      "counts": {
       "Lebkuchenmann": 2,
@@ -461,7 +464,7 @@
       "Engel": 3,
       "Schaf": 2
      },
-     "seconds": 3.157315969467163,
+     "seconds": 3.1550979614257812,
      "placements": [
       [
        "Schwein",
@@ -682,6 +685,7 @@
      "strict_min_dist_mm": 0.1000250297935252,
      "strict_min_edge_mm": 0.21098705582270919,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -695,7 +699,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 3.1035332679748535,
+     "seconds": 2.8848538398742676,
      "placements": [
       [
        "Hahn",
@@ -892,6 +896,7 @@
      "strict_min_dist_mm": 0.10250566900578975,
      "strict_min_edge_mm": 0.19569760751706952,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": false,
      "counts": {
       "Lebkuchenmann": 2,
@@ -905,7 +910,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 2.9903512001037598,
+     "seconds": 2.974428176879883,
      "placements": [
       [
        "Sternschnuppe",
@@ -1104,6 +1109,7 @@
     "strict_min_dist_mm": 0.1080581406025026,
     "strict_min_edge_mm": 0.19569760751706952,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": false,
     "counts": {
      "Lebkuchenmann": 2,
@@ -1117,7 +1123,7 @@
      "Engel": 3,
      "Schaf": 2
     },
-    "seconds": 5.60998797416687,
+    "seconds": 5.679347991943359,
     "placements": [
      [
       "Schwein",
@@ -1351,6 +1357,7 @@
      "strict_min_dist_mm": 0.1035081079171777,
      "strict_min_edge_mm": 0.21212379472287263,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 3,
@@ -1364,7 +1371,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 9.936531066894531,
+     "seconds": 9.115594148635864,
      "placements": [
       [
        "Hahn",
@@ -1561,6 +1568,7 @@
      "strict_min_dist_mm": 0.10434018980803023,
      "strict_min_edge_mm": 0.21088406140540042,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -1574,7 +1582,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 9.612671852111816,
+     "seconds": 9.06457805633545,
      "placements": [
       [
        "Hahn",
@@ -1771,6 +1779,7 @@
      "strict_min_dist_mm": 0.10317565665364646,
      "strict_min_edge_mm": 0.20543960354078325,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -1784,7 +1793,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 2.897144079208374,
+     "seconds": 2.8986589908599854,
      "placements": [
       [
        "Schwein",
@@ -1993,6 +2002,7 @@
      "strict_min_dist_mm": 0.10105241316701223,
      "strict_min_edge_mm": 0.21016457442921452,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -2006,7 +2016,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.679792881011963,
+     "seconds": 2.6789779663085938,
      "placements": [
       [
        "Hahn",
@@ -2203,6 +2213,7 @@
      "strict_min_dist_mm": 0.10023933957487405,
      "strict_min_edge_mm": 0.20543960354078325,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -2216,7 +2227,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 3.109139919281006,
+     "seconds": 2.8381707668304443,
      "placements": [
       [
        "Sternschnuppe",
@@ -2415,6 +2426,7 @@
     "strict_min_dist_mm": 0.10105241316701223,
     "strict_min_edge_mm": 0.21016457442921452,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -2428,7 +2440,7 @@
      "Engel": 5,
      "Schaf": 3
     },
-    "seconds": 6.188062906265259,
+    "seconds": 6.362052917480469,
     "placements": [
      [
       "Hahn",
@@ -2644,6 +2656,7 @@
      "strict_min_dist_mm": 0.1023192133318508,
      "strict_min_edge_mm": 0.3146643099160384,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -2657,7 +2670,7 @@
       "Engel": 6,
       "Schaf": 5
      },
-     "seconds": 10.263204097747803,
+     "seconds": 9.457550287246704,
      "placements": [
       [
        "Hahn",
@@ -2854,6 +2867,7 @@
      "strict_min_dist_mm": 0.10495818307588466,
      "strict_min_edge_mm": 0.21795951269302688,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -2867,7 +2881,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 9.35228180885315,
+     "seconds": 8.927203178405762,
      "placements": [
       [
        "Hahn",
@@ -3070,6 +3084,7 @@
      "strict_min_dist_mm": 0.1028469432482295,
      "strict_min_edge_mm": 0.20115455988085323,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -3083,7 +3098,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 2.7885870933532715,
+     "seconds": 2.8041529655456543,
      "placements": [
       [
        "Schwein",
@@ -3292,6 +3307,7 @@
      "strict_min_dist_mm": 0.11387714676599578,
      "strict_min_edge_mm": 0.21676138052814528,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -3305,7 +3321,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 2.962475061416626,
+     "seconds": 2.9270718097686768,
      "placements": [
       [
        "Hahn",
@@ -3508,6 +3524,7 @@
      "strict_min_dist_mm": 0.11961850403220273,
      "strict_min_edge_mm": 0.20227603183019086,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -3521,7 +3538,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.8571767807006836,
+     "seconds": 2.634040117263794,
      "placements": [
       [
        "Sternschnuppe",
@@ -3720,6 +3737,7 @@
     "strict_min_dist_mm": 0.11387714676599578,
     "strict_min_edge_mm": 0.26502182824261705,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -3733,7 +3751,7 @@
      "Engel": 6,
      "Schaf": 3
     },
-    "seconds": 5.480368137359619,
+    "seconds": 5.729499101638794,
     "placements": [
      [
       "Hahn",
@@ -3949,6 +3967,7 @@
      "strict_min_dist_mm": 0.10319177047961159,
      "strict_min_edge_mm": 0.2310657262166308,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -3962,7 +3981,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.104699850082397,
+     "seconds": 9.265700101852417,
      "placements": [
       [
        "Hahn",
@@ -4159,6 +4178,7 @@
      "strict_min_dist_mm": 0.10178223286458854,
      "strict_min_edge_mm": 0.20200094496962503,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -4172,7 +4192,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.253962993621826,
+     "seconds": 9.750188112258911,
      "placements": [
       [
        "Hahn",
@@ -4375,6 +4395,7 @@
      "strict_min_dist_mm": 0.10780836245803083,
      "strict_min_edge_mm": 0.2310657262166308,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -4388,7 +4409,7 @@
       "Engel": 2,
       "Schaf": 3
      },
-     "seconds": 3.15728497505188,
+     "seconds": 3.1666600704193115,
      "placements": [
       [
        "Schwein",
@@ -4609,6 +4630,7 @@
      "strict_min_dist_mm": 0.11088707908523124,
      "strict_min_edge_mm": 0.2046617602673151,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -4622,7 +4644,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 3.3460030555725098,
+     "seconds": 3.0383427143096924,
      "placements": [
       [
        "Hahn",
@@ -4819,6 +4841,7 @@
      "strict_min_dist_mm": 0.10670154795677657,
      "strict_min_edge_mm": 0.20555088041167058,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -4832,7 +4855,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.9495737552642822,
+     "seconds": 3.0451138019561768,
      "placements": [
       [
        "Sternschnuppe",
@@ -5031,6 +5054,7 @@
     "strict_min_dist_mm": 0.10780836245803083,
     "strict_min_edge_mm": 0.2310657262166308,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -5044,7 +5068,7 @@
      "Engel": 2,
      "Schaf": 3
     },
-    "seconds": 5.701737880706787,
+    "seconds": 5.659501075744629,
     "placements": [
      [
       "Schwein",
@@ -5278,6 +5302,7 @@
      "strict_min_dist_mm": 0.1212729271503163,
      "strict_min_edge_mm": 0.2145455278793908,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -5291,7 +5316,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.0067777633667,
+     "seconds": 9.193794965744019,
      "placements": [
       [
        "Hahn",
@@ -5482,6 +5507,7 @@
      "strict_min_dist_mm": 0.1028632636477497,
      "strict_min_edge_mm": 0.1995105262665356,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": false,
      "counts": {
       "Lebkuchenmann": 2,
@@ -5495,7 +5521,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.098310947418213,
+     "seconds": 9.585301399230957,
      "placements": [
       [
        "Hahn",
@@ -5704,6 +5730,7 @@
      "strict_min_dist_mm": 0.1108844259573741,
      "strict_min_edge_mm": 0.2203881951751137,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -5717,7 +5744,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 3.1975510120391846,
+     "seconds": 3.2031219005584717,
      "placements": [
       [
        "Schwein",
@@ -5932,6 +5959,7 @@
      "strict_min_dist_mm": 0.10197926645981904,
      "strict_min_edge_mm": 0.22637414154470822,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -5945,7 +5973,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.936422109603882,
+     "seconds": 2.721710205078125,
      "placements": [
       [
        "Hahn",
@@ -6142,6 +6170,7 @@
      "strict_min_dist_mm": 0.10369081838939101,
      "strict_min_edge_mm": 0.2203881951751137,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -6155,7 +6184,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.6314523220062256,
+     "seconds": 2.5849170684814453,
      "placements": [
       [
        "Sternschnuppe",
@@ -6348,6 +6377,7 @@
     "strict_min_dist_mm": 0.1028632636477497,
     "strict_min_edge_mm": 0.1995105262665356,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": false,
     "counts": {
      "Lebkuchenmann": 2,
@@ -6361,7 +6391,7 @@
      "Engel": 6,
      "Schaf": 4
     },
-    "seconds": 6.321208953857422,
+    "seconds": 6.38631010055542,
     "placements": [
      [
       "Hahn",
@@ -6583,6 +6613,7 @@
      "strict_min_dist_mm": 0.10631209035593794,
      "strict_min_edge_mm": 0.2634192855759938,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -6596,7 +6627,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.47320294380188,
+     "seconds": 10.480352878570557,
      "placements": [
       [
        "Hahn",
@@ -6793,6 +6824,7 @@
      "strict_min_dist_mm": 0.11085641771530488,
      "strict_min_edge_mm": 0.255620119468272,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -6806,7 +6838,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 11.156085729598999,
+     "seconds": 10.737272262573242,
      "placements": [
       [
        "Hahn",
@@ -7015,6 +7047,7 @@
      "strict_min_dist_mm": 0.11439006544603939,
      "strict_min_edge_mm": 0.24829119601172403,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -7028,7 +7061,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 3.311569929122925,
+     "seconds": 3.206936836242676,
      "placements": [
       [
        "Schwein",
@@ -7237,6 +7270,7 @@
      "strict_min_dist_mm": 0.10193271111860891,
      "strict_min_edge_mm": 0.2499542233493493,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -7250,7 +7284,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.9055399894714355,
+     "seconds": 2.835124969482422,
      "placements": [
       [
        "Hahn",
@@ -7447,6 +7481,7 @@
      "strict_min_dist_mm": 0.10173100588788156,
      "strict_min_edge_mm": 0.255915958676567,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 3,
@@ -7460,7 +7495,7 @@
       "Engel": 6,
       "Schaf": 2
      },
-     "seconds": 3.055474042892456,
+     "seconds": 2.906529188156128,
      "placements": [
       [
        "Sternschnuppe",
@@ -7659,6 +7694,7 @@
     "strict_min_dist_mm": 0.11085641771530488,
     "strict_min_edge_mm": 0.255620119468272,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -7672,7 +7708,7 @@
      "Engel": 6,
      "Schaf": 3
     },
-    "seconds": 5.702157020568848,
+    "seconds": 5.512383937835693,
     "placements": [
      [
       "Hahn",
@@ -7894,6 +7930,7 @@
      "strict_min_dist_mm": 0.10339413190217599,
      "strict_min_edge_mm": 0.25544446215927463,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -7907,7 +7944,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.241405010223389,
+     "seconds": 10.211575984954834,
      "placements": [
       [
        "Hahn",
@@ -8104,6 +8141,7 @@
      "strict_min_dist_mm": 0.10031150186853403,
      "strict_min_edge_mm": 0.2594707335984197,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -8117,7 +8155,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 10.426037073135376,
+     "seconds": 9.930651903152466,
      "placements": [
       [
        "Hahn",
@@ -8320,6 +8358,7 @@
      "strict_min_dist_mm": 0.12552082234451595,
      "strict_min_edge_mm": 0.2555424506600973,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -8333,7 +8372,7 @@
       "Engel": 3,
       "Schaf": 2
      },
-     "seconds": 2.9553537368774414,
+     "seconds": 2.8625478744506836,
      "placements": [
       [
        "Schwein",
@@ -8542,6 +8581,7 @@
      "strict_min_dist_mm": 0.10209129316912136,
      "strict_min_edge_mm": 0.250341837651702,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -8555,7 +8595,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 3.0638539791107178,
+     "seconds": 2.9688329696655273,
      "placements": [
       [
        "Hahn",
@@ -8752,6 +8792,7 @@
      "strict_min_dist_mm": 0.11867304579774832,
      "strict_min_edge_mm": 0.26665056887352007,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -8765,7 +8806,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 3.3878490924835205,
+     "seconds": 3.19425368309021,
      "placements": [
       [
        "Sternschnuppe",
@@ -8964,6 +9005,7 @@
     "strict_min_dist_mm": 0.10031150186853403,
     "strict_min_edge_mm": 0.2594707335984197,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -8977,7 +9019,7 @@
      "Engel": 6,
      "Schaf": 3
     },
-    "seconds": 5.552170991897583,
+    "seconds": 5.3416430950164795,
     "placements": [
      [
       "Hahn",
@@ -9193,6 +9235,7 @@
      "strict_min_dist_mm": 0.10416924433968675,
      "strict_min_edge_mm": 0.293277576988205,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -9206,7 +9249,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.796165704727173,
+     "seconds": 10.858889102935791,
      "placements": [
       [
        "Hahn",
@@ -9409,6 +9452,7 @@
      "strict_min_dist_mm": 0.10495818307588466,
      "strict_min_edge_mm": 0.2544028277323523,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -9422,7 +9466,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 9.892972707748413,
+     "seconds": 9.44360899925232,
      "placements": [
       [
        "Hahn",
@@ -9625,6 +9669,7 @@
      "strict_min_dist_mm": 0.10589227557426614,
      "strict_min_edge_mm": 0.24348843703783163,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -9638,7 +9683,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 3.386708974838257,
+     "seconds": 3.257962942123413,
      "placements": [
       [
        "Schwein",
@@ -9853,6 +9898,7 @@
      "strict_min_dist_mm": 0.1003086986093684,
      "strict_min_edge_mm": 0.2494200805650257,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -9866,7 +9912,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 2.669281005859375,
+     "seconds": 2.5933711528778076,
      "placements": [
       [
        "Hahn",
@@ -10057,6 +10103,7 @@
      "strict_min_dist_mm": 0.10662178284312779,
      "strict_min_edge_mm": 0.2659275258867367,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -10070,7 +10117,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 2.8393659591674805,
+     "seconds": 2.694065809249878,
      "placements": [
       [
        "Sternschnuppe",
@@ -10263,6 +10310,7 @@
     "strict_min_dist_mm": 0.10416924433968675,
     "strict_min_edge_mm": 0.293277576988205,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -10276,7 +10324,7 @@
      "Engel": 6,
      "Schaf": 4
     },
-    "seconds": 7.155192852020264,
+    "seconds": 6.975805997848511,
     "placements": [
      [
       "Hahn",
@@ -10492,6 +10540,7 @@
      "strict_min_dist_mm": 0.12224441847028855,
      "strict_min_edge_mm": 0.27433629429488837,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -10505,7 +10554,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 9.382806062698364,
+     "seconds": 9.472692966461182,
      "placements": [
       [
        "Hahn",
@@ -10696,6 +10745,7 @@
      "strict_min_dist_mm": 0.10088142136710015,
      "strict_min_edge_mm": 0.2717477923049657,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -10709,7 +10759,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.315839052200317,
+     "seconds": 9.827706813812256,
      "placements": [
       [
        "Hahn",
@@ -10906,6 +10956,7 @@
      "strict_min_dist_mm": 0.10145298789859702,
      "strict_min_edge_mm": 0.26814535299698644,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -10919,7 +10970,7 @@
       "Engel": 2,
       "Schaf": 2
      },
-     "seconds": 3.347935914993286,
+     "seconds": 3.239048957824707,
      "placements": [
       [
        "Schwein",
@@ -11134,6 +11185,7 @@
      "strict_min_dist_mm": 0.11436506718183395,
      "strict_min_edge_mm": 0.25154933298727244,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -11147,7 +11199,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 3.363903045654297,
+     "seconds": 3.2658066749572754,
      "placements": [
       [
        "Hahn",
@@ -11350,6 +11402,7 @@
      "strict_min_dist_mm": 0.10198216372239485,
      "strict_min_edge_mm": 0.3374197820171893,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -11363,7 +11416,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 3.1673221588134766,
+     "seconds": 3.0209081172943115,
      "placements": [
       [
        "Sternschnuppe",
@@ -11562,6 +11615,7 @@
     "strict_min_dist_mm": 0.10295341543897674,
     "strict_min_edge_mm": 0.25154933298727244,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 3,
@@ -11575,7 +11629,7 @@
      "Engel": 4,
      "Schaf": 3
     },
-    "seconds": 8.175372123718262,
+    "seconds": 7.954143047332764,
     "placements": [
      [
       "Hahn",
@@ -11803,6 +11857,7 @@
      "strict_min_dist_mm": 0.11799241787245958,
      "strict_min_edge_mm": 0.2688798442733339,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -11816,7 +11871,7 @@
       "Engel": 6,
       "Schaf": 5
      },
-     "seconds": 10.121737241744995,
+     "seconds": 10.154767990112305,
      "placements": [
       [
        "Hahn",
@@ -12013,6 +12068,7 @@
      "strict_min_dist_mm": 0.12625143367990582,
      "strict_min_edge_mm": 0.26309137833728025,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -12026,7 +12082,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 10.789800882339478,
+     "seconds": 10.333683967590332,
      "placements": [
       [
        "Hahn",
@@ -12229,6 +12285,7 @@
      "strict_min_dist_mm": 0.10140516000377384,
      "strict_min_edge_mm": 0.26095484090511634,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -12242,7 +12299,7 @@
       "Engel": 2,
       "Schaf": 3
      },
-     "seconds": 3.1513559818267822,
+     "seconds": 3.0177152156829834,
      "placements": [
       [
        "Schwein",
@@ -12457,6 +12514,7 @@
      "strict_min_dist_mm": 0.10462835588698141,
      "strict_min_edge_mm": 0.2690932198916688,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -12470,7 +12528,7 @@
       "Engel": 6,
       "Schaf": 4
      },
-     "seconds": 3.2230799198150635,
+     "seconds": 3.1344571113586426,
      "placements": [
       [
        "Hahn",
@@ -12673,6 +12731,7 @@
      "strict_min_dist_mm": 0.11549565953366539,
      "strict_min_edge_mm": 0.2732540703358337,
      "quota_ok": true,
+     "exact_disjoint": true,
      "strict_valid": true,
      "counts": {
       "Lebkuchenmann": 2,
@@ -12686,7 +12745,7 @@
       "Engel": 6,
       "Schaf": 3
      },
-     "seconds": 2.9013218879699707,
+     "seconds": 2.764212131500244,
      "placements": [
       [
        "Sternschnuppe",
@@ -12885,6 +12944,7 @@
     "strict_min_dist_mm": 0.10140516000377384,
     "strict_min_edge_mm": 0.26095484090511634,
     "quota_ok": true,
+    "exact_disjoint": true,
     "strict_valid": true,
     "counts": {
      "Lebkuchenmann": 2,
@@ -12898,7 +12958,7 @@
      "Engel": 2,
      "Schaf": 3
     },
-    "seconds": 7.528273820877075,
+    "seconds": 7.334343910217285,
     "placements": [
      [
       "Schwein",

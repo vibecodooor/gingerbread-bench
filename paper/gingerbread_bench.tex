@@ -64,7 +64,7 @@ The same structure, non-convex pieces with quotas in an irregular container, app
 This paper fixes the instance (Section~\ref{sec:instance}) and the rules (Section~\ref{sec:rules}), reports the verified arena layouts with their seed lineage (Section~\ref{sec:arena}), compares dough shapes under one solver budget (Section~\ref{sec:ablation}) and states what is and is not formally verified (Section~\ref{sec:verification}).
 
 \section{Related Work}
-\paragraph{Cutting and packing.} In the typology of W\"ascher et al.~\cite{waescher2007typology} the task is an output-maximization problem with one large object and a weakly heterogeneous assortment of small items, here with lower and upper bounds on the number of copies per item type. The widely used ESICUP nesting instances~\cite{esicup_datasets} are strip-packing problems, in which all pieces go into a rectangular strip of fixed width and minimal length. Irregular containers with quotas, as in leather nesting, are rare in public benchmark sets.
+\paragraph{Cutting and packing.} In the typology of W\"ascher et al.~\cite{waescher2007typology} the task is closest to an output-maximization problem with one large object and a weakly heterogeneous assortment of small items, here with lower and upper bounds on the number of copies per item type. The widely used ESICUP nesting instances~\cite{esicup_datasets} are strip-packing problems, in which all pieces go into a rectangular strip of fixed width and minimal length. Irregular containers with quotas, as in leather nesting, are rare in public benchmark sets.
 
 \paragraph{Geometry and solvers.} The standard tools for overlap tests between irregular pieces are the no-fit polygon~\cite{bennell2008geometry} and phi-functions~\cite{chernov2010phi}. On the open-source side, \texttt{jagua-rs} is a collision detection engine for irregular cutting and packing~\cite{gardeyn2025jagua}, and \texttt{sparrow}, a strip-packing heuristic built on it, reports state-of-the-art results on the classical instances~\cite{gardeyn2025sparrow}. We have not run either on our instance (Section~\ref{sec:limits}).
 
@@ -182,7 +182,7 @@ The objective depends only on the counts $n_i$. The poses decide whether a count
 \subsection{Entries, Seed Lineage and Protocol}
 Table~\ref{tab:lineage} lists the five verified entries. Only the layouts are verified. Solver descriptions, hardware and wall-clock times are taken from the submission files as reported by each entry and were not reproduced.
 
-The overlap column counts the placements that lie within $0.5\cm$ of a placement of the same cutter in the repository's v1.0 \texttt{full\_sheet} layout. That layout was the best v1.0 layout, by Claude~Fable~5.2, on the v1 polygons. The three best v2.0 entries share between $18$ and $25$ of their $37$ placements with it. They are refinements of a common ancestor and not independent discoveries. The entry named Gemini~4~Neon is the output of the repository's reference Python solver (\texttt{optimizer.py}, run by \texttt{run\_benchmark.py}), started from an empty sheet.
+The overlap column counts the placements that lie within $0.5\cm$ of a placement of the same cutter in the repository's v1.0 \texttt{full\_sheet} layout. That layout was the best v1.0 layout, by Claude~Fable~5.2, on the v1 polygons. The three best v2.0 entries share between $18$ and $25$ of their $37$ placements with it, and all three start from earlier layouts. They are not independent discoveries. The entry named Gemini~4~Neon is the output of the repository's reference Python solver (\texttt{optimizer.py}, run by \texttt{run\_benchmark.py}), started from an empty sheet.
 
 \begin{table}[htbp]
 \centering
@@ -193,8 +193,8 @@ The overlap column counts the placements that lie within $0.5\cm$ of a placement
 \toprule
 Entry & Seed source & Near v1.0 & Compute as reported \\
 \midrule
-Claude Fable 5.2    & own v1.0 layouts, repaired for the v2.0 polygons & $18/37$ & M2 Ultra, 6 workers, $353$\,s \\
-Codex GPT-6.2 Astra & own v1.0 layouts, adapted to the v2.0 polygons & $23/37$ & M2 Ultra, 6 workers, time n.r. \\
+Claude Fable 5.2    & v1 seeds, repaired for the v2.0 polygons & $18/37$ & M2 Ultra, 6 workers, $353$\,s \\
+Codex GPT-6.2 Astra & Astra layouts, adapted to the v2.0 polygons & $23/37$ & M2 Ultra, 6 workers, time n.r. \\
 Gemini 4 Carbon     & warm start from the repository's v1.0 \texttt{full\_sheet} layout & $25/37$ & M2 Ultra, 6 workers, time n.r. \\
 Gemini 4 Neon       & empty sheet, repository reference solver & $0/35$ & M2 Ultra, one Python process, $115$\,s for the whole reference suite \\
 Grid baseline       & empty sheet, deterministic row stamping & $0/21$ & deterministic Python reference \\
@@ -239,7 +239,7 @@ E11 & Claude Fable 5.2                                   & \textbf{37} & \textbf
 \subsection{Same Piece Count, Different Waste}
 The three best entries all place $37$ cookies, but their waste differs by $1.80$ percentage points ($6.54\sqcm$). Waste depends on which cutters are repeated, not on the number of pieces (Table~\ref{tab:cookiemix}). Fable uses six Angels and six Bells and only three Candy Canes, for a mean of $7.60\sqcm$ per cookie. Astra has one Angel and two Bells fewer and one Sheep, one Lucky Pig and one Candy Cane more ($7.59\sqcm$). Carbon uses five Candy Canes and four Angels ($7.43\sqcm$).
 
-All four model entries keep the Gingerbread Man, the Pine Tree and the Star at the minimum of two copies and the Rooster at the maximum of six. This agreement is weak evidence for a structural rule. Fable, Astra and Carbon share an ancestor (Table~\ref{tab:lineage}), and the reference solver inserts cutters in order of decreasing area by design. In the ablation of Section~\ref{sec:ablation} the same reference solver with a slightly larger margin ends with six Candy Canes and only two Lucky Pigs and two Bells.
+All four model entries keep the Gingerbread Man, the Pine Tree and the Star at the minimum of two copies and the Rooster at the maximum of six. This agreement is weak evidence for a structural rule. Fable, Astra and Carbon all start from earlier layouts (Table~\ref{tab:lineage}), and the reference solver inserts cutters in order of decreasing area by design. In the ablation of Section~\ref{sec:ablation} the same reference solver with a slightly larger margin ends with six Candy Canes and only two Lucky Pigs and two Bells.
 
 \begin{table}[htbp]
 \centering
@@ -285,7 +285,7 @@ Utilization $\eta$ (\%) & & & $77.53$ & $77.35$ & $75.73$ & $70.48$ & $41.51$ \\
 \label{sec:ablation}
 Does the empirical contour pack differently from a smooth domain of the same area? We compare three domains with one solver configuration: the empirical contour, an ellipse, and a Lam\'e superellipse $|x/a|^p + |y/b|^p \le 1$ with $p = 3.4$. The ellipse and the superellipse are scaled to the area $362.93\sqcm$ and to the bounding-box aspect ratio $1.108$ of the empirical contour.
 
-Every domain gets the same budget of the reference solver: the five insertion orders of E04 on a $0.68\mm$ grid with $60$ angles, quotas $2 \le n_i \le 6$ and $d_{\min} = 0.10\mm$, followed by eight rounds of void-targeted search with one fixed seed on the best of the five. The reference solver tests the boundary margin at vertices only. With a solver margin of $0.20\mm$ the best layout on the empirical contour ended at a whole-polygon clearance of $0.1957\mm$. All domains were therefore run with a solver margin of $0.25\mm$, and every layout in Table~\ref{tab:ablation} passes the canonical checks of Section~\ref{sec:rules}. The script is \nolinkurl{paper/ablation_matched.py}, and all layouts are stored in \nolinkurl{results/ablation_matched.json}.
+Every domain gets the same budget of the reference solver: the five insertion orders of E04 on a $0.68\mm$ grid with $60$ angles, quotas $2 \le n_i \le 6$ and $d_{\min} = 0.10\mm$, followed by eight rounds of void-targeted search with one fixed seed on the best of the five. The reference solver tests the boundary margin at vertices only. With a solver margin of $0.20\mm$ the best layout on the empirical contour ended at a whole-polygon clearance of $0.1957\mm$. All domains were therefore run with a solver margin of $0.25\mm$, and every layout in Table~\ref{tab:ablation} passes the quota, clearance and exact disjointness checks of Section~\ref{sec:rules}, with containment tested against the 320-gon of its own domain. The script is \nolinkurl{paper/ablation_matched.py}, and all layouts are stored in \nolinkurl{results/ablation_matched.json}.
 
 \begin{table}[htbp]
 \centering
@@ -344,7 +344,7 @@ What is missing: no Lean theorem states that the $37$-cookie layout is a valid p
 \paragraph{Plan for v3.} A family of instances generated by the same pipeline, with several dough contours and cutter sets and at least one private instance, to test transfer. A from-scratch protocol with fixed compute budgets. Classical baselines built on \texttt{jagua-rs} and \texttt{sparrow}. An exact certificate for clearance and containment, and a Lean witness that is compiled in CI.
 
 \section{Conclusion}
-Gingerbread Bench fixes a small nesting instance with an irregular container, quotas and no reflection, and grades layouts with a deterministic verifier. The best verified layout wastes $22.47\%$ of the dough, against $58.49\%$ for an axis-aligned grid. The benchmark is honest about its scope: one public instance, entries with shared ancestry, floating-point clearance checks with an exact disjointness cross-check, and a Lean development that so far covers one lemma. New entries are submitted by pull request as \texttt{submissions/<org>/<model>/submission.json} and verified automatically.
+Gingerbread Bench fixes a small nesting instance with an irregular container, quotas and no reflection, and grades layouts with a deterministic verifier. The best verified layout wastes $22.47\%$ of the dough, against $58.49\%$ for an axis-aligned grid. Its scope is narrow: one public instance, entries with shared ancestry, floating-point clearance checks with an exact disjointness cross-check, and a Lean development that so far covers one lemma. New entries are submitted by pull request as \texttt{submissions/<org>/<model>/submission.json} and verified automatically.
 
 \bibliographystyle{plain}
 \bibliography{references}

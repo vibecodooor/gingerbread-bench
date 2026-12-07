@@ -113,13 +113,13 @@ E00 to E08 are runs of the repository's reference solver (`results/autoresearch_
 
 | Entry | Seed source | Near v1.0 | Compute as reported |
 |---|---|---:|---|
-| Claude Fable 5.2 | own v1.0 layouts, repaired for the v2.0 polygons | 18/37 | Apple M2 Ultra, 6 workers, 353 s |
-| Codex GPT-6.2 Astra | own v1.0 layouts, adapted to the v2.0 polygons | 23/37 | Apple M2 Ultra, 6 workers, time not reported |
+| Claude Fable 5.2 | v1 seeds, repaired for the v2.0 polygons | 18/37 | Apple M2 Ultra, 6 workers, 353 s |
+| Codex GPT-6.2 Astra | Astra layouts, adapted to the v2.0 polygons | 23/37 | Apple M2 Ultra, 6 workers, time not reported |
 | Gemini 4 Carbon | warm start from the repository's v1.0 `full_sheet` layout | 25/37 | Apple M2 Ultra, 6 workers, time not reported |
 | Gemini 4 Neon | empty sheet, repository reference solver | 0/35 | Apple M2 Ultra, one Python process, 115 s for the whole reference suite |
 | Axis-aligned grid baseline | empty sheet, deterministic row stamping | 0/21 | deterministic Python reference |
 
-The three best layouts descend from v1.0 layouts. They are not independent discoveries.
+The three best layouts start from earlier layouts. They are not independent discoveries.
 
 ### Findings
 

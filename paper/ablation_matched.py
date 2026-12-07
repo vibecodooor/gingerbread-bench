@@ -1,4 +1,4 @@
-"""Matched-budget dough-domain ablation for Gingerbread Bench v2.0 (Table 4).
+"""Matched-budget dough-domain ablation for Gingerbread Bench v2.0.
 
 Runs the repository's reference constructive solver (optimizer.py primitives, unmodified)
 with ONE identical configuration on three same-area domains:
@@ -11,12 +11,13 @@ Identical for every domain: 0.68 mm raster, 60 angles, the five Exp-04 portfolio
 halo 0.70, caps 2 <= n_i <= 6, d_min = 0.10 mm, same solver margin, then
 max_void_lns_contact(rounds=8, seed=911) on the best portfolio member.
 Every layout is re-checked with the canonical whole-polygon checks
-(poly_poly_min_dist over all pairs, exact_polygons_edge_margin on the 320-gon).
+(poly_poly_min_dist over all pairs, exact_polygons_edge_margin on the 320-gon)
+and with the exact-rational disjointness search of verify_submission.py.
 
 Jobs: the three domains at the empirical bounding-box aspect ratio, plus ellipse and
 superellipse at the legacy 1.25 aspect ratio, each at solver margins 0.20 mm and 0.25 mm.
 The reference solver tests the boundary margin at vertices only, so the 0.20 mm runs can
-end below the 0.20 mm whole-polygon rule; Table 4 of the paper uses the 0.25 mm runs.
+end below the 0.20 mm whole-polygon rule; the ablation table of the paper uses the 0.25 mm runs.
 
 Usage: python3 paper/ablation_matched.py [out.json] [workers]
 Writes results/ablation_matched.json by default. It never touches benchmark_results.json.
@@ -34,6 +35,7 @@ from gingerbread_bench.optimizer import (
 )
 from gingerbread_bench.shapes import NAMES, SHAPES, transform_poly, poly_poly_min_dist
 from gingerbread_bench.dough import ORGANIC_DOUGH, SQUIRCLE_DOUGH, ELLIPSE_DOUGH
+from gingerbread_bench.verify_submission import verify_exact_rational_sat
 
 CLEARANCE = 0.01
 RULE_MARGIN = 0.02
@@ -56,10 +58,12 @@ def strict_check(sol):
 
 def summarize(sol, t):
     md, me, qok = strict_check(sol)
+    sat_ok = verify_exact_rational_sat(sol["placements"])[0]
     return {
         "n_pieces": sol["n_pieces"], "figures_area": sol["figures_area"], "waste_pct": sol["waste_pct"],
         "strict_min_dist_mm": md * 10, "strict_min_edge_mm": me * 10, "quota_ok": qok,
-        "strict_valid": bool(md >= CLEARANCE and me >= RULE_MARGIN and qok),
+        "exact_disjoint": sat_ok,
+        "strict_valid": bool(md >= CLEARANCE and me >= RULE_MARGIN and qok and sat_ok),
         "counts": sol["counts"], "seconds": t, "placements": sol["placements"],
     }
 
