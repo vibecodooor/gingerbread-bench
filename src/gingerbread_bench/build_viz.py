@@ -583,19 +583,21 @@ function getAutoResearchState(t) {{
 }}
 
 function renderKPIs(sol, visibleCount = null) {{
-  const wasteClass = sol.waste_pct <= 41.5 ? "good" : (sol.waste_pct <= 50 ? "warn" : "bad");
+  const wasteClass = sol.waste_pct <= 31.5 ? "good" : (sol.waste_pct <= 45 ? "warn" : "bad");
   const nShown = visibleCount !== null ? visibleCount : (sol.n_pieces || sol.placements.length);
   const wCm = sol.width_cm || (sol.a * 2);
   const hCm = sol.height_cm || (sol.b * 2);
+  const dmm = sol.min_dist_cm * 10;
+  const contactLabel = dmm <= 0.25 ? "Kante-an-Kante" : `${{fmt(dmm, 1)}} mm`;
   document.getElementById("kpis").innerHTML = `
     <div class="kpi">
       <div class="kpi-label">Restteig ρ</div>
-      <div class="kpi-val ${{wasteClass}}">${{fmt(sol.waste_pct, 1)}} %</div>
+      <div class="kpi-val ${{wasteClass}}">${{fmt(sol.waste_pct, 2)}} %</div>
       <div class="kpi-sub">${{fmt(sol.waste_area, 1)}} cm² Verschnitt</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Ausnutzung η</div>
-      <div class="kpi-val">${{fmt(sol.efficiency_pct, 1)}} %</div>
+      <div class="kpi-val">${{fmt(sol.efficiency_pct, 2)}} %</div>
       <div class="kpi-sub">${{fmt(sol.figures_area, 1)}} cm² · ${{nShown}} Kekse</div>
     </div>
     <div class="kpi">
@@ -604,9 +606,9 @@ function renderKPIs(sol, visibleCount = null) {{
       <div class="kpi-sub">cm · A<sub>Teig</sub> = ${{fmt(sol.dough_area, 1)}} cm²</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Min. Steg d<sub>min</sub></div>
-      <div class="kpi-val">${{fmt(sol.min_dist_cm * 10, 1)}} mm</div>
-      <div class="kpi-sub">Rand m = ${{fmt((sol.min_edge_cm || DATA.margin_cm) * 10, 1)}} mm</div>
+      <div class="kpi-label">Abstand d<sub>min</sub></div>
+      <div class="kpi-val">${{contactLabel}}</div>
+      <div class="kpi-sub">min ${{fmt(dmm, 2)}} mm · 0 Überlappung</div>
     </div>
   `;
 }}
@@ -617,7 +619,7 @@ function renderConvergenceChart(activeExpId = null) {{
   const W = 340, H = 118;
   const padL = 34, padR = 14, padT = 10, padB = 22;
   const pw = W - padL - padR, ph = H - padT - padB;
-  const minY = 36, maxY = 62;
+  const minY = 26, maxY = 62;
   const maxX = Math.max(1, log.length - 1);
 
   const sx = i => padL + (i / maxX) * pw;
@@ -632,11 +634,12 @@ function renderConvergenceChart(activeExpId = null) {{
   const bestLine = bestPts.map(([x, y]) => `${{x.toFixed(1)}},${{y.toFixed(1)}}`).join(" ");
   const areaLine = `${{sx(0).toFixed(1)}},${{(padT + ph).toFixed(1)}} ` + bestLine + ` ${{sx(maxX).toFixed(1)}},${{(padT + ph).toFixed(1)}}`;
 
-  const gridHtml = [40, 50, 60].map(v => {{
+  const gridHtml = [30, 40, 50, 60].map(v => {{
     const y = sy(v);
+    const isTarget = v === 30;
     return `
-      <line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="var(--border, rgba(128,128,128,0.22))" stroke-width="0.8" stroke-dasharray="2 2"/>
-      <text x="${{padL - 5}}" y="${{(y + 3).toFixed(1)}}" text-anchor="end" fill="var(--muted-foreground, #999)" font-size="9" font-family="var(--font-mono, monospace)">${{v}}%</text>
+      <line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{isTarget ? "var(--success, #22c55e)" : "var(--border, rgba(128,128,128,0.22))"}}" stroke-opacity="${{isTarget ? "0.55" : "1"}}" stroke-width="${{isTarget ? "1.0" : "0.8"}}" stroke-dasharray="${{isTarget ? "4 3" : "2 2"}}"/>
+      <text x="${{padL - 5}}" y="${{(y + 3).toFixed(1)}}" text-anchor="end" fill="${{isTarget ? "var(--success, #22c55e)" : "var(--muted-foreground, #999)"}}" font-size="9" font-weight="${{isTarget ? "700" : "400"}}" font-family="var(--font-mono, monospace)">${{v}}%</text>
     `;
   }}).join("");
 

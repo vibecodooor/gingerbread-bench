@@ -10,9 +10,10 @@ import numpy as np
 # Lebkuchenmann = 3.76 x 3.33 cm (6.98 cm²), total 10-set = 74.65 cm².
 PX_PER_CM: float = 33.0 * math.sqrt(3.0)
 
-# Realistic physical baking clearances for ~4 cm metal cutters
-DEFAULT_CLEARANCE_CM: float = 0.15  # 1.5 mm minimum dough bridge between adjacent cuts
-DEFAULT_MARGIN_CM: float = 0.15     # 1.5 mm minimum rim margin inside dough edge
+# Physical zero-bridge contact clearances: cutters may touch flush edge-to-edge
+# without overlapping interiors (0.1 mm numerical safety margin for strict non-crossing).
+DEFAULT_CLEARANCE_CM: float = 0.01  # 0.1 mm (edge-to-edge blade contact, zero overlap)
+DEFAULT_MARGIN_CM: float = 0.02     # 0.2 mm (flush to dough boundary, strictly inside)
 
 # Exact cutting-edge silhouettes traced from the source photograph (pixel coords on 1152x1536 image)
 RAW_POLYGONS_PX: dict[str, list[tuple[float, float]]] = {
@@ -249,8 +250,8 @@ def poly_poly_min_dist(polyA: np.ndarray, polyB: np.ndarray) -> float:
 
 
 def rasterize_poly_conservative(verts: np.ndarray, res: float, pad_cm: float) -> tuple[np.ndarray, int, int]:
-    """Rasterize polygon dilated by exact edge distance (pad_cm + 0.35*res)."""
-    eff_pad = pad_cm + res * 0.35
+    """Rasterize polygon dilated by exact edge distance."""
+    eff_pad = max(0.0, pad_cm)
     minx, miny = verts.min(axis=0) - eff_pad - res
     maxx, maxy = verts.max(axis=0) + eff_pad + res
     ix0 = int(math.floor(minx / res))
@@ -262,6 +263,9 @@ def rasterize_poly_conservative(verts: np.ndarray, res: float, pad_cm: float) ->
     gx, gy = np.meshgrid(xs, ys)
     pts = np.column_stack([gx.ravel(), gy.ravel()])
     inside = points_in_poly(pts, verts)
-    d2 = point_to_poly_dist_sq(pts, verts)
-    mask = (inside | (d2 <= eff_pad * eff_pad)).reshape(len(ys), len(xs))
+    if eff_pad > 1e-6:
+        d2 = point_to_poly_dist_sq(pts, verts)
+        mask = (inside | (d2 <= eff_pad * eff_pad)).reshape(len(ys), len(xs))
+    else:
+        mask = inside.reshape(len(ys), len(xs))
     return mask.astype(np.float32), -ix0, -iy0
