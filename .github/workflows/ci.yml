@@ -26,7 +26,7 @@ jobs:
       - name: Verify all Arena submissions (geometry + exact-Q SAT)
         run: python3 src/gingerbread_bench/verify_submission.py --all
       - name: Verify exact rational SAT primal certificate
-        run: python3 src/gingerbread_bench/export_lean_cert.py
+        run: python3 src/gingerbread_bench/export_lean_cert.py --verify-cert
       - name: Build interactive visualizations
         run: python3 src/gingerbread_bench/build_viz.py
       - name: Check the published Arena site for drift
