@@ -590,6 +590,12 @@
 
   .utility-grid {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .eval-grid {
+    display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
@@ -681,7 +687,8 @@
     .charts-grid { grid-template-columns: 1fr; }
     .rules-grid,
     .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .utility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .utility-grid,
+    .eval-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nav-links { display: none; }
   }
   @media (max-width: 620px) {
@@ -690,6 +697,7 @@
     .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rules-grid,
     .utility-grid,
+    .eval-grid,
     .steps-grid { grid-template-columns: 1fr; }
     .counts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nav-actions .btn-stream { display: none; }
@@ -939,7 +947,7 @@
       <div>
         <span class="pill pill-mint">PRACTICAL UTILITY</span>
         <h2 class="section-title">Why Irregular 2D Nesting Matters Beyond Baking</h2>
-        <p class="section-sub">The exact math behind minimizing gingerbread scrap solves high-stakes industrial cutting and AI evaluation problems.</p>
+        <p class="section-sub">The exact math behind minimizing gingerbread scrap maps directly to high-stakes industrial cutting.</p>
       </div>
     </div>
 
@@ -959,10 +967,36 @@
         <h3>High-Volume Die Stamping</h3>
         <p>Industrial biscuit lines, foam gaskets, and apparel markers face strict kit-ratio quotas (analogous to 2 &le; n_i &le; 6) on finite material webs.</p>
       </div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <span class="pill pill-butter">WHY IT MEASURES REAL AI</span>
+        <h2 class="section-title">What Makes This a Strong AI Benchmark</h2>
+        <p class="section-sub">Unlike static QA or memorized coding puzzles, non-convex packing is &exist;R-complete and tests end-to-end engineering, algorithmic invention, and precision.</p>
+      </div>
+    </div>
+
+    <div class="eval-grid">
       <div class="utility-card">
-        <span class="utility-tag">AI EVALUATION</span>
-        <h3>Contamination-Free &exist;R Eval</h3>
-        <p>Built from freshly photographed geometry, non-convex packing is &exist;R-complete: models must write real geometric solvers and pass exact rational verification.</p>
+        <span class="utility-tag">ZERO CONTAMINATION</span>
+        <h3>Fresh Real Geometry</h3>
+        <p>Both the 10 cutter polygons and the empirical dough sheet come from freshly shot kitchen photographs&mdash;impossible to memorize from pretraining corpora.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">AGENTIC ENGINEERING</span>
+        <h3>No One-Shot Guessing</h3>
+        <p>Reaching 77%+ utilization requires writing fast C/C++ geometry kernels, SDFs, L-BFGS, or basin-hopping, debugging edge bugs, and iterating under a compute budget.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">UNHACKABLE GRADING</span>
+        <h3>Exact-Q Verification</h3>
+        <p>Zero LLM-as-a-judge noise. A 1-second deterministic verifier checks all six rules from raw poses alone and proves non-overlap over exact rationals.</p>
+      </div>
+      <div class="utility-card">
+        <span class="utility-tag">NO SATURATION</span>
+        <h3>Continuous Headroom</h3>
+        <p>Clean separation from naive stamping (41.5%) to heuristics (70.5%) to frontier models (75.7%&ndash;77.5%), with open room remaining toward 80%+.</p>
       </div>
     </div>
   </div>
