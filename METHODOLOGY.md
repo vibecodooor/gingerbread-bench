@@ -73,23 +73,20 @@ subject to:
 
 ---
 
-## 4. Auto-Research Optimization Loop
+## 4. Auto-Research Optimization Loop (Full Kitchen Sheet, $A_{\text{Teig}} = 362{,}9\text{ cm}^2$)
 
-Following an iterative hypothesis–experiment–verify–keep/discard loop (`results/autoresearch_log.json`):
+Following an iterative hypothesis–experiment–verify–keep/discard loop (`results/autoresearch_log.json`) on the real 1:1 `IMG_0777.jpg` dough sheet ($23{,}4 \times 21{,}2\text{ cm}$, balanced $n_i \ge 2$, cap $\le 5$ per shape):
 
-| Exp | Method / Hypothesis | $\rho$ (%) | $\Delta\rho$ | Area ($\text{cm}^2$) | Decision |
-|---:|---|---:|---:|---:|---|
-| 00 | Naive $2\times 5$ upright grid baseline | $78{,}51$ | — | $347{,}36$ | `keep` |
-| 01 | Isotropic radial FFT raster NFP (36 angles) | $54{,}07$ | $-24{,}44$ | $162{,}54$ | `keep` |
-| 02 | Domain-matched polar potential (single order) | $54{,}07$ | $+0{,}00$ | $162{,}54$ | `discard` |
-| 03 | Contact-halo interlocking (single order) | $54{,}07$ | $+0{,}00$ | $162{,}54$ | `discard` |
-| 04 | Multi-order randomized & concavity-first portfolio ($50\times$) | $47{,}28$ | $-6{,}80$ | $141{,}58$ | `keep` |
-| 05 | Ruin-and-Recreate LNS on hull-defining pieces ($72$-angle FFT) | $43{,}90$ | $-3{,}37$ | $133{,}07$ | `keep` |
-| 06 | Continuous exact $SE(2)$ compaction + $360^\circ$ organic hull fit | $41{,}61$ | $-2{,}29$ | $127{,}84$ | `keep` |
-| 07 | Hybrid LNS topological jump + continuous polish #1 | $41{,}23$ | $-0{,}38$ | $127{,}02$ | `keep` |
-| 08 | Deep compaction with $90^\circ/180^\circ$ escape flips #2 | **$41{,}06$** | **$-0{,}17$** | **$126{,}65$** | **`keep`** |
-| 09 | Convergence check #3 | $41{,}05$ | $-0{,}01$ | $126{,}64$ | `discard` |
-| 10 | Cross-domain squircle transfer | $50{,}03$ | $+8{,}96$ | $149{,}37$ | `discard` |
+| Exp | Method / Hypothesis | Cookies $N$ | $\rho$ (%) | $\Delta\rho$ | $d_{\min}$ ($\text{mm}$) | Decision |
+|---:|---|---:|---:|---:|---:|---|
+| 00 | Naive unrotated row-grid baseline ($0^\circ$, $3\text{ mm}$ hand gap) | 20 | $58{,}86$ | — | $3{,}02$ | `keep` |
+| 01 | Center-out radial FFT (24 angles, $n_i \ge 2$) | 26 | $48{,}62$ | $-10{,}24$ | $1{,}57$ | `keep` |
+| 02 | Boundary-hugging wall-first FFT along `IMG_0777` contour | 25 | $44{,}68$ | $-3{,}95$ | $1{,}58$ | `keep` |
+| 03 | Contact-halo interlocking (48 angles, $7{,}5^\circ$ resolution) | 27 | $40{,}18$ | $-4{,}50$ | $1{,}58$ | `keep` |
+| 04 | Multi-strategy scanline & concavity portfolio | 26 | $42{,}17$ | $+2{,}00$ | $1{,}59$ | `discard` |
+| 05 | Continuous $SE(2)$ wall-compaction + pocket refill | 27 | $40{,}18$ | $+0{,}00$ | $1{,}58$ | `discard` |
+| 06 | Max-Void Targeted Ruin-and-Recreate LNS #1 | 27 | $40{,}18$ | $+0{,}00$ | $1{,}58$ | `discard` |
+| 07 | Max-Void Targeted Ruin-and-Recreate LNS #2 | **28** | **$39{,}64$** | **$-0{,}54$** | **$1{,}58$** | **`keep`** |
 
 ### Key Applied-Mathematics Finding
-Contrary to intuition, the asymmetric empirical hand-rolled dough (`IMG_0777`, $\rho = 41{,}06\,\%$) **outperformed** both the pure ellipse ($42{,}10\,\%$) and the symmetric squircle ($43{,}48\,\%$) on the 10-figure complete set. Because the 10 cutters themselves contain strongly tapered and curved figures (*Tannenbaum*, *Sternschnuppe*, *Zuckerstange*, *Engel*), the dominant $k = 3$ Fourier asymmetry of real rolled dough accommodates tapered pieces in its rounded apex while seating flatter/broader figures (*Schwein*, *Schaf*, *Zuckerstange*) along the flattened base and shoulders.
+On the exact same dough area ($A_{\text{Teig}} = 362{,}9\text{ cm}^2$), Auto-Research increased yield from **20 to 28 cookies** ($+40\,\%$ more cookies, $-19{,}22$ percentage points waste). Across the same-area geometry ablation, the empirical hand-rolled dough from `IMG_0777.jpg` ($28$ cookies, $\rho = 39{,}64\,\%$) outperformed both the pure ellipse ($27$ cookies, $40{,}94\,\%$) and the symmetric rounded rectangle ($27$ cookies, $41{,}17\,\%$).
