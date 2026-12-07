@@ -455,6 +455,7 @@
     height: 100%;
     background: var(--pine-light);
     border-right: 1.5px solid var(--ink);
+    transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .sat-pill {
     font-family: var(--font-mono);
@@ -1238,7 +1239,7 @@ const state = {
   barsRaf: null,
   frontierRaf: null,
   shapesRaf: null,
-  chartSeen: { bars: false, frontier: false, shapes: false },
+  seen: { arena: false, inspector: false, bars: false, frontier: false, shapes: false },
 };
 
 function transformPoly(verts, tx, ty, th) {
@@ -1484,8 +1485,9 @@ function renderLeaderboard() {
   });
 
   const tbody = document.getElementById("lb-body");
+  const showFullBars = REDUCED_MOTION || state.seen.arena;
   tbody.innerHTML = rows
-    .map((s) => {
+    .map((s, idx) => {
       const m = s.metrics;
       const sel = s.model.slug === state.selectedSlug ? "selected" : "";
       const rankClass = s.rank <= 3 ? `rank-${s.rank}` : "";
@@ -1496,6 +1498,9 @@ function renderLeaderboard() {
             ? "cat-baseline"
             : "cat-frontier";
       const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open Weights" : s.model.category;
+      const pctStr = m.utilization_pct.toFixed(2);
+      const barW = showFullBars ? `${pctStr}%` : "0%";
+      const barDelay = showFullBars ? "" : `transition-delay:${idx * 75}ms;`;
       return `
         <tr class="${sel}" data-slug="${s.model.slug}">
           <td><span class="rank-badge ${rankClass}">${s.rank}</span></td>
@@ -1508,8 +1513,8 @@ function renderLeaderboard() {
             </div>
           </td>
           <td class="util-cell">
-            <div class="util-num">${m.utilization_pct.toFixed(2)}%</div>
-            <div class="util-bar"><div class="util-bar-fill" style="width:${m.utilization_pct.toFixed(2)}%"></div></div>
+            <div class="util-num">${pctStr}%</div>
+            <div class="util-bar"><div class="util-bar-fill" data-target="${pctStr}" style="width:${barW};${barDelay}"></div></div>
           </td>
           <td class="mono nowrap">${m.waste_pct.toFixed(2)}%</td>
           <td class="mono nowrap col-hide-sm">${m.figures_area_cm2.toFixed(1)}</td>
@@ -1524,10 +1529,22 @@ function renderLeaderboard() {
   tbody.querySelectorAll("tr").forEach((tr) => {
     tr.addEventListener("click", () => {
       stopAllArenaAnimations();
+      state.seen.arena = true;
+      state.seen.inspector = true;
       state.selectedSlug = tr.dataset.slug;
       state.visibleCount = null;
       renderLeaderboard();
       renderInspector({ cascade: true, cascadeStepMs: 16 });
+    });
+  });
+}
+
+function animateLeaderboardBars() {
+  const fills = document.querySelectorAll("#lb-body .util-bar-fill");
+  requestAnimationFrame(() => {
+    fills.forEach((el) => {
+      const target = el.dataset.target;
+      if (target) el.style.width = `${target}%`;
     });
   });
 }
@@ -1679,7 +1696,7 @@ function startFrontierTour() {
   state.tourTimer = setInterval(showStep, 2600);
 }
 
-function renderBarsChart(animate = false) {
+function renderBarsChart(mode = "static") {
   if (state.barsRaf) {
     cancelAnimationFrame(state.barsRaf);
     state.barsRaf = null;
@@ -1694,6 +1711,8 @@ function renderBarsChart(animate = false) {
   const height = padT + rows.length * rowH + 26;
   svg.setAttribute("viewBox", `0 0 560 ${height}`);
 
+  const startZero = !REDUCED_MOTION && (mode === "empty" || mode === "animate");
+
   let html = "";
   [0, 25, 50, 75, 100].forEach((tick) => {
     const x = padL + (tick / 100) * barW;
@@ -1706,24 +1725,24 @@ function renderBarsChart(animate = false) {
     const y = padT + i * rowH;
     const u = s.metrics.utilization_pct;
     const w = (u / 100) * barW;
-    targets.push({ w, u, delay: i * 90 });
+    targets.push({ w, u, delay: i * 110 });
     const fill = i === 0 ? "#1B4332" : s.model.category === "baseline" ? "#9C8B7E" : "#2D6A4F";
     const shortName = s.model.name.length > 24 ? s.model.name.slice(0, 23) + "…" : s.model.name;
     html += `
       <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
       <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
-      <rect class="util-rect" x="${padL}" y="${y + 4}" width="${animate && !REDUCED_MOTION ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
-      <text class="util-lbl" x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${animate && !REDUCED_MOTION ? "0.0%" : u.toFixed(1) + "%"}</text>
+      <rect class="util-rect" x="${padL}" y="${y + 4}" width="${startZero ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
+      <text class="util-lbl" x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${startZero ? "0.0%" : u.toFixed(1) + "%"}</text>
     `;
   });
 
   svg.innerHTML = html;
-  if (!animate || REDUCED_MOTION) return;
+  if (mode !== "animate" || REDUCED_MOTION) return;
 
   const rects = [...svg.querySelectorAll(".util-rect")];
   const lbls = [...svg.querySelectorAll(".util-lbl")];
   const start = performance.now();
-  const dur = 820;
+  const dur = 1150;
 
   function tick(now) {
     let anyActive = false;
@@ -1744,7 +1763,7 @@ function renderBarsChart(animate = false) {
   state.barsRaf = requestAnimationFrame(tick);
 }
 
-function renderFrontierChart(animate = false) {
+function renderFrontierChart(mode = "static") {
   if (state.frontierRaf) {
     cancelAnimationFrame(state.frontierRaf);
     state.frontierRaf = null;
@@ -1768,13 +1787,15 @@ function renderFrontierChart(animate = false) {
   const maxY = 66;
   const minY = 14;
 
+  const startZero = !REDUCED_MOTION && (mode === "empty" || mode === "animate");
+
   const xOf = (i) => padL + (i / Math.max(1, hist.length - 1)) * plotW;
   const yOf = (v) => padT + ((maxY - v) / (maxY - minY)) * plotH;
 
   let html = `
     <defs>
       <clipPath id="frontier-area-clip">
-        <rect id="frontier-clip-rect" x="${padL}" y="0" width="${animate && !REDUCED_MOTION ? 0 : plotW + padR}" height="${H}" />
+        <rect id="frontier-clip-rect" x="${padL}" y="0" width="${startZero ? 0 : plotW + padR}" height="${H}" />
       </clipPath>
     </defs>
   `;
@@ -1801,7 +1822,7 @@ function renderFrontierChart(animate = false) {
     const labelDy = isFirst ? -12 : isLast ? -13 : i % 2 === 0 ? -12 : 18;
     const anchor = isFirst ? "start" : isLast ? "end" : "middle";
     const lx = isFirst ? x + 4 : isLast ? x + 4 : x;
-    const hiddenStyle = animate && !REDUCED_MOTION ? ' style="opacity:0;transform:scale(0.3)"' : "";
+    const hiddenStyle = startZero ? ' style="opacity:0;transform:scale(0.3)"' : "";
     const clickCls = d.slug ? " clickable" : "";
     html += `
       <g class="frontier-dot${clickCls}" data-idx="${i}" data-slug="${d.slug || ""}"${hiddenStyle}>
@@ -1814,11 +1835,11 @@ function renderFrontierChart(animate = false) {
   });
 
   // Glowing traveler dot for animation
-  const lastPt = pts[pts.length - 1];
+  const startPt = pts[0];
   html += `
-    <g id="frontier-traveler" style="opacity:${animate && !REDUCED_MOTION ? 1 : 0}" pointer-events="none">
-      <circle id="frontier-halo" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="11" fill="#FFD166" fill-opacity="0.45" />
-      <circle id="frontier-runner" cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="5.5" fill="#FFD166" stroke="#23150E" stroke-width="2" />
+    <g id="frontier-traveler" style="opacity:${mode === "animate" && !REDUCED_MOTION ? 1 : 0}" pointer-events="none">
+      <circle id="frontier-halo" cx="${startPt[0].toFixed(1)}" cy="${startPt[1].toFixed(1)}" r="11" fill="#FFD166" fill-opacity="0.45" />
+      <circle id="frontier-runner" cx="${startPt[0].toFixed(1)}" cy="${startPt[1].toFixed(1)}" r="5.5" fill="#FFD166" stroke="#23150E" stroke-width="2" />
     </g>
   `;
 
@@ -1829,6 +1850,8 @@ function renderFrontierChart(animate = false) {
       const slug = g.dataset.slug;
       if (!slug) return;
       stopAllArenaAnimations();
+      state.seen.arena = true;
+      state.seen.inspector = true;
       state.selectedSlug = slug;
       state.visibleCount = null;
       renderLeaderboard();
@@ -1837,12 +1860,20 @@ function renderFrontierChart(animate = false) {
     });
   });
 
-  if (!animate || REDUCED_MOTION) {
+  const lineEl = svg.querySelector("#frontier-line");
+  if (mode === "empty" && !REDUCED_MOTION) {
+    const totalLen = lineEl.getTotalLength();
+    lineEl.style.strokeDasharray = `${totalLen}`;
+    lineEl.style.strokeDashoffset = `${totalLen}`;
+    if (livePill && hist.length) livePill.textContent = `${hist[0].waste.toFixed(2)}% WASTE`;
+    return;
+  }
+
+  if (mode !== "animate" || REDUCED_MOTION) {
     if (livePill) livePill.textContent = `${hist[hist.length - 1].waste.toFixed(2)}% WASTE`;
     return;
   }
 
-  const lineEl = svg.querySelector("#frontier-line");
   const clipRect = svg.querySelector("#frontier-clip-rect");
   const traveler = svg.querySelector("#frontier-traveler");
   const halo = svg.querySelector("#frontier-halo");
@@ -1853,12 +1884,12 @@ function renderFrontierChart(animate = false) {
   lineEl.style.strokeDasharray = `${totalLen}`;
   lineEl.style.strokeDashoffset = `${totalLen}`;
 
-  const duration = 1850;
+  const duration = 2050;
   const start = performance.now();
 
   function step(now) {
     const rawT = Math.min(1, (now - start) / duration);
-    const t = 1 - Math.pow(1 - rawT, 2.4);
+    const t = 1 - Math.pow(1 - rawT, 2.3);
     const curLen = t * totalLen;
     lineEl.style.strokeDashoffset = `${totalLen - curLen}`;
 
@@ -1895,7 +1926,7 @@ function renderFrontierChart(animate = false) {
   state.frontierRaf = requestAnimationFrame(step);
 }
 
-function renderShapesChart(animate = false) {
+function renderShapesChart(mode = "static") {
   if (state.shapesRaf) {
     cancelAnimationFrame(state.shapesRaf);
     state.shapesRaf = null;
@@ -1906,6 +1937,8 @@ function renderShapesChart(animate = false) {
   const W = 1120;
   const H = 250;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const startZero = !REDUCED_MOTION && (mode === "empty" || mode === "animate");
 
   const padL = 54;
   const padR = 20;
@@ -1944,10 +1977,10 @@ function renderShapesChart(animate = false) {
       const bh = (totalA / maxArea) * plotH;
       const bx = gx + mIdx * (bw + 2);
       const by = baseY - bh;
-      barsMeta.push({ bh, delay: i * 48 + mIdx * 55 });
-      const initY = animate && !REDUCED_MOTION ? baseY : by;
-      const initH = animate && !REDUCED_MOTION ? 0 : bh;
-      const initOp = animate && !REDUCED_MOTION ? 0 : 1;
+      barsMeta.push({ bh, delay: i * 55 + mIdx * 65 });
+      const initY = startZero ? baseY : by;
+      const initH = startZero ? 0 : bh;
+      const initOp = startZero ? 0 : 1;
       html += `
         <rect class="shape-bar" x="${bx.toFixed(1)}" y="${initY.toFixed(1)}" width="${bw.toFixed(1)}" height="${initH.toFixed(1)}" rx="4" fill="${modelFills[mIdx]}" stroke="#23150E" stroke-width="1.5" />
         <text class="shape-cnt" x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E" opacity="${initOp}">${cnt}</text>
@@ -1961,12 +1994,12 @@ function renderShapesChart(animate = false) {
   });
 
   svg.innerHTML = html;
-  if (!animate || REDUCED_MOTION) return;
+  if (mode !== "animate" || REDUCED_MOTION) return;
 
   const rects = [...svg.querySelectorAll(".shape-bar")];
   const cnts = [...svg.querySelectorAll(".shape-cnt")];
   const start = performance.now();
-  const dur = 680;
+  const dur = 920;
 
   function tick(now) {
     let anyActive = false;
@@ -1974,12 +2007,11 @@ function renderShapesChart(animate = false) {
       const elapsed = now - start - bm.delay;
       const p = Math.max(0, Math.min(1, elapsed / dur));
       if (p < 1) anyActive = true;
-      // Gentle overshoot spring settle
       const eased = 1 - Math.pow(1 - p, 3);
       const curH = bm.bh * eased;
       rects[i].setAttribute("y", (baseY - curH).toFixed(1));
       rects[i].setAttribute("height", curH.toFixed(1));
-      cnts[i].setAttribute("opacity", p > 0.65 ? ((p - 0.65) / 0.35).toFixed(2) : "0");
+      cnts[i].setAttribute("opacity", p > 0.62 ? ((p - 0.62) / 0.38).toFixed(2) : "0");
     });
     if (anyActive) {
       state.shapesRaf = requestAnimationFrame(tick);
@@ -1993,21 +2025,42 @@ function renderShapesChart(animate = false) {
 function setupScrollAnimations() {
   if (REDUCED_MOTION) return;
   const targets = [
-    { key: "bars", el: document.getElementById("chart-bars"), fn: () => renderBarsChart(true) },
-    { key: "frontier", el: document.getElementById("chart-frontier"), fn: () => renderFrontierChart(true) },
-    { key: "shapes", el: document.getElementById("chart-shapes"), fn: () => renderShapesChart(true) },
+    { key: "arena", el: document.getElementById("lb-body"), fn: () => animateLeaderboardBars() },
+    {
+      key: "inspector",
+      el: document.getElementById("insp-svg"),
+      fn: () => {
+        if (!state.animTimer && !state.tourTimer) {
+          renderInspector({ cascade: true, cascadeStepMs: 22 });
+        }
+      },
+    },
+    { key: "bars", el: document.getElementById("chart-bars"), fn: () => renderBarsChart("animate") },
+    { key: "frontier", el: document.getElementById("chart-frontier"), fn: () => renderFrontierChart("animate") },
+    { key: "shapes", el: document.getElementById("chart-shapes"), fn: () => renderShapesChart("animate") },
   ];
 
-  function checkVisible() {
+  function isComfortablyInView(el) {
     const vh = window.innerHeight || document.documentElement.clientHeight;
-    targets.forEach((t) => {
-      if (!t.el || state.chartSeen[t.key]) return;
-      const r = t.el.getBoundingClientRect();
-      if (r.top < vh * 0.92 && r.bottom > 20) {
-        state.chartSeen[t.key] = true;
-        t.fn();
-      }
-    });
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return false;
+    // Wait until the element clears the mobile bottom bar / lower viewport edge
+    const enterLine = r.height > vh * 0.72 ? vh * 0.68 : vh * 0.74;
+    return r.top <= enterLine && r.bottom >= vh * 0.16;
+  }
+
+  function triggerIfReady(t) {
+    if (!t || !t.el || state.seen[t.key]) return false;
+    if (isComfortablyInView(t.el)) {
+      state.seen[t.key] = true;
+      t.fn();
+      return true;
+    }
+    return false;
+  }
+
+  function checkVisible() {
+    targets.forEach((t) => triggerIfReady(t));
   }
 
   if ("IntersectionObserver" in window) {
@@ -2016,18 +2069,18 @@ function setupScrollAnimations() {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const hit = targets.find((t) => t.el === entry.target);
-          if (hit && !state.chartSeen[hit.key]) {
-            state.chartSeen[hit.key] = true;
-            hit.fn();
+          if (hit && triggerIfReady(hit)) {
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" }
+      { threshold: [0.25, 0.45, 0.65], rootMargin: "0px 0px -18% 0px" }
     );
     targets.forEach((t) => { if (t.el) observer.observe(t.el); });
   }
   window.addEventListener("scroll", checkVisible, { passive: true });
+  window.addEventListener("resize", checkVisible, { passive: true });
+  setTimeout(checkVisible, 140);
 }
 
 function wireEvents() {
@@ -2035,6 +2088,7 @@ function wireEvents() {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#category-filters .filter-chip").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
+      state.seen.arena = true;
       state.category = btn.dataset.cat;
       renderLeaderboard();
     });
@@ -2044,12 +2098,14 @@ function wireEvents() {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#sort-controls .filter-chip").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
+      state.seen.arena = true;
       state.sortBy = btn.dataset.sort;
       renderLeaderboard();
     });
   });
 
   document.getElementById("btn-animate").addEventListener("click", () => {
+    state.seen.inspector = true;
     if (state.animTimer) {
       stopStampAnimation();
       state.visibleCount = null;
@@ -2060,6 +2116,7 @@ function wireEvents() {
   });
 
   document.getElementById("btn-tour").addEventListener("click", () => {
+    state.seen.inspector = true;
     if (state.tourTimer) {
       stopTour();
     } else {
@@ -2129,9 +2186,9 @@ function wireEvents() {
 renderHero(true);
 renderLeaderboard();
 renderInspector();
-renderBarsChart(false);
-renderFrontierChart(false);
-renderShapesChart(false);
+renderBarsChart(REDUCED_MOTION ? "static" : "empty");
+renderFrontierChart(REDUCED_MOTION ? "static" : "empty");
+renderShapesChart(REDUCED_MOTION ? "static" : "empty");
 setupScrollAnimations();
 wireEvents();
 </script>
