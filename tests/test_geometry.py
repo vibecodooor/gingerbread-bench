@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
+import tempfile
 import sys
 from pathlib import Path
+from unittest.mock import patch
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +17,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from gingerbread_bench.shapes import (
-    NAMES, SHAPES, TOTAL_10_AREA, transform_poly, poly_poly_min_dist,
+    DEFAULT_CLEARANCE_CM, DEFAULT_MARGIN_CM, NAMES, SHAPES, TOTAL_10_AREA, transform_poly, poly_poly_min_dist,
 )
 from gingerbread_bench.dough import (
     ORGANIC_DOUGH, SQUIRCLE_DOUGH, ELLIPSE_DOUGH, PROFILES,
@@ -62,17 +65,17 @@ def test_benchmark_results_strict():
     res_path = ROOT / "results" / "benchmark_results.json"
     assert res_path.exists()
     data = json.loads(res_path.read_text(encoding="utf-8"))
-    cl = data["clearance_cm"]
-    mg = data["margin_cm"]
+    assert data["clearance_cm"] == DEFAULT_CLEARANCE_CM
+    assert data["margin_cm"] == DEFAULT_MARGIN_CM
 
     solutions = [
         ("naive_sheet", data["naive_sheet"], 1, 6, True),
         ("full_sheet", data["full_sheet"], 2, 6, True),
-        ("ablation_squircle", data["ablation_sheet"]["squircle"], 2, 6, False),
-        ("ablation_ellipse", data["ablation_sheet"]["ellipse"], 2, 6, False),
+        *((f"ablation_{name}", sheet, 2, 6, name == "organic") for name, sheet in data["ablation_sheet"].items()),
         ("compact_10", data["compact_10"], 1, 1, False),
     ]
 
+    assert set(data["ablation_sheet"]) == {"organic", "squircle", "ellipse"}
     for label, sol, min_c, max_c, check_fixed_r in solutions:
         pls = sol["placements"]
         counts = {nm: 0 for nm in NAMES}
@@ -92,12 +95,15 @@ def test_benchmark_results_strict():
             for j in range(i + 1, len(polys)):
                 d = poly_poly_min_dist(polys[i], polys[j])
                 min_d = min(min_d, d)
-        assert min_d >= cl - 1e-7, f"{label}: exact min_d={min_d:.6f} < {cl}"
+        assert min_d >= DEFAULT_CLEARANCE_CM, f"{label}: pairwise clearance {min_d:.6f} cm"
 
         # Stronger whole-polygon edge-to-boundary check (catches concave boundary grazing!)
         prof = PROFILES[sol["profile"]]
         min_edge = prof.exact_polygons_edge_margin(polys, sol["a"], sol["b"], n_boundary=320)
-        assert min_edge >= mg - 1e-7, f"{label}: whole-polygon min_edge={min_edge:.6f} < {mg}"
+        assert min_edge >= DEFAULT_MARGIN_CM, f"{label}: boundary clearance {min_edge:.6f} cm"
+        if label.startswith("ablation_"):
+            assert math.isclose(min_edge, sol["min_edge_cm"], abs_tol=1e-10)
+            assert math.isclose(min_d, sol["min_dist_cm"], abs_tol=1e-10)
 
         calc_area = prof.exact_area(sol["a"], sol["b"])
         calc_fig = sum(SHAPES[p[0]]["area"] for p in pls)
@@ -124,6 +130,81 @@ def test_arena_submissions():
     for r in subs:
         assert r.ok, f"Submission failed ({r.path}): {r.errors}"
         assert r.sat_verified is True
+        assert r.min_dist_cm >= DEFAULT_CLEARANCE_CM and r.min_edge_cm >= DEFAULT_MARGIN_CM
+
+
+def test_runner_rejects_insufficient_boundary_clearance():
+    from gingerbread_bench.run_benchmark import verify_solution_strict
+
+    data = json.loads((ROOT / "results/benchmark_results.json").read_bytes())
+    sheet = data["ablation_sheet"]["organic"]
+    # The archived Hahn pose had only 0.19570 mm of whole-polygon boundary clearance.
+    pose = next(p for p in sheet["placements"] if p[0] == "Hahn" and p[1] > 8)
+    pose[1:3] = [8.188, 6.76]
+    try:
+        verify_solution_strict(sheet, DEFAULT_CLEARANCE_CM, DEFAULT_MARGIN_CM, "organic", min_copies=2)
+    except ValueError as exc:
+        assert "Boundary clearance too small" in str(exc)
+    else:
+        raise AssertionError("The runner accepted a sub-0.20 mm boundary gap")
+
+
+def test_v3_pilot_archive():
+    from gingerbread_bench.optimizer import polygon_clearances
+    from gingerbread_bench.shapes import polygon_area_and_centroid
+    from gingerbread_bench.v3_sheets import cutters, sheets
+
+    results = json.loads((ROOT / "results/v3_gonogo.json").read_bytes())
+    shapes, instances = cutters(), sheets()
+    expected_areas = {"tile": 12, "diamond": 9, "house": 17.5, "elbow": 11, "horseshoe": 11, "fork": 14}
+    assert set(shapes) == set(expected_areas)
+    for n, v in shapes.items():
+        assert math.isclose(polygon_area_and_centroid(v)[0], expected_areas[n])
+    runs = results["runs"]
+    methods = ["row_grid", "angle_greedy", "random_multistart"]
+    expected = {(n, m, seed) for n in instances for m in methods for seed in results["seeds"]}
+    assert len(runs) == len(expected)
+    assert {(r["sheet"], r["solver"], r["seed"]) for r in runs} == expected
+    for run in runs:
+        sheet = instances[run["sheet"]]
+        sheet_area = sheet.profile.exact_area(sheet.a, sheet.b)
+        assert math.isclose(sheet_area, 362.93, abs_tol=.005)
+        poses = run["placements"]
+        counts = {n: sum(p[0] == n for p in poses) for n in shapes}
+        assert counts == run["counts"] and all(2 <= n <= 6 for n in counts.values())
+        polys = [transform_poly(shapes[n], x, y, theta) for n, x, y, theta in poses]
+        pair, edge = polygon_clearances(polys, sheet.profile, sheet.a, sheet.b)
+        assert pair >= DEFAULT_CLEARANCE_CM and math.isclose(pair, run["pair_gap_cm"])
+        assert edge >= DEFAULT_MARGIN_CM and math.isclose(edge, run["edge_gap_cm"])
+        utilization = 100 * sum(expected_areas[n] * c for n, c in counts.items()) / sheet_area
+        assert run["quotas_met"] and math.isclose(utilization, run["utilization_pct"])
+
+
+def test_inline_submission_json():
+    from gingerbread_bench import build_site
+
+    value = {"model": {"name": "</ScRiPt> '\" & \u2028\u2029"}}
+    with tempfile.TemporaryDirectory(dir=ROOT) as temp, patch.object(build_site, "build_payload", return_value=value):
+        page = build_site.build_site(Path(temp) / "index.html").read_text(encoding="utf-8")
+    encoded = page.split('id="arena-data">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(encoded) == value
+    for ch in "<>&\u2028\u2029":
+        assert ch not in encoded
+
+
+def test_site_check():
+    cli = [sys.executable, str(SRC / "gingerbread_bench/build_site.py"), "--skip-sat"]
+    assert subprocess.run(cli, capture_output=True).returncode != 0
+    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+        out = Path(temp) / "preview.html"
+        subprocess.run([*cli, "--out", str(out)], check=True, capture_output=True)
+        check = [*cli, "--out", str(out), "--check"]
+        subprocess.run(check, check=True, capture_output=True)
+        altered = out.read_bytes().replace(b"\n", b"\r\n")
+        out.write_bytes(altered)
+        result = subprocess.run(check, capture_output=True)
+        assert result.returncode != 0 and b"differs from a fresh build" in result.stderr
+        assert out.read_bytes() == altered
 
 
 if __name__ == "__main__":
@@ -132,4 +213,8 @@ if __name__ == "__main__":
     test_collision_detector()
     test_benchmark_results_strict()
     test_arena_submissions()
+    test_runner_rejects_insufficient_boundary_clearance()
+    test_v3_pilot_archive()
+    test_inline_submission_json()
+    test_site_check()
     print("ALL AUDIT-HARDENED TESTS PASSED.")

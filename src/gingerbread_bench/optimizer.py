@@ -29,6 +29,14 @@ SHEET_R_ORGANIC: float = 10.70
 SHEET_AREA_CM2: float = ORGANIC_DOUGH.exact_area(SHEET_R_ORGANIC, SHEET_R_ORGANIC)
 
 
+def polygon_clearances(polys: list[np.ndarray], profile: DoughProfile, a: float, b: float) -> tuple[float, float]:
+    pair_gap = min(
+        (poly_poly_min_dist(p, q) for i, p in enumerate(polys) for q in polys[i + 1:]),
+        default=math.inf,
+    )
+    return pair_gap, profile.exact_polygons_edge_margin(polys, a, b, n_boundary=320)
+
+
 def verify_and_pack_fixed_dough(
     placements: list[list],
     profile: DoughProfile,
@@ -189,6 +197,8 @@ def exact_pose_ok(
             continue
         if poly_poly_min_dist(poly, existing_polys[j]) < clearance_cm:
             return None
+    if profile.exact_polygons_edge_margin([poly], a, b, n_boundary=320) < margin_cm:
+        return None
     return poly
 
 
@@ -563,7 +573,7 @@ def compact_contact_and_refill(
             e_old = -profile.max_normalized_radius(polys[idx], a, b, margin_cm)
             e_new = -profile.max_normalized_radius(cand, a, b, margin_cm)
 
-        if e_new <= e_old + 0.003 * (1.0 - frac):
+        if e_new <= e_old + 0.003 * (1.0 - frac) and profile.exact_polygons_edge_margin([cand], a, b) >= margin_cm:
             state[idx][1], state[idx][2], state[idx][3] = nx, ny, nth
             polys[idx] = cand
 
@@ -720,7 +730,8 @@ def max_void_lns_contact(
                 break
 
         cand = verify_and_pack_fixed_dough(new_pls, profile, a, b, margin_cm, clearance_cm)
-        if cand["min_dist_cm"] >= clearance_cm - 1e-3 and cand["waste_pct"] < best["waste_pct"] - 0.04:
+        if (cand["min_dist_cm"] >= clearance_cm and cand["min_edge_cm"] >= margin_cm
+                and cand["waste_pct"] < best["waste_pct"] - 0.04):
             best = cand
 
     return best

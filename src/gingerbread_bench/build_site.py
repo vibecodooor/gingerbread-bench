@@ -236,6 +236,9 @@ def build_payload(run_sat: bool = True) -> dict[str, Any]:
     entries = []
     for idx, r in enumerate(verified, start=1):
         d = r.to_public_dict()
+        if any(not isinstance(d["model"][key], str) for key in ("name", "slug", "provider", "category")):
+            raise ValueError(f"{r.path}: model name, slug, provider and category must be strings")
+        d["metrics"] = {k: round(v, 10) if isinstance(v, float) else v for k, v in d["metrics"].items()}
         d["rank"] = idx
         d["placements"] = [
             [nm, round(float(x), 5), round(float(y), 5), round(float(th), 6)]
@@ -251,6 +254,7 @@ def build_payload(run_sat: bool = True) -> dict[str, Any]:
             {
                 "label": best["model"]["name"],
                 "tag": "New SOTA",
+                "slug": best["model"]["slug"],
                 "waste": round(best["metrics"]["waste_pct"], 4),
                 "util": round(best["metrics"]["utilization_pct"], 4),
                 "n": best["metrics"]["n_pieces"],
@@ -692,7 +696,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .rank-2 { background: var(--mint); }
   .rank-3 { background: var(--blush); }
 
-  .model-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .model-name { background: transparent; border: 0; padding: 0; text-align: left; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
   .model-meta {
     margin-top: 3px;
     font-size: 11.5px;
@@ -1126,7 +1130,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <span><span class="live-dot"></span>GINGERBREAD BENCH ARENA</span>
     <span>CURRENT SOTA: <code id="ticker-sota">78.05% UTIL / 21.95% WASTE</code></span>
     <span>FIXED DOMAIN: <code>R = 10.70 cm · 2 &le; n_i &le; 6</code></span>
-    <span>EXACT-Q SAT VERIFIED ON EVERY PR</span>
+    <span>EXACT-Q DISJOINTNESS CHECK</span>
   </div>
 </div>
 
@@ -1155,8 +1159,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <span class="kicker">Non-Convex 2D Nesting &middot; AI Arena</span>
       <h1 class="hero-title">Waste out.<br/>Cookies in.</h1>
       <p class="hero-lead">
-        Pack 10 calibrated non-convex cookie cutters into one real hand-rolled dough sheet.
-        No reflections, strict balance quotas, and machine-checked exact-rational non-overlap proofs on every submission.
+        An open, single-sheet challenge. Pack 2 to 6 copies of each of the 10 cutters inside the published dough contour.
       </p>
       <div class="hero-kpis">
         <div class="kpi">
@@ -1189,7 +1192,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
           <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
         </div>
-        <span class="status-text">&#10003; Q-SAT</span>
+        <span class="status-text" id="hero-proof"></span>
       </div>
       <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
     </div>
@@ -1333,7 +1336,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="flat-card">
         <div class="rule-num">02</div>
         <h3>Fixed Empirical Dough</h3>
-        <p>K = 6 polar Fourier contour extracted from a real hand-rolled sheet (IMG_0777) at R = 10.70 cm (362.9326 cm&sup2; exact Parseval area).</p>
+        <p>K = 6 polar Fourier contour extracted from a real hand-rolled sheet at R = 10.70 cm (362.9326 cm&sup2; exact Parseval area).</p>
       </div>
       <div class="flat-card">
         <div class="rule-num">03</div>
@@ -1352,8 +1355,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <div class="flat-card">
         <div class="rule-num">06</div>
-        <h3>Exact-Q SAT + Lean 4</h3>
-        <p>Each valid layout is ear-clip triangulated and proved pairwise disjoint via exact rational hyperplanes in Q&sup3; (zero floating-point trust).</p>
+        <h3>Exact-Q disjointness</h3>
+        <p>The verifier checks pairwise disjointness of the transformed polygons rounded to a 10<sup>&minus;6</sup> cm grid. It computes clearance distances in float64.</p>
       </div>
     </div>
 
@@ -1385,32 +1388,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="section-head">
       <div>
-        <span class="kicker">Why It Measures Real AI</span>
-        <h2 class="section-title">What Makes This a Strong AI Benchmark</h2>
-        <p class="section-sub">Unlike static QA or memorized coding puzzles, non-convex packing is &exist;R-complete and tests end-to-end engineering, algorithmic invention, and precision.</p>
+        <span class="kicker">Open challenge</span>
+        <h2 class="section-title">What the score measures</h2>
+        <p class="section-sub">The leaderboard ranks submitted layouts on one public instance.</p>
       </div>
     </div>
 
     <div class="eval-grid">
       <div class="utility-card">
-        <span class="utility-tag">01 &middot; ZERO CONTAMINATION</span>
-        <h3>Fresh Real Geometry</h3>
-        <p>Both the 10 cutter polygons and the empirical dough sheet come from freshly shot kitchen photographs&mdash;impossible to memorize from pretraining corpora.</p>
+        <span class="utility-tag">FRESH KITCHEN GEOMETRY</span>
+        <h3>Fixed outlines</h3>
+        <p>The dataset fixes the outlines of ten physical cutters and one hand-rolled dough sheet.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">02 &middot; AGENTIC ENGINEERING</span>
-        <h3>No One-Shot Guessing</h3>
-        <p>Reaching 77%+ utilization requires writing fast C/C++ geometry kernels, SDFs, L-BFGS, or basin-hopping, debugging edge bugs, and iterating under a compute budget.</p>
+        <span class="utility-tag">SOLVER DESIGN</span>
+        <h3>Search methods</h3>
+        <p>Entries can use grid search, continuous optimization, or other methods. Each submission supplies the final cutter poses.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">03 &middot; UNHACKABLE GRADING</span>
+        <span class="utility-tag">DETERMINISTIC VERIFIER</span>
         <h3>Exact-Q Verification</h3>
-        <p>Zero LLM-as-a-judge noise. A 1-second deterministic verifier checks all six rules from raw poses alone and proves non-overlap over exact rationals.</p>
+        <p>The verifier reconstructs each polygon, measures clearances and checks copy counts. Exact rational arithmetic checks disjointness after coordinate rounding.</p>
       </div>
       <div class="utility-card">
-        <span class="utility-tag">04 &middot; NO SATURATION</span>
-        <h3>Continuous Headroom</h3>
-        <p>Clean separation from naive stamping (41.5%) to heuristics (70.5%) to frontier models (75.7%&ndash;77.5%), with open room remaining toward 80%+.</p>
+        <span class="utility-tag">LEADERBOARD</span>
+        <h3>Best known layout</h3>
+        <p>The highest verified utilization gives a lower bound on the best possible packing. The optimum is unknown.</p>
       </div>
     </div>
   </div>
@@ -1435,12 +1438,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="flat-card">
         <div class="rule-num">2</div>
         <h3>Run Exact-Q Verifier</h3>
-        <p>Validate geometry, 320-segment boundary clearance, copy quotas, and exact rational SAT proofs locally in ~1 second.</p>
+        <p>Validate geometry, 320-segment boundary clearance, copy quotas, and exact rational SAT proofs locally.</p>
       </div>
       <div class="flat-card">
         <div class="rule-num">3</div>
         <h3>Open Pull Request</h3>
-        <p>GitHub Actions automatically re-verifies every placement from scratch and rebuilds this Arena leaderboard on merge.</p>
+        <p>Include the regenerated leaderboard. CI checks the placements and compares the page with a fresh build.</p>
       </div>
     </div>
 
@@ -1497,8 +1500,9 @@ python3 src/gingerbread_bench/build_site.py</pre>
   </div>
 </footer>
 
+<script type="application/json" id="arena-data">__ARENA_DATA_JSON__</script>
 <script>
-const DATA = __ARENA_DATA_JSON__;
+const DATA = JSON.parse(document.getElementById("arena-data").textContent);
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -1517,6 +1521,15 @@ const state = {
   shapesRaf: null,
   seen: { arena: false, inspector: false, bars: false, frontier: false, shapes: false },
 };
+
+function escHtml(value) {
+  const entities = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"};
+  return String(value).replace(/[&<>"']/g, ch => entities[ch]);
+}
+
+function satLabel(metrics) {
+  return metrics.sat_verified ? "✓ Q-SAT" : "FLOAT64 ONLY";
+}
 
 function transformPoly(verts, tx, ty, th) {
   const c = Math.cos(th);
@@ -1734,6 +1747,7 @@ function renderHero(animateCascade = false) {
     document.getElementById("hero-pieces").textContent = String(m.n_pieces);
     document.getElementById("hero-models").textContent = String(DATA.submissions.length);
   }
+  document.getElementById("hero-proof").textContent = satLabel(m);
   document.getElementById("hero-card-model").textContent = `#1 ${best.model.name}`;
   document.getElementById("hero-card-stats").textContent =
     `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} cookies · gap ${(m.min_dist_cm * 10).toFixed(3)} mm`;
@@ -1750,7 +1764,7 @@ function renderHero(animateCascade = false) {
 function renderLeaderboard() {
   let rows = DATA.submissions.filter((s) => {
     if (state.category === "all") return true;
-    if (state.category === "models") return s.model.category !== "baseline";
+    if (state.category === "models") return ["frontier", "open-weights"].includes(s.model.category);
     return s.model.category === state.category;
   });
 
@@ -1778,14 +1792,14 @@ function renderLeaderboard() {
       const barW = showFullBars ? `${pctStr}%` : "0%";
       const barDelay = showFullBars ? "" : `transition-delay:${idx * 75}ms;`;
       return `
-        <tr class="${sel}" data-slug="${s.model.slug}">
+        <tr class="${sel}" data-slug="${escHtml(s.model.slug)}">
           <td><span class="rank-badge ${rankClass}">${s.rank}</span></td>
           <td>
-            <div class="model-name">${s.model.name}</div>
+            <button type="button" class="model-name" aria-pressed="${Boolean(sel)}">${escHtml(s.model.name)}</button>
             <div class="model-meta">
-              <span>${s.model.provider}</span>
+              <span>${escHtml(s.model.provider)}</span>
               <span>&middot;</span>
-              <span class="cat-tag ${catClass}">${catLabel}</span>
+              <span class="cat-tag ${catClass}">${escHtml(catLabel)}</span>
             </div>
           </td>
           <td class="util-cell">
@@ -1796,7 +1810,7 @@ function renderLeaderboard() {
           <td class="mono nowrap col-hide-sm">${m.figures_area_cm2.toFixed(1)}</td>
           <td class="mono nowrap col-hide-sm">${m.n_pieces}</td>
           <td class="mono nowrap col-hide-sm">${(m.min_dist_cm * 10).toFixed(2)} mm</td>
-          <td class="nowrap col-hide-sm"><span class="sat-pill">&#10003; Q-SAT</span></td>
+          <td class="nowrap col-hide-sm"><span class="sat-pill">${satLabel(m)}</span></td>
         </tr>
       `;
     })
@@ -1809,7 +1823,9 @@ function renderLeaderboard() {
       state.seen.inspector = true;
       state.selectedSlug = tr.dataset.slug;
       state.visibleCount = null;
+      const restoreFocus = tr.contains(document.activeElement);
       renderLeaderboard();
+      if (restoreFocus) tbody.querySelector("tr.selected button")?.focus();
       renderInspector({ cascade: true, cascadeStepMs: 16 });
     });
   });
@@ -1851,7 +1867,7 @@ function renderInspector(opts = {}) {
   const m = s.metrics;
   document.getElementById("insp-name").textContent = s.model.name;
   document.getElementById("insp-meta").textContent =
-    `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${m.tri_sat_certs.toLocaleString()} Q-SAT proofs`;
+    `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${satLabel(m)}`;
   document.getElementById("insp-util-pill").textContent = `${m.utilization_pct.toFixed(2)}% UTIL`;
   document.getElementById("insp-gap-readout").textContent =
     `d_min ${(m.min_dist_cm * 10).toFixed(3)} mm · edge ${(m.min_edge_cm * 10).toFixed(3)} mm`;
@@ -1934,7 +1950,7 @@ function startStampAnimation() {
       stopStampAnimation();
       renderCountsGrid(m.counts);
       pillEl.textContent = `${m.utilization_pct.toFixed(2)}% UTIL`;
-      metaEl.textContent = `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${m.tri_sat_certs.toLocaleString()} Q-SAT proofs`;
+      metaEl.textContent = `${s.model.provider} · ${m.waste_pct.toFixed(2)}% waste · ${m.n_pieces} cookies · ${satLabel(m)}`;
       return;
     }
     const nm = s.placements[idx][0];
@@ -2005,7 +2021,7 @@ function renderBarsChart(mode = "static") {
     const fill = i === 0 ? "#1B4332" : s.model.category === "baseline" ? "#9C8B7E" : "#2D6A4F";
     const shortName = s.model.name.length > 24 ? s.model.name.slice(0, 23) + "…" : s.model.name;
     html += `
-      <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${shortName}</text>
+      <text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#23150E">${escHtml(shortName)}</text>
       <rect x="${padL}" y="${y + 4}" width="${barW}" height="22" rx="7" fill="#EFE6DA" stroke="#23150E" stroke-width="1.5" />
       <rect class="util-rect" x="${padL}" y="${y + 4}" width="${startZero ? "0" : w.toFixed(1)}" height="22" rx="7" fill="${fill}" stroke="#23150E" stroke-width="1.5" />
       <text class="util-lbl" x="${padL + barW + 8}" y="${y + 19}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${startZero ? "0.0%" : u.toFixed(1) + "%"}</text>
@@ -2101,11 +2117,11 @@ function renderFrontierChart(mode = "static") {
     const hiddenStyle = startZero ? ' style="opacity:0;transform:scale(0.3)"' : "";
     const clickCls = d.slug ? " clickable" : "";
     html += `
-      <g class="frontier-dot${clickCls}" data-idx="${i}" data-slug="${d.slug || ""}"${hiddenStyle}>
+      <g class="frontier-dot${clickCls}" data-idx="${i}" data-slug="${escHtml(d.slug || "")}"${hiddenStyle}>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 7 : 5.2}" fill="${isLast ? "#FFD166" : "#1B4332"}" stroke="#23150E" stroke-width="2" />
         <text x="${lx.toFixed(1)}" y="${(y + labelDy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="#23150E">${d.waste.toFixed(1)}%</text>
       </g>
-      <text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#23150E">${d.label}</text>
+      <text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#23150E">${escHtml(d.label)}</text>
       <text x="${x.toFixed(1)}" y="${padT + plotH + 32}" text-anchor="middle" font-size="9.5" fill="#5C473B">${d.n} pcs</text>
     `;
   });
@@ -2231,7 +2247,7 @@ function renderShapesChart(mode = "static") {
     const lx = padL + idx * 215;
     html += `
       <rect x="${lx}" y="6" width="14" height="14" rx="4" fill="${modelFills[idx]}" stroke="#23150E" stroke-width="1.5" />
-      <text x="${lx + 20}" y="17" font-size="12" font-weight="800" fill="#23150E">#${s.rank} ${s.model.name}</text>
+      <text x="${lx + 20}" y="17" font-size="12" font-weight="800" fill="#23150E">#${s.rank} ${escHtml(s.model.name)}</text>
     `;
   });
 
@@ -2473,25 +2489,37 @@ wireEvents();
 """
 
 
+def inline_json(value: Any) -> str:
+    escapes = str.maketrans({"<": r"\u003c", ">": r"\u003e", "&": r"\u0026"})
+    return json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")).translate(escapes)
+
+
 def build_site(output_path: Path | None = None, run_sat: bool = True, check_only: bool = False) -> Path:
-    payload = build_payload(run_sat=run_sat)
-    data_json = json.dumps(payload, separators=(",", ":"))
-    html = HTML_TEMPLATE.replace("__ARENA_DATA_JSON__", data_json)
+    if not run_sat and output_path is None and not check_only:
+        raise ValueError("--skip-sat requires an explicit --out for a preview")
     out = output_path or (ROOT / "docs" / "index.html")
-    if not check_only:
+    payload = build_payload(run_sat=run_sat)
+    html = HTML_TEMPLATE.replace("__ARENA_DATA_JSON__", inline_json(payload)).encode("utf-8")
+    if check_only:
+        if not out.is_file() or out.read_bytes() != html:
+            raise ValueError(f"{out} differs from a fresh build. Regenerate it with build_site.py.")
+    else:
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, encoding="utf-8")
+        out.write_bytes(html)
     return out
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build Gingerbread Bench Arena site.")
     parser.add_argument("--out", type=Path, default=None, help="Output HTML path (default: docs/index.html).")
-    parser.add_argument("--check", action="store_true", help="Verify submissions and template render without writing.")
+    parser.add_argument("--check", action="store_true", help="Compare the generated HTML with the output file byte for byte.")
     parser.add_argument("--skip-sat", action="store_true", help="Skip exact-Q SAT (local UI iteration only).")
     args = parser.parse_args()
 
-    out = build_site(output_path=args.out, run_sat=not args.skip_sat, check_only=args.check)
+    try:
+        out = build_site(output_path=args.out, run_sat=not args.skip_sat, check_only=args.check)
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
     if args.check:
         print("Arena site check PASSED.")
     else:

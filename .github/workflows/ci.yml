@@ -6,11 +6,16 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -22,7 +27,7 @@ jobs:
         run: python3 src/gingerbread_bench/verify_submission.py --all
       - name: Verify exact rational SAT primal certificate
         run: python3 src/gingerbread_bench/export_lean_cert.py
-      - name: Build interactive visualizations & Arena site
-        run: |
-          python3 src/gingerbread_bench/build_viz.py
-          python3 src/gingerbread_bench/build_site.py --check
+      - name: Build interactive visualizations
+        run: python3 src/gingerbread_bench/build_viz.py
+      - name: Check the published Arena site for drift
+        run: python3 src/gingerbread_bench/build_site.py --check

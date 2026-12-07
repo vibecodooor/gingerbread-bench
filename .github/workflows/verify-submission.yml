@@ -1,22 +1,49 @@
 name: Verify Arena Submission
 
 on:
-  pull_request:
+  pull_request_target:
     paths:
       - "submissions/**"
-      - "src/gingerbread_bench/**"
+
+permissions:
+  contents: read
 
 jobs:
   verify-submissions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          fetch-depth: 0
+          sparse-checkout: submissions
+          persist-credentials: false
+      - name: Check that the PR changes only data used by the verifier
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git -C candidate diff --quiet "$BASE_SHA...HEAD" -- src/gingerbread_bench; then
+            echo "::error::Submit verifier changes in a separate PR."
+            exit 1
+          fi
+          python3 -I - <<'PY'
+          import subprocess
+          import sys
+          tree = subprocess.check_output(["git", "-C", "candidate", "ls-tree", "-rz", "HEAD", "--", "submissions"])
+          for entry in tree.split(b"\0"):
+              if entry and not entry.startswith(b"100644 blob "):
+                  sys.exit("Submission files must be ordinary non-executable files.")
+          PY
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install numpy
-      - name: Verify all submissions (geometry + exact-Q SAT)
-        run: python3 src/gingerbread_bench/verify_submission.py --all
-      - name: Rebuild Arena leaderboard site
-        run: python3 src/gingerbread_bench/build_site.py --check
+      - name: Verify the PR submissions with the base verifier
+        run: python3 -I src/gingerbread_bench/verify_submission.py candidate/submissions/*/*/submission.json
