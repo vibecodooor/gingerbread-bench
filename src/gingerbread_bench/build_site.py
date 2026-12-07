@@ -309,7 +309,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
   body {
     margin: 0;
     background: var(--cream);
@@ -317,6 +317,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-family: var(--font-sans);
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    max-width: 100%;
   }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; cursor: pointer; }
@@ -479,6 +481,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .band {
     border-bottom: var(--border);
     padding: 64px 0;
+    overflow-x: clip;
   }
   .band-hero { background: var(--blush); padding: 52px 0 60px; }
   .band-cream { background: var(--cream); }
@@ -938,6 +941,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-radius: var(--radius-md);
     padding: 20px;
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .flat-card code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .rule-num {
     display: inline-grid;
@@ -1036,11 +1047,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
+    max-width: 100%;
+    overflow: hidden;
   }
   .code-box pre {
     margin: 0;
     font-family: var(--font-mono);
     font-size: 13px;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     line-height: 1.55;
   }
@@ -1173,10 +1188,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="hero-card-title" id="hero-card-model">#1 Verified Packing</div>
           <div class="hero-card-sub" id="hero-card-stats">Loading verified geometry...</div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="status-text">&#10003; Q-SAT</span>
-          <button type="button" class="toggle-btn" id="btn-hero-replay" title="Replay cookie stamping animation">&#8635; Replay</button>
-        </div>
+        <span class="status-text">&#10003; Q-SAT</span>
       </div>
       <svg id="hero-svg" class="svg-stage" viewBox="-12.6 -11.4 25.2 22.8" role="img" aria-label="Best verified cookie packing on empirical dough sheet"></svg>
     </div>
@@ -1272,18 +1284,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h2 class="section-title">Utilization, Frontier Progress &amp; Mix</h2>
         <p class="section-sub">Every chart is computed directly from verified raw placements on the fixed 362.93 cm&sup2; empirical sheet.</p>
       </div>
-      <button type="button" class="btn btn-cream btn-sm" id="btn-replay-all-charts">&#9654; Animate All Charts</button>
     </div>
 
     <div class="charts-grid">
       <div class="chart-card">
-        <div class="chart-head-row">
-          <div>
-            <h3 class="chart-title">Verified Dough Utilization by Model</h3>
-            <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough.</p>
-          </div>
-          <button type="button" class="toggle-btn" id="btn-replay-bars">&#9654; Replay</button>
-        </div>
+        <h3 class="chart-title">Verified Dough Utilization by Model</h3>
+        <p class="chart-sub">Higher is better. Remaining bar shows leftover scrap dough.</p>
         <svg id="chart-bars" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Model utilization bar chart"></svg>
       </div>
 
@@ -1293,22 +1299,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <h3 class="chart-title">Waste Reduction Frontier</h3>
             <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-            <span class="status-text" id="frontier-live-pill">22.47% WASTE</span>
-            <button type="button" class="toggle-btn" id="btn-replay-frontier">&#9654; Replay</button>
-          </div>
+          <span class="status-text" id="frontier-live-pill">22.47% WASTE</span>
         </div>
         <svg id="chart-frontier" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Waste reduction frontier chart"></svg>
       </div>
 
       <div class="chart-card full">
-        <div class="chart-head-row">
-          <div>
-            <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
-            <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
-          </div>
-          <button type="button" class="toggle-btn" id="btn-replay-shapes">&#9654; Replay</button>
-        </div>
+        <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
+        <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
         <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
       </div>
     </div>
@@ -2269,27 +2267,43 @@ function renderShapesChart(animate = false) {
 }
 
 function setupScrollAnimations() {
-  if (REDUCED_MOTION || !("IntersectionObserver" in window)) return;
+  if (REDUCED_MOTION) return;
   const targets = [
     { key: "bars", el: document.getElementById("chart-bars"), fn: () => renderBarsChart(true) },
     { key: "frontier", el: document.getElementById("chart-frontier"), fn: () => renderFrontierChart(true) },
     { key: "shapes", el: document.getElementById("chart-shapes"), fn: () => renderShapesChart(true) },
   ];
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const hit = targets.find((t) => t.el === entry.target);
-        if (hit && !state.chartSeen[hit.key]) {
-          state.chartSeen[hit.key] = true;
-          hit.fn();
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.2 }
-  );
-  targets.forEach((t) => { if (t.el) observer.observe(t.el); });
+
+  function checkVisible() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    targets.forEach((t) => {
+      if (!t.el || state.chartSeen[t.key]) return;
+      const r = t.el.getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > 20) {
+        state.chartSeen[t.key] = true;
+        t.fn();
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const hit = targets.find((t) => t.el === entry.target);
+          if (hit && !state.chartSeen[hit.key]) {
+            state.chartSeen[hit.key] = true;
+            hit.fn();
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" }
+    );
+    targets.forEach((t) => { if (t.el) observer.observe(t.el); });
+  }
+  window.addEventListener("scroll", checkVisible, { passive: true });
 }
 
 function wireEvents() {
@@ -2311,10 +2325,6 @@ function wireEvents() {
     });
   });
 
-  document.getElementById("btn-hero-replay").addEventListener("click", () => {
-    renderHero(true);
-  });
-
   document.getElementById("btn-animate").addEventListener("click", () => {
     if (state.animTimer) {
       stopStampAnimation();
@@ -2331,24 +2341,6 @@ function wireEvents() {
     } else {
       startFrontierTour();
     }
-  });
-
-  document.getElementById("btn-replay-bars").addEventListener("click", () => {
-    renderBarsChart(true);
-  });
-
-  document.getElementById("btn-replay-frontier").addEventListener("click", () => {
-    renderFrontierChart(true);
-  });
-
-  document.getElementById("btn-replay-shapes").addEventListener("click", () => {
-    renderShapesChart(true);
-  });
-
-  document.getElementById("btn-replay-all-charts").addEventListener("click", () => {
-    renderBarsChart(true);
-    renderFrontierChart(true);
-    renderShapesChart(true);
   });
 
   document.getElementById("btn-iced").addEventListener("click", (e) => {
