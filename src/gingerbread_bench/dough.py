@@ -20,7 +20,7 @@ import math
 from dataclasses import dataclass
 import numpy as np
 
-from .shapes import points_in_poly, point_to_poly_dist_sq
+from .shapes import points_in_poly, point_to_poly_dist_sq, seg_seg_min_dist_sq
 
 
 @dataclass(frozen=True)
@@ -90,12 +90,36 @@ class DoughProfile:
         return float(np.max(rho / r_lim))
 
     def exact_min_edge_margin(self, pts: np.ndarray, a: float, b: float, n_boundary: int = 320) -> float:
-        """Exact signed minimum Euclidean distance from pts to boundary polygon (negative if outside)."""
+        """Exact signed minimum Euclidean distance from vertex points to boundary polygon."""
         bnd = self.boundary_points(a, b, n=n_boundary)
         inside = points_in_poly(pts, bnd)
         d = np.sqrt(point_to_poly_dist_sq(pts, bnd))
         signed = np.where(inside, d, -d)
         return float(np.min(signed))
+
+    def exact_polygons_edge_margin(
+        self,
+        polys: list[np.ndarray],
+        a: float,
+        b: float,
+        n_boundary: int = 320,
+    ) -> float:
+        """Exact whole-polygon signed Euclidean clearance to boundary polygon.
+
+        Checks BOTH vertex interior containment AND exact polygon-edge to boundary-edge
+        distance (catching edge grazing against concave boundary segments).
+        """
+        bnd = self.boundary_points(a, b, n=n_boundary)
+        bnd2 = np.roll(bnd, -1, axis=0)
+        min_margin = float("inf")
+        for poly in polys:
+            if not np.all(points_in_poly(poly, bnd)):
+                return -1.0
+            d2 = seg_seg_min_dist_sq(poly, np.roll(poly, -1, axis=0), bnd, bnd2)
+            if d2 <= 0.0:
+                return -1.0
+            min_margin = min(min_margin, math.sqrt(d2))
+        return float(min_margin)
 
 
 # 1. Empirical Hand-Rolled Dough extracted directly from IMG_0777.jpg (0.94% radial RMS fit error).

@@ -142,5 +142,21 @@
     "min_edge_cm": 0.021589890082308383,
     "status": "discard",
     "delta_pct": 0.0
+  },
+  {
+    "id": 9,
+    "title": "Codex Astra (Continuous SE(2) + Substitution)",
+    "hypothesis": "Globale SE(2)-Kompaktierung aller 33 Kekse + Tausch hin zu flächenstarken Formen",
+    "n_pieces": 33,
+    "waste_pct": 25.39889407884085,
+    "efficiency_pct": 74.60110592115915,
+    "dough_area": 362.9326357582775,
+    "figures_area": 270.75176002448734,
+    "a": 10.7,
+    "b": 10.7,
+    "min_dist_cm": 0.011200000568583217,
+    "min_edge_cm": 0.02129999829566841,
+    "status": "keep",
+    "delta_pct": -4.557304379371729
   }
 ]

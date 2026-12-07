@@ -83,11 +83,12 @@ Following an iterative hypothesis–experiment–verify–keep/discard loop (`re
 | 01 | Interlocked packing with $1{,}5\text{ mm}$ dough-bridge constraint | 26 | $42{,}13$ | $-16{,}74$ | $1{,}51$ | `keep` |
 | 02 | **Edge-to-edge contact ($d_{\min} \to 0$)**, zero-pad FFT + micro-nudge | 30 | $32{,}23$ | $-9{,}90$ | $0{,}10$ | `keep` |
 | 03 | Contact-halo interlocking at 60 angles ($6^\circ$ resolution) | 30 | $32{,}01$ | $-0{,}22$ | $0{,}11$ | `keep` |
-| 04 | Jigsaw Best-Fit & Wall-Radius Portfolio (`wall_rad`) | **31** | **$29{,}96$** | **$-2{,}05$** | **$0{,}10$** | **`keep`** |
+| 04 | Jigsaw Best-Fit & Wall-Radius Portfolio (`wall_rad`) | 31 | $29{,}96$ | $-2{,}05$ | $0{,}10$ | `keep` |
 | 05 | Multi-direction $SE(2)$ contact compaction + pocket refill | 31 | $29{,}96$ | $+0{,}00$ | $0{,}10$ | `discard` |
 | 06–08 | Max-Void Targeted Ruin-and-Recreate LNS #1–3 (convergence check) | 31 | $29{,}96$ | $+0{,}00$ | $0{,}10$ | `discard` |
+| 09 | Global continuous $SE(2)$ compaction + shape substitution (`codex/gpt-6.2-astra`) | **33** | **$25{,}40$** | **$-4{,}56$** | **$0{,}11$** | **`keep`** |
 
 ### Key Applied-Mathematics Findings
 1. **The Bridge-Overhead Bottleneck:** Removing the artificial $1{,}5\text{ mm}$ dough bridge between cuts (allowing flush edge-to-edge cutter contact) immediately recovered **$9{,}90$ percentage points** of dough area in a single step (`Exp 01 → Exp 02`), because the total cutter perimeter across 30 cookies exceeds $4{,}5\text{ m}$ ($450\text{ cm} \times 0{,}075\text{ cm} \approx 34\text{ cm}^2$ of dead buffer).
-2. **Breaking the $30\,\%$ Barrier:** Combining edge-to-edge contact, 60-angle zero-pad FFT with exact-vector micro-nudging, and boundary-radius jigsaw ordering reached **$\rho = 29{,}96\,\%$ waste ($70{,}04\,\%$ utilization, 31 cookies)** — cutting absolute waste in half compared to naive cutting ($108{,}7\text{ cm}^2$ vs. $213{,}6\text{ cm}^2$, $+11$ cookies from the same dough sheet).
-3. **Domain Ablation:** On identical area ($362{,}9\text{ cm}^2$), the empirical `IMG_0777.jpg` hand-rolled dough ($29{,}96\,\%$, 31 cookies) outperformed both the rounded rectangle ($31{,}09\,\%$, 34 cookies) and the pure ellipse ($31{,}19\,\%$, 33 cookies).
+2. **Breaking $30\,\%$ and Reaching $25{,}40\,\%$:** Combining edge-to-edge contact, 60-angle zero-pad FFT with exact-vector micro-nudging, and global continuous $SE(2)$ compaction + larger-shape substitution (`Codex Astra`) reached **$\rho = 25{,}40\,\%$ waste ($74{,}60\,\%$ utilization, 33 cookies, $270{,}75\text{ cm}^2$)** — reducing leftover dough by **$56{,}8\,\%$** compared to naive cutting ($92{,}2\text{ cm}^2$ vs. $213{,}6\text{ cm}^2$, $+13$ cookies from the exact same dough sheet).
+3. **Exact-Rational Primal Certificate & Audit Hardening:** Verified by **457 AABB + 46,068 triangle-pair separating hyperplanes over $\mathbb{Q}$** (`results/primal_certificate.json`) and whole-polygon edge-to-boundary clearance ($0{,}213\text{ mm} \ge 0{,}20\text{ mm}$).

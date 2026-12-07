@@ -1,0 +1,24 @@
+name: Gingerbread Bench CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Run geometry & benchmark verification suite
+        run: python3 tests/test_geometry.py
+      - name: Verify exact rational SAT primal certificate
+        run: python3 src/gingerbread_bench/export_lean_cert.py
+      - name: Build interactive HTML visualization
+        run: python3 src/gingerbread_bench/build_viz.py

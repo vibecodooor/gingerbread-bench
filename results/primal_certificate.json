@@ -1,0 +1,24 @@
+{
+  "benchmark": "Gingerbread Bench v0.4",
+  "n_cookies": 33,
+  "waste_pct": 25.39889407884085,
+  "dough_area_cm2": 362.9326357582775,
+  "figures_area_cm2": 270.75176002448734,
+  "total_cookie_pairs": 528,
+  "aabb_separated_pairs": 457,
+  "neighbor_pairs_triangle_sat": 71,
+  "total_triangle_sat_certificates_verified_in_Q": 46068,
+  "triangulation_counts": {
+    "Lebkuchenmann": 32,
+    "Sternschnuppe": 19,
+    "Tannenbaum": 13,
+    "Schwein": 24,
+    "Glocke": 17,
+    "Stern": 10,
+    "Hahn": 31,
+    "Zuckerstange": 21,
+    "Engel": 30,
+    "Schaf": 32
+  },
+  "verified_exact_rational": true
+}

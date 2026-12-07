@@ -619,7 +619,7 @@ function renderConvergenceChart(activeExpId = null) {{
   const W = 340, H = 118;
   const padL = 34, padR = 14, padT = 10, padB = 22;
   const pw = W - padL - padR, ph = H - padT - padB;
-  const minY = 26, maxY = 62;
+  const minY = 22, maxY = 62;
   const maxX = Math.max(1, log.length - 1);
 
   const sx = i => padL + (i / maxX) * pw;
@@ -634,12 +634,12 @@ function renderConvergenceChart(activeExpId = null) {{
   const bestLine = bestPts.map(([x, y]) => `${{x.toFixed(1)}},${{y.toFixed(1)}}`).join(" ");
   const areaLine = `${{sx(0).toFixed(1)}},${{(padT + ph).toFixed(1)}} ` + bestLine + ` ${{sx(maxX).toFixed(1)}},${{(padT + ph).toFixed(1)}}`;
 
-  const gridHtml = [30, 40, 50, 60].map(v => {{
+  const gridHtml = [25, 30, 40, 50, 60].map(v => {{
     const y = sy(v);
     const isTarget = v === 30;
     return `
       <line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{isTarget ? "var(--success, #22c55e)" : "var(--border, rgba(128,128,128,0.22))"}}" stroke-opacity="${{isTarget ? "0.55" : "1"}}" stroke-width="${{isTarget ? "1.0" : "0.8"}}" stroke-dasharray="${{isTarget ? "4 3" : "2 2"}}"/>
-      <text x="${{padL - 5}}" y="${{(y + 3).toFixed(1)}}" text-anchor="end" fill="${{isTarget ? "var(--success, #22c55e)" : "var(--muted-foreground, #999)"}}" font-size="9" font-weight="${{isTarget ? "700" : "400"}}" font-family="var(--font-mono, monospace)">${{v}}%</text>
+      <text x="${{padL - 5}}" y="${{(y + 3).toFixed(1)}}" text-anchor="end" fill="${{isTarget ? "var(--success, #22c55e)" : "var(--muted-foreground, #999)"}}" font-size="8.5" font-weight="${{isTarget ? "700" : "400"}}" font-family="var(--font-mono, monospace)">${{v}}%</text>
     `;
   }}).join("");
 

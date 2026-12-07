@@ -43,14 +43,10 @@ def verify_and_pack_fixed_dough(
     radii = [SHAPES[p[0]]["radius"] for p in aligned]
     polys = [transform_poly(SHAPES[p[0]]["verts"], p[1], p[2], p[3]) for p in aligned]
 
-    # Exact pairwise distance check (only resolve if a caller passed an unverified layout)
-    min_d = 1e9
+    # Exact pairwise distance check across ALL pairs (never skips distant pairs!)
+    min_d = float("inf")
     for i in range(n):
         for j in range(i + 1, n):
-            dx = aligned[j][1] - aligned[i][1]
-            dy = aligned[j][2] - aligned[i][2]
-            if dx * dx + dy * dy > (radii[i] + radii[j] + clearance_cm + 0.30) ** 2:
-                continue
             d = poly_poly_min_dist(polys[i], polys[j])
             if d < min_d:
                 min_d = d
@@ -77,27 +73,15 @@ def verify_and_pack_fixed_dough(
                         polys[j] = transform_poly(SHAPES[aligned[j][0]]["verts"], aligned[j][1], aligned[j][2], aligned[j][3])
             if ok:
                 break
-        # Recompute exact min_d
-        min_d = 1e9
+        min_d = float("inf")
         for i in range(n):
             for j in range(i + 1, n):
-                dx = aligned[j][1] - aligned[i][1]
-                dy = aligned[j][2] - aligned[i][2]
-                if dx * dx + dy * dy > (radii[i] + radii[j] + clearance_cm + 0.30) ** 2:
-                    continue
                 d = poly_poly_min_dist(polys[i], polys[j])
                 if d < min_d:
                     min_d = d
 
-    all_pts = np.vstack(polys)
     a_eff, b_eff = a, b
-    min_edge = profile.exact_min_edge_margin(all_pts, a_eff, b_eff, n_boundary=320)
-    if min_edge < margin_cm - 1e-4:
-        deficit = margin_cm - min_edge + 0.002
-        sc = (b_eff + deficit) / b_eff
-        a_eff *= sc
-        b_eff *= sc
-        min_edge = profile.exact_min_edge_margin(all_pts, a_eff, b_eff, n_boundary=320)
+    min_edge = profile.exact_polygons_edge_margin(polys, a_eff, b_eff, n_boundary=320)
 
     dough_area = profile.exact_area(a_eff, b_eff, n_quad=1024)
     w_cm, h_cm = profile.bounding_extents(a_eff, b_eff, n=512)

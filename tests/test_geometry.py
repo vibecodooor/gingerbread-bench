@@ -1,4 +1,4 @@
-"""Automated mathematical & geometric verification tests for Gingerbread Bench v0.2."""
+"""Strict mathematical & geometric verification tests for Gingerbread Bench v0.4 (audit-hardened)."""
 
 from __future__ import annotations
 
@@ -19,12 +19,13 @@ from gingerbread_bench.shapes import (
 from gingerbread_bench.dough import (
     ORGANIC_DOUGH, SQUIRCLE_DOUGH, ELLIPSE_DOUGH, PROFILES,
 )
+from gingerbread_bench.optimizer import SHEET_R_ORGANIC
 
 
 def test_calibrated_1_3_scale():
     assert len(NAMES) == 10
     lm = SHAPES["Lebkuchenmann"]
-    assert 6.5 <= lm["area"] <= 7.5, f"Unexpected Lebkuchenmann area: {lm['area']}"
+    assert 6.5 <= lm["area"] <= 7.5
     assert 72.0 <= TOTAL_10_AREA <= 78.0
     for nm, s in SHAPES.items():
         assert 0.50 < s["solidity"] < 1.0
@@ -41,7 +42,7 @@ def test_dough_area_formulas():
     assert abs(q_area - g_area) < 1e-7
     assert math.pi * a * b < q_area < 4.0 * a * b
 
-    R = 10.7
+    R = SHEET_R_ORGANIC
     org_parseval = ORGANIC_DOUGH.parseval_area(R)
     phi = np.linspace(0.0, 2.0 * math.pi, 1024, endpoint=False)
     r = ORGANIC_DOUGH.radius(phi, R, R)
@@ -56,6 +57,8 @@ def test_collision_detector():
 
 
 def test_benchmark_results_strict():
+    """Audit-hardened verification: exact whole-polygon edge margin, zero tolerance slop,
+    balanced 2 <= n_i <= 6 caps, exact fixed organic radius R = 10.70 cm."""
     res_path = ROOT / "results" / "benchmark_results.json"
     assert res_path.exists()
     data = json.loads(res_path.read_text(encoding="utf-8"))
@@ -63,41 +66,54 @@ def test_benchmark_results_strict():
     mg = data["margin_cm"]
 
     solutions = [
-        ("naive_sheet", data["naive_sheet"], 1),
-        ("full_sheet", data["full_sheet"], 2),
-        ("ablation_squircle", data["ablation_sheet"]["squircle"], 2),
-        ("ablation_ellipse", data["ablation_sheet"]["ellipse"], 2),
-        ("compact_10", data["compact_10"], 1),
+        ("naive_sheet", data["naive_sheet"], 1, 6, True),
+        ("full_sheet", data["full_sheet"], 2, 6, True),
+        ("ablation_squircle", data["ablation_sheet"]["squircle"], 2, 6, False),
+        ("ablation_ellipse", data["ablation_sheet"]["ellipse"], 2, 6, False),
+        ("compact_10", data["compact_10"], 1, 1, False),
     ]
 
-    for label, sol, min_c in solutions:
+    for label, sol, min_c, max_c, check_fixed_r in solutions:
         pls = sol["placements"]
         counts = {nm: 0 for nm in NAMES}
         for p in pls:
             counts[p[0]] += 1
         for nm in NAMES:
-            assert counts[nm] >= min_c, f"{label}: {nm} count={counts[nm]} < {min_c}"
+            assert min_c <= counts[nm] <= max_c, f"{label}: {nm} count={counts[nm]} outside [{min_c}, {max_c}]"
+
+        if check_fixed_r:
+            assert abs(sol["a"] - SHEET_R_ORGANIC) < 1e-6 and abs(sol["b"] - SHEET_R_ORGANIC) < 1e-6, (
+                f"{label}: fixed radius drifted ({sol['a']}, {sol['b']})"
+            )
 
         polys = [transform_poly(SHAPES[p[0]]["verts"], p[1], p[2], p[3]) for p in pls]
-        min_d = 1e9
+        min_d = float("inf")
         for i in range(len(polys)):
             for j in range(i + 1, len(polys)):
                 d = poly_poly_min_dist(polys[i], polys[j])
                 min_d = min(min_d, d)
-        assert min_d >= cl - 1e-3, f"{label}: min_d={min_d:.4f} < {cl}"
+        assert min_d >= cl - 1e-7, f"{label}: exact min_d={min_d:.6f} < {cl}"
 
+        # Stronger whole-polygon edge-to-boundary check (catches concave boundary grazing!)
         prof = PROFILES[sol["profile"]]
-        min_edge = prof.exact_min_edge_margin(np.vstack(polys), sol["a"], sol["b"], n_boundary=320)
-        assert min_edge >= mg - 1e-2, f"{label}: min_edge={min_edge:.4f} < {mg}"
+        min_edge = prof.exact_polygons_edge_margin(polys, sol["a"], sol["b"], n_boundary=320)
+        assert min_edge >= mg - 1e-7, f"{label}: whole-polygon min_edge={min_edge:.6f} < {mg}"
 
         calc_area = prof.exact_area(sol["a"], sol["b"])
         calc_fig = sum(SHAPES[p[0]]["area"] for p in pls)
         calc_waste = (1.0 - calc_fig / calc_area) * 100.0
-        assert abs(calc_waste - sol["waste_pct"]) < 0.05
+        assert abs(calc_waste - sol["waste_pct"]) < 1e-4
 
-    # Realistic 22-30+ cookies on full kitchen sheet and strong beat over naive baseline
-    assert data["full_sheet"]["n_pieces"] >= 22
-    assert data["full_sheet"]["waste_pct"] < data["naive_sheet"]["waste_pct"] - 12.0
+    # Sub-30% breakthrough verified
+    assert data["full_sheet"]["n_pieces"] >= 31
+    assert data["full_sheet"]["waste_pct"] < 30.0
+
+    # Verify primal rational SAT certificate matches full_sheet
+    cert_path = ROOT / "results" / "primal_certificate.json"
+    assert cert_path.exists()
+    cert = json.loads(cert_path.read_text(encoding="utf-8"))
+    assert cert["verified_exact_rational"] is True
+    assert cert["n_cookies"] == data["full_sheet"]["n_pieces"]
 
 
 if __name__ == "__main__":
@@ -105,4 +121,4 @@ if __name__ == "__main__":
     test_dough_area_formulas()
     test_collision_detector()
     test_benchmark_results_strict()
-    print("ALL TESTS PASSED.")
+    print("ALL AUDIT-HARDENED TESTS PASSED.")
