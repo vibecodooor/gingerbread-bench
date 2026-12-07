@@ -32,16 +32,159 @@ from gingerbread_bench.verify_submission import (
 
 # Warm flat editorial palette (bakery + subtle winter evergreen accents)
 SHAPE_COLORS: dict[str, str] = {
-    "Lebkuchenmann": "#E07A5F",
-    "Sternschnuppe": "#F2CC8F",
-    "Tannenbaum": "#2D6A4F",
-    "Schwein": "#F4A5AE",
-    "Glocke": "#E9B44C",
-    "Stern": "#FFD166",
-    "Hahn": "#D1495B",
-    "Zuckerstange": "#ED6A5A",
-    "Engel": "#74A57F",
-    "Schaf": "#8ECAE6",
+    "Lebkuchenmann": "#C97738",
+    "Sternschnuppe": "#FCE28B",
+    "Tannenbaum": "#3B8C5E",
+    "Schwein": "#F7B2C0",
+    "Glocke": "#F4C05A",
+    "Stern": "#FFF6E5",
+    "Hahn": "#FBE7C6",
+    "Zuckerstange": "#FFFBF5",
+    "Engel": "#A8D8EA",
+    "Schaf": "#FFFDF8",
+}
+
+# Bespoke cute royal-icing artwork in each cutter's exact local (x, -y) frame.
+# Rendered inside an exact polygon clipPath so frosting never crosses the verified cutting edge.
+COOKIE_ART_SVG: dict[str, str] = {
+    "Lebkuchenmann": (
+        '<path d="M-0.72,-1.18 Q-0.38,-1.02 -0.02,-1.20" fill="none" stroke="#FFFDF8" stroke-width="0.16" stroke-linecap="round"/>'
+        '<path d="M-0.88,1.08 Q-0.52,0.92 -0.18,1.10" fill="none" stroke="#FFFDF8" stroke-width="0.16" stroke-linecap="round"/>'
+        '<path d="M1.12,-0.98 Q1.28,-0.65 1.10,-0.32" fill="none" stroke="#FFFDF8" stroke-width="0.16" stroke-linecap="round"/>'
+        '<path d="M1.08,0.38 Q1.26,0.72 1.05,1.02" fill="none" stroke="#FFFDF8" stroke-width="0.16" stroke-linecap="round"/>'
+        '<circle cx="-1.46" cy="0.02" r="0.11" fill="#2A160C"/>'
+        '<circle cx="-1.50" cy="-0.02" r="0.035" fill="#FFF"/>'
+        '<circle cx="-1.46" cy="0.42" r="0.11" fill="#2A160C"/>'
+        '<circle cx="-1.50" cy="0.38" r="0.035" fill="#FFF"/>'
+        '<circle cx="-1.24" cy="-0.14" r="0.12" fill="#F28B9A" opacity="0.82"/>'
+        '<circle cx="-1.24" cy="0.58" r="0.12" fill="#F28B9A" opacity="0.82"/>'
+        '<path d="M-1.15,0.06 Q-0.98,0.22 -1.15,0.38" fill="none" stroke="#FFFDF8" stroke-width="0.10" stroke-linecap="round"/>'
+        '<circle cx="-0.22" cy="0.06" r="0.20" fill="#E0424F" stroke="#FFFDF8" stroke-width="0.07"/>'
+        '<circle cx="0.36" cy="0.02" r="0.20" fill="#3B8C5E" stroke="#FFFDF8" stroke-width="0.07"/>'
+    ),
+    "Sternschnuppe": (
+        '<path d="M-2.25,-0.52 Q-1.05,-0.32 0.15,-0.02" fill="none" stroke="#FFFDF6" stroke-width="0.16" stroke-linecap="round"/>'
+        '<path d="M-1.95,-0.92 Q-0.85,-0.55 0.10,-0.25" fill="none" stroke="#FFFDF6" stroke-width="0.12" stroke-linecap="round"/>'
+        '<path d="M-1.75,-0.15 Q-0.85,-0.05 -0.05,0.20" fill="none" stroke="#FFFDF6" stroke-width="0.11" stroke-linecap="round"/>'
+        '<circle cx="-1.25" cy="-0.62" r="0.09" fill="#E0424F"/>'
+        '<circle cx="-0.65" cy="-0.15" r="0.09" fill="#3B8C5E"/>'
+        '<circle cx="-1.55" cy="-0.25" r="0.08" fill="#FFD166"/>'
+        '<circle cx="0.72" cy="0.14" r="0.11" fill="#2A160C"/>'
+        '<circle cx="0.69" cy="0.10" r="0.035" fill="#FFF"/>'
+        '<circle cx="1.18" cy="0.14" r="0.11" fill="#2A160C"/>'
+        '<circle cx="1.15" cy="0.10" r="0.035" fill="#FFF"/>'
+        '<circle cx="0.55" cy="0.32" r="0.12" fill="#F28B9A" opacity="0.85"/>'
+        '<circle cx="1.35" cy="0.32" r="0.12" fill="#F28B9A" opacity="0.85"/>'
+        '<path d="M0.82,0.34 Q0.95,0.48 1.08,0.34" fill="none" stroke="#2A160C" stroke-width="0.08" stroke-linecap="round"/>'
+    ),
+    "Tannenbaum": (
+        '<rect x="1.20" y="-0.9" width="1.1" height="1.8" fill="#BD6D32"/>'
+        '<path d="M-1.10,-0.56 Q-0.82,0.0 -1.10,0.56" fill="none" stroke="#FFFDF8" stroke-width="0.15" stroke-linecap="round"/>'
+        '<path d="M-0.20,-0.96 Q0.14,0.0 -0.20,0.96" fill="none" stroke="#FFFDF8" stroke-width="0.15" stroke-linecap="round"/>'
+        '<path d="M0.70,-1.14 Q1.00,0.0 0.70,1.14" fill="none" stroke="#FFFDF8" stroke-width="0.15" stroke-linecap="round"/>'
+        '<circle cx="-1.68" cy="0.0" r="0.21" fill="#FFD166" stroke="#FFFDF8" stroke-width="0.06"/>'
+        '<circle cx="-0.62" cy="-0.30" r="0.16" fill="#E0424F"/>'
+        '<circle cx="-0.58" cy="0.36" r="0.16" fill="#FFD166"/>'
+        '<circle cx="0.28" cy="-0.54" r="0.16" fill="#FF99B6"/>'
+        '<circle cx="0.30" cy="0.04" r="0.17" fill="#E0424F"/>'
+        '<circle cx="0.28" cy="0.58" r="0.16" fill="#FFD166"/>'
+    ),
+    "Schwein": (
+        '<ellipse cx="1.56" cy="-0.06" rx="0.38" ry="0.28" fill="#E57A93" stroke="#FFFDF8" stroke-width="0.06"/>'
+        '<circle cx="1.48" cy="-0.07" r="0.065" fill="#5A1E2E"/>'
+        '<circle cx="1.67" cy="-0.05" r="0.065" fill="#5A1E2E"/>'
+        '<circle cx="0.96" cy="-0.38" r="0.12" fill="#2A160C"/>'
+        '<circle cx="0.92" cy="-0.42" r="0.04" fill="#FFF"/>'
+        '<circle cx="0.98" cy="-0.04" r="0.16" fill="#ED6A87" opacity="0.65"/>'
+        '<path d="M1.12,0.20 Q1.30,0.34 1.44,0.22" fill="none" stroke="#5A1E2E" stroke-width="0.07" stroke-linecap="round"/>'
+        '<circle cx="-0.32" cy="-0.08" r="0.16" fill="#FFFDF8" opacity="0.92"/>'
+        '<circle cx="-0.10" cy="-0.08" r="0.16" fill="#FFFDF8" opacity="0.92"/>'
+        '<path d="M-0.46,-0.02 L-0.21,0.28 L0.04,-0.02 Z" fill="#FFFDF8" opacity="0.92"/>'
+        '<path d="M-1.52,-0.32 Q-1.82,-0.55 -1.62,-0.12" fill="none" stroke="#FFFDF8" stroke-width="0.10" stroke-linecap="round"/>'
+    ),
+    "Glocke": (
+        '<path d="M-1.35,0.62 Q-0.95,0.92 -0.58,0.72 Q-0.18,1.02 0.22,0.78 Q0.62,1.04 1.08,0.82" fill="none" stroke="#FFFDF8" stroke-width="0.16" stroke-linecap="round"/>'
+        '<path d="M-0.30,-0.88 Q0.22,-0.66 -0.22,-0.44 Z" fill="#E0424F" stroke="#FFFDF8" stroke-width="0.06"/>'
+        '<path d="M0.74,-0.82 Q0.22,-0.66 0.66,-0.38 Z" fill="#E0424F" stroke="#FFFDF8" stroke-width="0.06"/>'
+        '<circle cx="0.22" cy="-0.64" r="0.16" fill="#C9303E" stroke="#FFFDF8" stroke-width="0.06"/>'
+        '<path d="M-0.55,-0.25 Q-0.68,0.18 -0.95,0.45" fill="none" stroke="#FFFDF8" stroke-width="0.13" stroke-linecap="round" opacity="0.82"/>'
+        '<circle cx="0.15" cy="0.18" r="0.12" fill="#FFFDF8"/>'
+        '<circle cx="-0.22" cy="1.18" r="0.18" fill="#E59A24" stroke="#FFFDF8" stroke-width="0.06"/>'
+    ),
+    "Stern": (
+        '<circle cx="0.0" cy="0.0" r="0.72" fill="#FCE7A2" opacity="0.72"/>'
+        '<circle cx="-0.38" cy="-1.05" r="0.12" fill="#E0424F"/>'
+        '<circle cx="0.88" cy="-0.68" r="0.12" fill="#3B8C5E"/>'
+        '<circle cx="1.05" cy="0.45" r="0.12" fill="#E0424F"/>'
+        '<circle cx="0.28" cy="1.10" r="0.12" fill="#3B8C5E"/>'
+        '<circle cx="-0.85" cy="0.78" r="0.12" fill="#FFD166"/>'
+        '<circle cx="-1.10" cy="-0.22" r="0.12" fill="#FF99B6"/>'
+        '<circle cx="-0.28" cy="-0.10" r="0.11" fill="#2A160C"/>'
+        '<circle cx="-0.31" cy="-0.14" r="0.035" fill="#FFF"/>'
+        '<circle cx="0.28" cy="-0.10" r="0.11" fill="#2A160C"/>'
+        '<circle cx="0.25" cy="-0.14" r="0.035" fill="#FFF"/>'
+        '<circle cx="-0.48" cy="0.10" r="0.12" fill="#F28B9A" opacity="0.85"/>'
+        '<circle cx="0.48" cy="0.10" r="0.12" fill="#F28B9A" opacity="0.85"/>'
+        '<path d="M-0.14,0.14 Q0.0,0.28 0.14,0.14" fill="none" stroke="#2A160C" stroke-width="0.08" stroke-linecap="round"/>'
+    ),
+    "Hahn": (
+        '<circle cx="-1.00" cy="1.15" r="0.26" fill="#E0424F"/>'
+        '<circle cx="-0.84" cy="1.50" r="0.24" fill="#E0424F"/>'
+        '<path d="M-0.25,-0.55 Q0.55,-0.75 1.15,-0.10 Q0.65,0.45 -0.15,0.28 Z" fill="#F4B956" stroke="#FFFDF8" stroke-width="0.08"/>'
+        '<path d="M0.35,-0.25 Q0.85,-0.32 1.25,0.25" fill="none" stroke="#FFFDF8" stroke-width="0.13" stroke-linecap="round"/>'
+        '<path d="M0.85,-0.65 Q1.45,-0.35 1.68,0.35" fill="none" stroke="#E0424F" stroke-width="0.18" stroke-linecap="round"/>'
+        '<circle cx="-0.54" cy="1.24" r="0.12" fill="#2A160C"/>'
+        '<circle cx="-0.58" cy="1.20" r="0.04" fill="#FFF"/>'
+        '<circle cx="-0.38" cy="1.42" r="0.11" fill="#F28B9A" opacity="0.82"/>'
+    ),
+    "Zuckerstange": (
+        '<g stroke="#E03A48" stroke-width="0.34" stroke-linecap="round">'
+        '<line x1="-1.1" y1="-1.55" x2="0.1" y2="-1.95"/>'
+        '<line x1="-1.0" y1="-0.85" x2="0.4" y2="-1.35"/>'
+        '<line x1="0.15" y1="-1.55" x2="1.25" y2="-0.85"/>'
+        '<line x1="-0.95" y1="-0.10" x2="0.35" y2="-0.58"/>'
+        '<line x1="-0.72" y1="0.62" x2="0.65" y2="0.12"/>'
+        '<line x1="-0.32" y1="1.32" x2="1.05" y2="0.82"/>'
+        '<line x1="0.15" y1="1.95" x2="1.35" y2="1.48"/>'
+        '</g>'
+    ),
+    "Engel": (
+        '<ellipse cx="-1.02" cy="0.56" rx="0.70" ry="0.44" transform="rotate(22 -1.02 0.56)" fill="#FFFDF8" stroke="#D8E9F0" stroke-width="0.06"/>'
+        '<ellipse cx="1.05" cy="0.54" rx="0.70" ry="0.44" transform="rotate(-22 1.05 0.54)" fill="#FFFDF8" stroke="#D8E9F0" stroke-width="0.06"/>'
+        '<circle cx="0.08" cy="1.52" r="0.56" fill="#E6AE75"/>'
+        '<path d="M-0.36,1.96 Q0.08,2.18 0.52,1.96" fill="none" stroke="#FFD166" stroke-width="0.14" stroke-linecap="round"/>'
+        '<path d="M-0.16,1.52 Q-0.08,1.42 0.0,1.52" fill="none" stroke="#2A160C" stroke-width="0.08" stroke-linecap="round"/>'
+        '<path d="M0.16,1.52 Q0.24,1.42 0.32,1.52" fill="none" stroke="#2A160C" stroke-width="0.08" stroke-linecap="round"/>'
+        '<circle cx="-0.24" cy="1.64" r="0.10" fill="#F28B9A" opacity="0.85"/>'
+        '<circle cx="0.40" cy="1.64" r="0.10" fill="#F28B9A" opacity="0.85"/>'
+        '<path d="M-1.22,-1.24 Q-0.60,-1.00 0.0,-1.24 Q0.60,-1.00 1.22,-1.24" fill="none" stroke="#FFFDF8" stroke-width="0.15" stroke-linecap="round"/>'
+        '<circle cx="-0.44" cy="-0.44" r="0.12" fill="#FFD166"/>'
+        '<circle cx="0.44" cy="-0.44" r="0.12" fill="#FFD166"/>'
+        '<circle cx="0.0" cy="-0.82" r="0.13" fill="#FFFDF8"/>'
+    ),
+    "Schaf": (
+        '<rect x="-2.4" y="-1.6" width="1.42" height="3.2" fill="#C97E41"/>'
+        '<rect x="1.25" y="-1.6" width="1.25" height="3.2" fill="#C97E41"/>'
+        '<g fill="#FFFDF8" stroke="#E5DAC9" stroke-width="0.06">'
+        '<circle cx="0.22" cy="0.04" r="0.96"/>'
+        '<circle cx="-0.45" cy="-0.46" r="0.40"/>'
+        '<circle cx="0.25" cy="-0.70" r="0.42"/>'
+        '<circle cx="0.86" cy="-0.44" r="0.40"/>'
+        '<circle cx="0.96" cy="0.18" r="0.40"/>'
+        '<circle cx="0.56" cy="0.70" r="0.42"/>'
+        '<circle cx="-0.15" cy="0.70" r="0.42"/>'
+        '<circle cx="-0.60" cy="0.22" r="0.38"/>'
+        '</g>'
+        '<path d="M-0.18,-0.22 Q0.08,-0.44 0.34,-0.18 Q0.58,-0.40 0.72,-0.10" fill="none" stroke="#DED2BF" stroke-width="0.08" stroke-linecap="round"/>'
+        '<path d="M-0.25,0.28 Q0.10,0.08 0.42,0.34" fill="none" stroke="#DED2BF" stroke-width="0.08" stroke-linecap="round"/>'
+        '<circle cx="-1.52" cy="-0.18" r="0.11" fill="#2A160C"/>'
+        '<circle cx="-1.56" cy="-0.22" r="0.035" fill="#FFF"/>'
+        '<circle cx="-1.52" cy="0.22" r="0.11" fill="#2A160C"/>'
+        '<circle cx="-1.56" cy="0.18" r="0.035" fill="#FFF"/>'
+        '<circle cx="-1.32" cy="-0.36" r="0.11" fill="#F28B9A" opacity="0.85"/>'
+        '<circle cx="-1.32" cy="0.40" r="0.11" fill="#F28B9A" opacity="0.85"/>'
+        '<path d="M-1.76,-0.04 Q-1.88,0.02 -1.76,0.08" fill="none" stroke="#2A160C" stroke-width="0.07" stroke-linecap="round"/>'
+    ),
 }
 
 SHAPE_LABELS_EN: dict[str, str] = {
@@ -58,13 +201,12 @@ SHAPE_LABELS_EN: dict[str, str] = {
 }
 
 MILESTONE_HISTORY: list[dict[str, Any]] = [
-    {"label": "Naive Grid", "tag": "0 deg, 3 mm", "waste": 58.8645, "util": 41.1355, "n": 20},
-    {"label": "v0.2 Bridge", "tag": "1.5 mm gap", "waste": 39.61, "util": 60.39, "n": 28},
-    {"label": "Neon v0.3", "tag": "FFT + Jigsaw", "waste": 29.9562, "util": 70.0438, "n": 31},
-    {"label": "Astra v0.4", "tag": "Published seed", "waste": 25.3989, "util": 74.6011, "n": 33},
-    {"label": "Carbon R1", "tag": "C++ SA", "waste": 24.4665, "util": 75.5335, "n": 37},
-    {"label": "Astra R3", "tag": "Swap + Polish", "waste": 22.0571, "util": 77.9429, "n": 36},
-    {"label": "Fable R3", "tag": "SDF Basin-Hop", "waste": 21.9511, "util": 78.0489, "n": 37},
+    {"label": "Naive Grid", "tag": "0 deg, 3 mm", "waste": 58.4903, "util": 41.5097, "n": 21},
+    {"label": "v2 Bridge", "tag": "1.5 mm gap", "waste": 39.11, "util": 60.89, "n": 28},
+    {"label": "Neon v2.0", "tag": "FFT + Jigsaw", "waste": 29.5204, "util": 70.4796, "n": 35},
+    {"label": "Carbon v2.0", "tag": "C++ Pockets", "waste": 24.2743, "util": 75.7257, "n": 37},
+    {"label": "Astra v2.0", "tag": "Swap + Polish", "waste": 22.6540, "util": 77.3460, "n": 37},
+    {"label": "Fable v2.0", "tag": "SDF + L-BFGS", "waste": 22.4715, "util": 77.5285, "n": 37},
 ]
 
 
@@ -86,6 +228,7 @@ def build_payload(run_sat: bool = True) -> dict[str, Any]:
             "name": nm,
             "en": SHAPE_LABELS_EN[nm],
             "color": SHAPE_COLORS[nm],
+            "art": COOKIE_ART_SVG[nm],
             "area": round(float(sh["area"]), 5),
             "verts": [[round(float(x), 4), round(float(y), 4)] for x, y in sh["verts"]],
         }
@@ -116,7 +259,7 @@ def build_payload(run_sat: bool = True) -> dict[str, Any]:
 
     return {
         "benchmark": "Gingerbread Bench Arena",
-        "version": "1.0",
+        "version": "2.0",
         "dough": {
             "radius_cm": FIXED_RADIUS_CM,
             "width_cm": round(w_cm, 2),
@@ -983,6 +1126,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="inspector-controls">
             <button type="button" class="toggle-btn" id="btn-animate">&#9654; Stamp Sequence</button>
+            <button type="button" class="toggle-btn active" id="btn-iced">Iced Cookies</button>
             <button type="button" class="toggle-btn active" id="btn-hatch">Restteig Hatch</button>
             <button type="button" class="toggle-btn" id="btn-labels">Shape IDs</button>
             <button type="button" class="toggle-btn" id="btn-reset">Show All</button>
@@ -1021,7 +1165,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div class="chart-card">
         <h3 class="chart-title">Waste Reduction Frontier</h3>
-        <p class="chart-sub">Progression from axis-aligned kitchen stamping (58.9%) to strict Arena SOTA (21.95%).</p>
+        <p class="chart-sub" id="frontier-sub">Progression from axis-aligned kitchen stamping to strict v2.0 Arena SOTA.</p>
         <svg id="chart-frontier" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Waste reduction frontier chart"></svg>
       </div>
 
@@ -1168,6 +1312,7 @@ const state = {
   category: "all",
   sortBy: "util",
   selectedSlug: DATA.submissions[0].model.slug,
+  icedMode: true,
   showHatch: true,
   showLabels: false,
   visibleCount: null,
@@ -1186,19 +1331,46 @@ function ptsToPath(pts) {
 }
 
 function renderDoughSVG(svgEl, submission, opts = {}) {
-  const { interactive = false, visibleCount = null, showHatch = true, showLabels = false } = opts;
+  const { interactive = false, visibleCount = null, icedMode = true, showHatch = true, showLabels = false } = opts;
   const uid = svgEl.id || "svg";
   const bndPath = ptsToPath(DATA.dough.boundary);
   const pls = submission.placements;
   const limit = visibleCount === null ? pls.length : Math.min(visibleCount, pls.length);
 
-  let html = `
-    <defs>
-      <pattern id="${uid}-hatch" width="0.55" height="0.55" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-        <line x1="0" y1="0" x2="0" y2="0.55" stroke="#8C4E1F" stroke-width="0.11" stroke-opacity="0.34" />
+  // Build reusable local-space cookie defs (clipPath + iced gingerbread art)
+  let defs = `
+      <pattern id="${uid}-hatch" width="0.62" height="0.62" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <line x1="0" y1="0" x2="0" y2="0.62" stroke="#9C602C" stroke-width="0.10" stroke-opacity="0.28" />
+        <circle cx="0.22" cy="0.34" r="0.045" fill="#FFF9F0" fill-opacity="0.38" />
       </pattern>
-    </defs>
-    <path d="${bndPath}" fill="#C9854B" stroke="#23150E" stroke-width="0.22" stroke-linejoin="round" />
+      <radialGradient id="${uid}-dough-grad" cx="46%" cy="44%" r="60%">
+        <stop offset="0%" stop-color="#E7BC88" />
+        <stop offset="82%" stop-color="#D7A166" />
+        <stop offset="100%" stop-color="#C68A4D" />
+      </radialGradient>
+  `;
+
+  DATA.shape_order.forEach((nm, sIdx) => {
+    const sh = DATA.shapes[nm];
+    const localD = ptsToPath(sh.verts);
+    defs += `
+      <clipPath id="${uid}-clip-${sIdx}"><path d="${localD}" /></clipPath>
+      <g id="${uid}-cookie-${sIdx}">
+        <path d="${localD}" fill="#BC6C32" />
+        <g clip-path="url(#${uid}-clip-${sIdx})">
+          <path d="${localD}" transform="scale(0.86)" fill="${sh.color}" stroke="#FFFDF8" stroke-width="0.08" stroke-linejoin="round" />
+          ${sh.art}
+        </g>
+        <path class="cookie-outline" d="${localD}" fill="none" stroke="#3F1C09" stroke-width="0.115" stroke-linejoin="round" />
+      </g>
+    `;
+  });
+
+  let html = `
+    <defs>${defs}</defs>
+    <!-- Soft board drop shadow under dough sheet -->
+    <path d="${bndPath}" transform="translate(0.18, 0.22)" fill="#23150E" fill-opacity="0.12" />
+    <path d="${bndPath}" fill="url(#${uid}-dough-grad)" stroke="#3F1C09" stroke-width="0.22" stroke-linejoin="round" />
   `;
 
   if (showHatch) {
@@ -1207,14 +1379,27 @@ function renderDoughSVG(svgEl, submission, opts = {}) {
 
   for (let i = 0; i < limit; i++) {
     const [nm, tx, ty, th] = pls[i];
+    const sIdx = DATA.shape_order.indexOf(nm);
     const sh = DATA.shapes[nm];
-    const poly = transformPoly(sh.verts, tx, ty, th);
-    const d = ptsToPath(poly);
-    const deg = ((th * 180) / Math.PI).toFixed(1);
+    const deg = (th * 180) / Math.PI;
+
+    let bodyMarkup;
+    if (icedMode) {
+      bodyMarkup = `
+        <g transform="translate(${tx.toFixed(4)},${(-ty).toFixed(4)}) rotate(${(-deg).toFixed(4)})">
+          <use href="#${uid}-cookie-${sIdx}" />
+        </g>
+      `;
+    } else {
+      const poly = transformPoly(sh.verts, tx, ty, th);
+      const d = ptsToPath(poly);
+      bodyMarkup = `<path class="cookie-outline" d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" />`;
+    }
+
     html += `
-      <g class="cookie-g" data-idx="${i}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg}">
-        <path d="${d}" fill="${sh.color}" stroke="#23150E" stroke-width="0.13" stroke-linejoin="round" style="transition: opacity 0.12s ease;" />
-        ${showLabels ? `<text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.62" font-weight="800" fill="#23150E" font-family="JetBrains Mono, monospace" pointer-events="none">${i + 1}</text>` : ""}
+      <g class="cookie-g" data-idx="${i}" data-name="${nm}" data-en="${sh.en}" data-area="${sh.area.toFixed(2)}" data-x="${tx.toFixed(2)}" data-y="${ty.toFixed(2)}" data-deg="${deg.toFixed(1)}" style="cursor:pointer">
+        ${bodyMarkup}
+        ${showLabels ? `<circle cx="${tx.toFixed(3)}" cy="${(-ty).toFixed(3)}" r="0.46" fill="#23150E" fill-opacity="0.82" pointer-events="none"/><text x="${tx.toFixed(3)}" y="${(-ty).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="0.52" font-weight="800" fill="#FAF6F0" font-family="JetBrains Mono, monospace" pointer-events="none">${i + 1}</text>` : ""}
       </g>
     `;
   }
@@ -1225,13 +1410,11 @@ function renderDoughSVG(svgEl, submission, opts = {}) {
     const readout = document.getElementById("hover-readout").firstElementChild;
     svgEl.querySelectorAll(".cookie-g").forEach((g) => {
       g.addEventListener("mouseenter", () => {
-        const p = g.querySelector("path");
-        p.setAttribute("stroke-width", "0.28");
+        g.style.opacity = "0.86";
         readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.name} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
       });
       g.addEventListener("mouseleave", () => {
-        const p = g.querySelector("path");
-        p.setAttribute("stroke-width", "0.13");
+        g.style.opacity = "1";
         readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
       });
     });
@@ -1255,6 +1438,7 @@ function renderHero() {
     `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} cookies · gap ${(m.min_dist_cm * 10).toFixed(3)} mm`;
   renderDoughSVG(document.getElementById("hero-svg"), best, {
     interactive: false,
+    icedMode: true,
     showHatch: true,
     showLabels: false,
   });
@@ -1336,6 +1520,7 @@ function renderInspector() {
   renderDoughSVG(document.getElementById("insp-svg"), s, {
     interactive: true,
     visibleCount: state.visibleCount,
+    icedMode: state.icedMode,
     showHatch: state.showHatch,
     showLabels: state.showLabels,
   });
@@ -1427,6 +1612,10 @@ function renderBarsChart() {
 function renderFrontierChart() {
   const svg = document.getElementById("chart-frontier");
   const hist = DATA.history;
+  const subEl = document.getElementById("frontier-sub");
+  if (subEl && hist.length >= 2) {
+    subEl.textContent = `Progression from axis-aligned kitchen stamping (${hist[0].waste.toFixed(1)}%) to strict v2.0 Arena SOTA (${hist[hist.length - 1].waste.toFixed(2)}%).`;
+  }
   const W = 560;
   const H = 264;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -1563,6 +1752,12 @@ function wireEvents() {
     } else {
       startAnimation();
     }
+  });
+
+  document.getElementById("btn-iced").addEventListener("click", (e) => {
+    state.icedMode = !state.icedMode;
+    e.currentTarget.classList.toggle("active", state.icedMode);
+    renderInspector();
   });
 
   document.getElementById("btn-hatch").addEventListener("click", (e) => {

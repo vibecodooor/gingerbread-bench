@@ -26,7 +26,7 @@ def test_calibrated_1_3_scale():
     assert len(NAMES) == 10
     lm = SHAPES["Lebkuchenmann"]
     assert 6.5 <= lm["area"] <= 7.5
-    assert 72.0 <= TOTAL_10_AREA <= 78.0
+    assert 70.0 <= TOTAL_10_AREA <= 78.0
     for nm, s in SHAPES.items():
         assert 0.50 < s["solidity"] < 1.0
         assert 2.0 <= max(s["width"], s["height"]) <= 5.5
