@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import subprocess
 import tempfile
 import sys
@@ -207,6 +208,24 @@ def test_site_check():
         assert out.read_bytes() == altered
 
 
+def test_site_cookie_blocker_and_svg_hardening():
+    """Guard against Chrome cookie-consent blockers hiding SVG art and <use>+clipPath bugs."""
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    # No class/id attribute or CSS selector may contain 'cookie' (adblockers match .cookie-* / #*cookie*)
+    assert not re.search(r'(?:class|id)="[^"]*cookie[^"]*"', html, re.IGNORECASE), (
+        "Found 'cookie' inside an HTML/SVG class or id attribute"
+    )
+    style_block = html.split("<style>", 1)[1].split("</style>", 1)[0]
+    assert not re.search(r"[.#@][A-Za-z0-9_-]*cookie", style_block, re.IGNORECASE), (
+        "Found 'cookie' inside a CSS selector or keyframe"
+    )
+    assert "<use " not in html and "<use\n" not in html, (
+        "Found <use> element in site template; inline piece geometry instead for Chrome/Blink reliability"
+    )
+    assert 'id="hero-svg" xmlns="http://www.w3.org/2000/svg"' in html
+    assert 'id="insp-svg" xmlns="http://www.w3.org/2000/svg"' in html
+
+
 if __name__ == "__main__":
     test_calibrated_1_3_scale()
     test_dough_area_formulas()
@@ -217,4 +236,5 @@ if __name__ == "__main__":
     test_v3_pilot_archive()
     test_inline_submission_json()
     test_site_check()
+    test_site_cookie_blocker_and_svg_hardening()
     print("ALL AUDIT-HARDENED TESTS PASSED.")
