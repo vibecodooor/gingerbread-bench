@@ -720,6 +720,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .cat-open { color: var(--pine-light); }
   .cat-frontier { color: var(--ink-muted); }
   .cat-baseline { color: #8A7668; }
+  .seed-scratch { color: var(--pine); font-weight: 700; }
+  .seed-warm { color: #9A5B2C; font-weight: 700; }
 
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .util-cell { min-width: 112px; }
@@ -1215,6 +1217,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="filter-group" id="category-filters" role="group" aria-label="Filter models">
         <button type="button" class="filter-chip active" data-cat="all">All Ranked Together</button>
         <button type="button" class="filter-chip" data-cat="models">AI Models (Frontier &amp; Open)</button>
+        <button type="button" class="filter-chip" data-cat="scratch">From Scratch Only</button>
         <button type="button" class="filter-chip" data-cat="baseline">Baseline</button>
       </div>
       <div class="filter-group" id="sort-controls" role="group" aria-label="Sort leaderboard">
@@ -1427,7 +1430,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div>
         <span class="kicker">Open Benchmark Submissions</span>
         <h2 class="section-title">Submit Any Model via GitHub PR</h2>
-        <p class="section-sub">Frontier models, open-weights models (Qwen, DeepSeek, Llama, Gemma, Mistral), and classical OR solvers compete on equal footing.</p>
+        <p class="section-sub">Test any frontier model, open-weights model (Qwen, DeepSeek, Llama, Gemma, Mistral), or classical OR solver. You do not need to beat #1&mdash;every verified from-scratch score helps map how models perform.</p>
       </div>
     </div>
 
@@ -1462,21 +1465,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <button type="button" class="btn btn-pine btn-sm" id="btn-copy-prompt">Copy Agent Prompt</button>
       </div>
-      <pre class="agent-prompt-pre" id="agent-prompt-text">Solve Gingerbread Bench v2.0 and prepare a verified PR submission.
+      <pre class="agent-prompt-pre" id="agent-prompt-text">Solve Gingerbread Bench v2.0 from scratch and prepare a verified PR submission.
+You do NOT need to beat #1 (22.47% waste / 77.53% utilization) — every verified score from any model is a valuable data point on the leaderboard.
 
 1. Read `src/gingerbread_bench/shapes.py` (10 calibrated v2.0 polygons, total 10-set area 71.84 cm^2),
    `src/gingerbread_bench/dough.py` (`ORGANIC_DOUGH` at fixed R = 10.70 cm, 362.9326 cm^2),
    and `submissions/README.md`.
-2. Build and run a solver (C/C++/Rust/Python) on your own hardware to minimize dough waste
-   (maximize area utilization) under all six immutable rules:
+2. Build and run your own solver (C/C++/Rust/Python) from an empty sheet on your own hardware
+   to minimize dough waste (maximize area utilization) under all six immutable rules:
    - Fixed empirical dough `ORGANIC_DOUGH` at a = b = 10.70 cm (tested against 320-gon)
    - Every one of the 10 shapes appears 2 <= n_i <= 6 times
    - Rigid SE(2) poses `[shape_name, x, y, theta]` with -2*pi <= theta <= 2*pi (no reflections)
    - Pairwise polygon clearance `poly_poly_min_dist >= 0.01 cm` (0.10 mm, float64)
    - Whole-polygon boundary clearance `exact_polygons_edge_margin(..., n_boundary=320) >= 0.02 cm` (0.20 mm, float64)
    - Exact-Q SAT disjointness on 10^-6 cm rounded vertices
-   - Current verified SOTA to beat: 22.47% waste (77.53% utilization, 281.38 cm^2)
+   - Do NOT copy poses from existing `submissions/` files if submitting as `seed_source: "from scratch"`.
 3. Write your best verified layout to `submissions/&lt;github-username&gt;/&lt;model-slug&gt;/submission.json` (schema_version "1.0").
+   Record `seed_source: "from scratch"` (or the exact seed layout if warm-started) and wall-clock time in `hardware`.
    Set `open_weights: true` and `category: "open-weights"` for open models (Qwen, DeepSeek, Llama, Gemma, etc.).
 4. Verify locally with exact-Q SAT:
      python3 src/gingerbread_bench/verify_submission.py submissions/&lt;github-username&gt;/&lt;model-slug&gt;/submission.json
@@ -1764,10 +1769,20 @@ function renderHero(animateCascade = false) {
   });
 }
 
+function isFromScratch(s) {
+  const src = String((s.run && s.run.seed_source) || "").toLowerCase();
+  if (!src) return false;
+  if (src.includes("warm") || src.includes("v1") || src.includes("adapted") || src.includes("repaired") || src.includes("seed")) {
+    return false;
+  }
+  return src.includes("scratch") || src.includes("empty") || src.includes("clean") || src.includes("deterministic") || src.includes("grid");
+}
+
 function renderLeaderboard() {
   let rows = DATA.submissions.filter((s) => {
     if (state.category === "all") return true;
     if (state.category === "models") return ["frontier", "open-weights"].includes(s.model.category);
+    if (state.category === "scratch") return isFromScratch(s);
     return s.model.category === state.category;
   });
 
@@ -1791,6 +1806,9 @@ function renderLeaderboard() {
             ? "cat-baseline"
             : "cat-frontier";
       const catLabel = s.model.open_weights && s.model.category !== "baseline" ? "Open Weights" : s.model.category;
+      const scratch = isFromScratch(s);
+      const seedLabel = scratch ? "From Scratch" : "Warm Start";
+      const seedClass = scratch ? "seed-scratch" : "seed-warm";
       const pctStr = m.utilization_pct.toFixed(2);
       const barW = showFullBars ? `${pctStr}%` : "0%";
       const barDelay = showFullBars ? "" : `transition-delay:${idx * 75}ms;`;
@@ -1803,6 +1821,8 @@ function renderLeaderboard() {
               <span>${escHtml(s.model.provider)}</span>
               <span>&middot;</span>
               <span class="cat-tag ${catClass}">${escHtml(catLabel)}</span>
+              <span>&middot;</span>
+              <span class="cat-tag ${seedClass}">${seedLabel}</span>
             </div>
           </td>
           <td class="util-cell">
