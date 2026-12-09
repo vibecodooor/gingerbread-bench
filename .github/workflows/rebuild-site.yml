@@ -7,7 +7,6 @@ on:
       - "submissions/**"
       - "src/gingerbread_bench/build_site.py"
       - "paper/gingerbread_bench.pdf"
-      - "paper/gingerbread_bench_de.pdf"
   workflow_dispatch:
 
 permissions:

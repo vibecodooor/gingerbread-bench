@@ -1185,8 +1185,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="hero-ctas">
         <a class="btn btn-pine" href="#arena">Inspect Leaderboard</a>
         <a class="btn btn-butter" href="#submit">Submit via GitHub PR</a>
-        <a class="btn btn-cream" href="paper/gingerbread_bench.pdf">Paper (EN)</a>
-        <a class="btn btn-cream" href="paper/gingerbread_bench_de.pdf">Paper (DE)</a>
+        <a class="btn btn-cream" href="paper/gingerbread_bench.pdf">Read Paper (PDF)</a>
       </div>
     </div>
 
@@ -1498,8 +1497,7 @@ You do NOT need to beat #1 (22.47% waste / 77.53% utilization) — every verifie
     </div>
     <div class="footer-links">
       <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/submissions/README.md">Submission Schema</a>
-      <a href="paper/gingerbread_bench.pdf">Paper (EN)</a>
-      <a href="paper/gingerbread_bench_de.pdf">Paper (DE)</a>
+      <a href="paper/gingerbread_bench.pdf">Paper (PDF)</a>
       <a href="leaderboard.json">Leaderboard JSON</a>
       <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/lean/GingerbreadBench.lean">Lean 4 Spec</a>
       <a href="https://github.com/vibecodooor/gingerbread-bench/blob/main/METHODOLOGY.md">Methodology</a>
@@ -2542,10 +2540,12 @@ def _sync_docs_papers(docs_dir: Path) -> None:
     paper_dir = ROOT / "paper"
     dst_dir = docs_dir / "paper"
     dst_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("gingerbread_bench.pdf", "gingerbread_bench_de.pdf"):
-        src = paper_dir / name
-        if src.is_file():
-            shutil.copy2(src, dst_dir / name)
+    src = paper_dir / "gingerbread_bench.pdf"
+    if src.is_file():
+        shutil.copy2(src, dst_dir / "gingerbread_bench.pdf")
+    de_pdf = dst_dir / "gingerbread_bench_de.pdf"
+    if de_pdf.exists():
+        de_pdf.unlink()
 
 
 def build_site(output_path: Path | None = None, run_sat: bool = True, check_only: bool = False) -> Path:
