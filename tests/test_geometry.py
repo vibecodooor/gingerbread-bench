@@ -210,20 +210,29 @@ def test_site_check():
 
 def test_site_cookie_blocker_and_svg_hardening():
     """Guard against Chrome cookie-consent blockers hiding SVG art and <use>+clipPath bugs."""
-    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    # No class/id attribute or CSS selector may contain 'cookie' (adblockers match .cookie-* / #*cookie*)
-    assert not re.search(r'(?:class|id)="[^"]*cookie[^"]*"', html, re.IGNORECASE), (
-        "Found 'cookie' inside an HTML/SVG class or id attribute"
-    )
-    style_block = html.split("<style>", 1)[1].split("</style>", 1)[0]
-    assert not re.search(r"[.#@][A-Za-z0-9_-]*cookie", style_block, re.IGNORECASE), (
-        "Found 'cookie' inside a CSS selector or keyframe"
-    )
-    assert "<use " not in html and "<use\n" not in html, (
-        "Found <use> element in site template; inline piece geometry instead for Chrome/Blink reliability"
-    )
-    assert 'id="hero-svg" xmlns="http://www.w3.org/2000/svg"' in html
-    assert 'id="insp-svg" xmlns="http://www.w3.org/2000/svg"' in html
+    for rel in ("docs/index.html", "docs/cookies/index.html"):
+        html = (ROOT / rel).read_text(encoding="utf-8")
+        # No class/id attribute or CSS selector may contain 'cookie' (adblockers match .cookie-* / #*cookie*)
+        assert not re.search(r'(?:class|id)="[^"]*cookie[^"]*"', html, re.IGNORECASE), (
+            f"Found 'cookie' inside an HTML/SVG class or id attribute in {rel}"
+        )
+        style_block = html.split("<style>", 1)[1].split("</style>", 1)[0]
+        assert not re.search(r"[.#@][A-Za-z0-9_-]*cookie", style_block, re.IGNORECASE), (
+            f"Found 'cookie' inside a CSS selector or keyframe in {rel}"
+        )
+        assert "<use " not in html and "<use\n" not in html, (
+            f"Found <use> element in {rel}; inline piece geometry instead for Chrome/Blink reliability"
+        )
+        assert 'id="hero-svg" xmlns="http://www.w3.org/2000/svg"' in html
+        assert 'id="insp-svg" xmlns="http://www.w3.org/2000/svg"' in html
+
+    main_html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    egg_html = (ROOT / "docs" / "cookies" / "index.html").read_text(encoding="utf-8")
+    assert 'id="dough-gate"' not in main_html
+    assert 'id="dough-gate"' in egg_html
+    assert 'id="btn-gate-all"' in egg_html
+    assert 'id="btn-gate-essential"' in egg_html
+    assert 'id="btn-gate-reject"' in egg_html
 
 
 if __name__ == "__main__":

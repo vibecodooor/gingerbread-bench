@@ -2795,6 +2795,499 @@ if (document.readyState === "loading") {
 """
 
 
+CONSENT_BANNER_CSS = """
+  /* Easter-egg /cookies/ banner (zero "cookie" substring in classes/IDs so consent blockers never hide the joke) */
+  .dough-gate-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 18px 16px max(20px, env(safe-area-inset-bottom));
+    background: rgba(35, 21, 14, 0.34);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  .dough-gate-backdrop.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .dough-gate-card {
+    width: min(760px, 100%);
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    background: var(--cream);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 22px 24px 20px;
+    transform: translateY(0);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dough-gate-backdrop.is-hidden .dough-gate-card {
+    transform: translateY(20px);
+  }
+  .dough-gate-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--butter);
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .dough-gate-title {
+    margin: 12px 0 6px;
+    font-size: clamp(22px, 3vw, 28px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+  .dough-gate-copy {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-width: 66ch;
+  }
+  .dough-gate-copy strong { color: var(--ink); }
+  .dough-gate-tray {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px 10px 10px;
+    margin: 0 0 16px;
+    background: #F4EBDD;
+    border: 1.5px solid var(--ink);
+    border-radius: 16px;
+  }
+  .dough-gate-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .dough-gate-svg {
+    width: 100%;
+    max-width: 56px;
+    aspect-ratio: 1 / 1;
+    display: block;
+    filter: drop-shadow(0 2px 0 rgba(35, 21, 14, 0.16));
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .dough-gate-item:hover .dough-gate-svg {
+    transform: translateY(-4px) scale(1.12);
+  }
+  .dough-gate-lbl {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: center;
+    max-width: 100%;
+  }
+  .dough-gate-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .dough-gate-btn {
+    appearance: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  }
+  .dough-gate-btn:hover { transform: translate(-1px, -1px); }
+  .dough-gate-btn:active { transform: translate(1px, 1px); }
+  .dough-gate-btn-primary {
+    background: var(--pine);
+    color: var(--cream);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .dough-gate-btn-secondary {
+    background: var(--butter);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .dough-gate-btn-ghost {
+    background: transparent;
+    color: var(--ink-muted);
+    border-style: dashed;
+  }
+  .dough-gate-btn-ghost:hover {
+    color: var(--ink);
+    background: #F4EBDD;
+  }
+  .dough-gate-foot {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .dough-gate-reopen {
+    position: fixed;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 110;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--butter);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, opacity 0.2s ease, visibility 0.2s ease;
+  }
+  .dough-gate-reopen:hover { transform: translate(-1px, -1px); }
+  .dough-gate-reopen.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .dough-gate-reopen.is-empty {
+    background: var(--pine);
+    color: var(--cream);
+  }
+  @media (max-width: 720px) {
+    .dough-gate-card {
+      padding: 18px 16px 16px;
+      border-radius: 18px;
+    }
+    .dough-gate-tray {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px 6px;
+      padding: 10px 8px;
+    }
+    .dough-gate-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .dough-gate-btn {
+      width: 100%;
+      text-align: center;
+    }
+    .dough-gate-reopen {
+      left: 12px;
+      right: 12px;
+      justify-content: center;
+    }
+  }
+"""
+
+CONSENT_BANNER_HTML = """
+<div class="dough-gate-backdrop" id="dough-gate" role="dialog" aria-modal="true" aria-labelledby="dough-gate-title">
+  <div class="dough-gate-card">
+    <span class="dough-gate-kicker">EU-Grade Bakery Compliance &middot; 0 Trackers &middot; 37 Actual Cookies</span>
+    <h2 class="dough-gate-title" id="dough-gate-title">Accept cookies to load the cookie animation</h2>
+    <p class="dough-gate-copy">
+      This site sets <strong>zero tracking cookies, zero ad pixels, and zero analytics</strong>.
+      It only loads <strong>37 calibrated gingerbread cookies</strong> packed into a 362.93 cm&sup2; dough sheet in rigid SE(2).
+      We can only run the cookie stamping animation if you accept the cookies.
+    </p>
+    <div class="dough-gate-tray" id="dough-gate-tray" aria-label="Preview of the 10 calibrated gingerbread cutters"></div>
+    <div class="dough-gate-actions">
+      <button type="button" class="dough-gate-btn dough-gate-btn-primary" id="btn-gate-all">Accept All 37 Cookies</button>
+      <button type="button" class="dough-gate-btn dough-gate-btn-secondary" id="btn-gate-essential">Essential Only (21 Cookies)</button>
+      <button type="button" class="dough-gate-btn dough-gate-btn-ghost" id="btn-gate-reject">Reject All (0 Cookies)</button>
+    </div>
+    <div class="dough-gate-foot">
+      <span>10 calibrated cutters &middot; 0.10 mm min gap &middot; exact-Q verified</span>
+      <a href="../" style="color:var(--pine);font-weight:700;text-decoration:underline;">Skip to main Arena &rarr;</a>
+    </div>
+  </div>
+</div>
+<button type="button" class="dough-gate-reopen is-hidden" id="dough-gate-reopen">Cookie Settings</button>
+"""
+
+CONSENT_BANNER_JS = """
+const TRAY_UPRIGHT_DEG = {
+  Lebkuchenmann: 90,
+  Sternschnuppe: 0,
+  Tannenbaum: 90,
+  Schwein: 0,
+  Glocke: 0,
+  Stern: 0,
+  Hahn: 180,
+  Zuckerstange: 0,
+  Engel: 180,
+  Schaf: 90,
+};
+
+let gateChoice = "pending";
+
+function renderGateTray() {
+  const tray = document.getElementById("dough-gate-tray");
+  if (!tray) return;
+  tray.innerHTML = DATA.shape_order
+    .map((nm, sIdx) => {
+      const sh = DATA.shapes[nm];
+      const localD = SHAPE_LOCAL_D[nm];
+      const rot = TRAY_UPRIGHT_DEG[nm] || 0;
+      const cid = `gate-cl-${sIdx}`;
+      return `
+        <div class="dough-gate-item" title="${escHtml(sh.en)} · ${sh.area.toFixed(2)} cm²">
+          <svg class="dough-gate-svg" xmlns="${SVG_NS}" viewBox="-2.9 -2.9 5.8 5.8" role="img" aria-label="${escHtml(sh.en)}">
+            <defs><clipPath id="${cid}"><path d="${localD}" /></clipPath></defs>
+            <g transform="rotate(${rot})">
+              <path d="${localD}" fill="#BC6C32" />
+              <g clip-path="url(#${cid})">
+                <path d="${localD}" transform="scale(0.86)" fill="${sh.color}" stroke="#FFFDF8" stroke-width="0.08" stroke-linejoin="round" />
+                ${sh.art}
+              </g>
+              <path d="${localD}" fill="none" stroke="#3F1C09" stroke-width="0.12" stroke-linejoin="round" />
+            </g>
+          </svg>
+          <span class="dough-gate-lbl">${escHtml(sh.en)}</span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderEmptyConsentSheets(modeLabel, heroStatsText, inspMetaText) {
+  const best = DATA.submissions[0];
+  const s = getSelectedSubmission();
+  document.getElementById("ticker-sota").textContent = "0.00% UTIL / 100.00% WASTE (CONSENT REQUIRED)";
+  document.getElementById("hero-util").textContent = "0.00%";
+  document.getElementById("hero-waste").textContent = "100.00%";
+  document.getElementById("hero-pieces").textContent = "0";
+  document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+  document.getElementById("hero-proof").textContent = modeLabel;
+  document.getElementById("hero-card-model").textContent = "Bare Rolled Dough Sheet";
+  document.getElementById("hero-card-stats").textContent = heroStatsText;
+  renderDoughSVG(document.getElementById("hero-svg"), best, {
+    interactive: false,
+    visibleCount: 0,
+    icedMode: true,
+    showHatch: true,
+    showLabels: false,
+    cascade: false,
+  });
+
+  document.getElementById("insp-name").textContent = "No Cookies Accepted";
+  document.getElementById("insp-meta").textContent = inspMetaText;
+  document.getElementById("insp-util-pill").textContent = "0.00% UTIL";
+  document.getElementById("insp-gap-readout").textContent = "0 cookies · 362.93 cm² scrap dough";
+  renderDoughSVG(document.getElementById("insp-svg"), s, {
+    interactive: true,
+    visibleCount: 0,
+    icedMode: state.icedMode,
+    showHatch: state.showHatch,
+    showLabels: state.showLabels,
+    cascade: false,
+  });
+  const zeros = {};
+  DATA.shape_order.forEach((nm) => { zeros[nm] = 0; });
+  renderCountsGrid(zeros);
+}
+
+function openDoughGate() {
+  document.getElementById("dough-gate").classList.remove("is-hidden");
+  document.getElementById("dough-gate-reopen").classList.add("is-hidden");
+}
+
+function closeDoughGate(pillText, isEmpty = false) {
+  document.getElementById("dough-gate").classList.add("is-hidden");
+  const pill = document.getElementById("dough-gate-reopen");
+  pill.textContent = pillText;
+  pill.classList.toggle("is-empty", isEmpty);
+  pill.classList.remove("is-hidden");
+}
+
+function applyGateChoice(choice) {
+  gateChoice = choice;
+  stopAllArenaAnimations();
+
+  if (choice === "all") {
+    state.selectedSlug = DATA.submissions[0].model.slug;
+    state.visibleCount = null;
+    state.seen.inspector = true;
+    closeDoughGate("Cookies: 37/37 Accepted · Preferences", false);
+    renderLeaderboard();
+    renderHero(true);
+    renderInspector({ cascade: true, cascadeStepMs: 18 });
+    return;
+  }
+
+  if (choice === "essential") {
+    const human =
+      DATA.submissions.find((sub) => sub.model.slug === "naive-human-grid") ||
+      DATA.submissions[DATA.submissions.length - 1];
+    const m = human.metrics;
+    state.selectedSlug = human.model.slug;
+    state.visibleCount = null;
+    state.seen.inspector = true;
+    closeDoughGate("Essential Only: 21 Cookies (58.49% Scrap) · Upgrade to 37", false);
+    renderLeaderboard();
+
+    const doAnim = shouldAnimate();
+    document.getElementById("ticker-sota").textContent =
+      `${m.utilization_pct.toFixed(2)}% UTIL / ${m.waste_pct.toFixed(2)}% WASTE (ESSENTIAL ONLY)`;
+    if (doAnim) {
+      countUp(document.getElementById("hero-util"), m.utilization_pct, "%", 2, 750);
+      countUp(document.getElementById("hero-waste"), m.waste_pct, "%", 2, 750);
+      countUp(document.getElementById("hero-pieces"), m.n_pieces, "", 0, 680);
+      countUp(document.getElementById("hero-models"), DATA.submissions.length, "", 0, 500);
+    } else {
+      document.getElementById("hero-util").textContent = `${m.utilization_pct.toFixed(2)}%`;
+      document.getElementById("hero-waste").textContent = `${m.waste_pct.toFixed(2)}%`;
+      document.getElementById("hero-pieces").textContent = String(m.n_pieces);
+      document.getElementById("hero-models").textContent = String(DATA.submissions.length);
+    }
+    document.getElementById("hero-proof").textContent = "ESSENTIAL ONLY";
+    document.getElementById("hero-card-model").textContent = "Essential Cookies Only (Human Grid)";
+    document.getElementById("hero-card-stats").textContent =
+      `${m.figures_area_cm2.toFixed(2)} / ${m.dough_area_cm2.toFixed(2)} cm² · ${m.n_pieces} essential cookies · 58.49% scrap`;
+    renderDoughSVG(document.getElementById("hero-svg"), human, {
+      interactive: false,
+      icedMode: true,
+      showHatch: true,
+      showLabels: false,
+      cascade: doAnim,
+      cascadeStepMs: 28,
+    });
+    renderInspector({ cascade: true, cascadeStepMs: 24 });
+    return;
+  }
+
+  // choice === "none"
+  state.visibleCount = 0;
+  state.seen.inspector = true;
+  closeDoughGate("0 Cookies Loaded · Reconsider Cookies", true);
+  renderEmptyConsentSheets(
+    "0 COOKIES LOADED",
+    "0.00 / 362.93 cm² · 0 cookies · enjoy your unbaked scrap dough",
+    "You rejected all cookies. Click 'Reconsider Cookies' below to run the animation."
+  );
+}
+
+function bootCookiesEasterEgg() {
+  document.getElementById("hover-readout").firstElementChild.textContent = DEFAULT_INSPECT_HINT;
+  state.seen.inspector = true; // Prevent scroll-reveal from bypassing cookie consent
+  renderLeaderboard();
+  renderGateTray();
+  renderEmptyConsentSheets(
+    "CONSENT REQUIRED",
+    "0.00 / 362.93 cm² · 0 cookies · accept cookies to run animation",
+    "Accept cookies in the banner to load the stamping animation."
+  );
+  renderBarsChart(REDUCED_MOTION ? "static" : "empty");
+  renderFrontierChart(REDUCED_MOTION ? "static" : "empty");
+  renderShapesChart(REDUCED_MOTION ? "static" : "empty");
+  setupScrollAnimations();
+  wireEvents();
+
+  document.getElementById("btn-gate-all").addEventListener("click", () => applyGateChoice("all"));
+  document.getElementById("btn-gate-essential").addEventListener("click", () => applyGateChoice("essential"));
+  document.getElementById("btn-gate-reject").addEventListener("click", () => applyGateChoice("none"));
+  document.getElementById("dough-gate-reopen").addEventListener("click", openDoughGate);
+
+  // If user tries to trigger Stamp Sequence while cookies are rejected, politely reopen the banner
+  document.getElementById("btn-animate").addEventListener("click", (e) => {
+    if (gateChoice === "pending" || gateChoice === "none") {
+      e.stopImmediatePropagation();
+      openDoughGate();
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && gateChoice !== "pending") {
+      document.getElementById("dough-gate").classList.add("is-hidden");
+      document.getElementById("dough-gate-reopen").classList.remove("is-hidden");
+    }
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootCookiesEasterEgg, { once: true });
+} else {
+  bootCookiesEasterEgg();
+}
+"""
+
+
+def render_cookies_easter_egg_html(base_html: str) -> str:
+    """Build the /cookies/ easter-egg page with a gingerbread cookie-consent banner."""
+    html = base_html
+    replacements = [
+        (
+            "<title>Gingerbread Bench — Non-Convex 2D Nesting AI Arena</title>",
+            "<title>Gingerbread Bench — Accept Cookies to Load Cookie Animation</title>",
+        ),
+        (
+            '<link rel="canonical" href="https://gingerbreadbench.com/" />',
+            '<link rel="canonical" href="https://gingerbreadbench.com/cookies/" />',
+        ),
+        (
+            '<link rel="icon" type="image/svg+xml" href="favicon.svg" />',
+            '<link rel="icon" type="image/svg+xml" href="../favicon.svg" />',
+        ),
+        (
+            '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />',
+            '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />',
+        ),
+        (
+            '<link rel="manifest" href="manifest.webmanifest" />',
+            '<link rel="manifest" href="../manifest.webmanifest" />',
+        ),
+        (
+            'href="paper/gingerbread_bench.pdf"',
+            'href="../paper/gingerbread_bench.pdf"',
+        ),
+        (
+            'href="leaderboard.json"',
+            'href="../leaderboard.json"',
+        ),
+    ]
+    for old, new in replacements:
+        assert old in html, f"Expected pattern not found for /cookies/ page: {old}"
+        html = html.replace(old, new)
+
+    assert "</style>" in html
+    html = html.replace("</style>", CONSENT_BANNER_CSS + "</style>", 1)
+
+    assert "<footer>" in html
+    html = html.replace("<footer>", CONSENT_BANNER_HTML + "\n<footer>", 1)
+
+    boot_block = (
+        'if (document.readyState === "loading") {\n'
+        '  document.addEventListener("DOMContentLoaded", bootArena, { once: true });\n'
+        "} else {\n"
+        "  bootArena();\n"
+        "}"
+    )
+    assert boot_block in html, "Expected bootArena block not found"
+    html = html.replace(boot_block, CONSENT_BANNER_JS.strip(), 1)
+    return html
+
+
 def inline_json(value: Any) -> str:
     escapes = str.maketrans({"<": r"\u003c", ">": r"\u003e", "&": r"\u0026"})
     return json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")).translate(escapes)
@@ -2838,17 +3331,25 @@ def build_site(output_path: Path | None = None, run_sat: bool = True, check_only
         raise ValueError("--skip-sat requires an explicit --out for a preview")
     out = output_path or (ROOT / "docs" / "index.html")
     payload = build_payload(run_sat=run_sat)
-    html = HTML_TEMPLATE.replace("__ARENA_DATA_JSON__", inline_json(payload)).encode("utf-8")
+    base_html = HTML_TEMPLATE.replace("__ARENA_DATA_JSON__", inline_json(payload))
+    html = base_html.encode("utf-8")
+    cookies_bytes = render_cookies_easter_egg_html(base_html).encode("utf-8") if output_path is None else None
+    cookies_path = out.parent / "cookies" / "index.html"
     lb_bytes = build_leaderboard_json(payload) if output_path is None else None
     lb_path = out.parent / "leaderboard.json"
     if check_only:
         if not out.is_file() or out.read_bytes() != html:
             raise ValueError(f"{out} differs from a fresh build. Regenerate it with build_site.py.")
+        if cookies_bytes is not None and (not cookies_path.is_file() or cookies_path.read_bytes() != cookies_bytes):
+            raise ValueError(f"{cookies_path} differs from a fresh build. Regenerate it with build_site.py.")
         if lb_bytes is not None and (not lb_path.is_file() or lb_path.read_bytes() != lb_bytes):
             raise ValueError(f"{lb_path} differs from a fresh build. Regenerate it with build_site.py.")
     else:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(html)
+        if cookies_bytes is not None:
+            cookies_path.parent.mkdir(parents=True, exist_ok=True)
+            cookies_path.write_bytes(cookies_bytes)
         if lb_bytes is not None:
             lb_path.write_bytes(lb_bytes)
             _sync_docs_papers(out.parent)
