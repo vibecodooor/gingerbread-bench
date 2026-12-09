@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Gingerbread Bench — Non-Convex 2D Nesting AI Arena</title>
 <meta name="description" content="Pack 10 calibrated non-convex cookie cutters into one empirical dough sheet. Rigid SE(2) only, 2-6 quotas, deterministic exact-Q verification. Submit any model via GitHub PR." />
 <link rel="canonical" href="https://gingerbreadbench.com/" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#1B4332" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Gingerbread Bench" />
@@ -63,14 +67,16 @@
     overflow-x: clip;
     max-width: 100%;
   }
-  a { color: inherit; text-decoration: none; }
-  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  section[id], #insp-card { scroll-margin-top: 76px; }
 
   .container {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
   }
 
   /* Announcement strip */
@@ -137,6 +143,7 @@
     font-weight: 800;
     font-size: 18px;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .brand-mark {
     width: 34px;
@@ -158,6 +165,7 @@
     font-size: 14px;
     font-weight: 700;
   }
+  .nav-links a { white-space: nowrap; }
   .nav-links a:hover { color: var(--pine-light); }
   .nav-actions {
     display: flex;
@@ -478,6 +486,13 @@
     border-right: 1.5px solid var(--ink);
     transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .util-waste-sm {
+    display: none;
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
   .sat-pill {
     font-family: var(--font-mono);
     font-size: 11.5px;
@@ -516,8 +531,9 @@
   .cookie-g {
     transition: filter 0.16s ease, opacity 0.16s ease;
   }
-  .cookie-g:hover {
-    filter: drop-shadow(0 0.22px 0.35px rgba(35, 21, 14, 0.42));
+  .cookie-g:hover,
+  .cookie-g.pinned {
+    filter: drop-shadow(0 0.25px 0.42px rgba(35, 21, 14, 0.55));
   }
   .flour-puff {
     transform-box: fill-box;
@@ -667,10 +683,22 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
     padding: 20px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
   .chart-card.full { grid-column: 1 / -1; }
   .chart-title { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
   .chart-sub { margin: 0 0 16px; font-size: 13px; color: var(--ink-muted); }
+  .chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .chart-swipe-hint {
+    display: none;
+    margin: -8px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pine);
+  }
   .chart-svg { width: 100%; height: auto; display: block; }
 
   /* Rules + Utility Grid (Pine Band) */
@@ -837,30 +865,170 @@
   body.stream-mode .band-cream { padding: 24px 0 36px; border-bottom: none; }
   body.stream-mode .container { max-width: 1440px; }
 
-  /* Responsive */
-  @media (max-width: 980px) {
-    .hero-grid,
-    .arena-grid,
-    .charts-grid { grid-template-columns: 1fr; }
+  /* Responsive: Desktop -> iPad/Foldable/iPhone Duo -> Slab Phone */
+  @media (min-width: 740px) {
+    #insp-card {
+      position: sticky;
+      top: 82px;
+    }
+  }
+  @media (max-width: 1080px) and (min-width: 740px) {
+    .container {
+      padding-left: max(18px, env(safe-area-inset-left, 0px));
+      padding-right: max(18px, env(safe-area-inset-right, 0px));
+    }
+    .nav-links { gap: 14px; font-size: 13.5px; }
+    .hero-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 24px; }
+    .hero-title { font-size: clamp(34px, 4.8vw, 48px); }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .arena-grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 16px; }
+    .charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .rules-grid,
-    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps-grid,
     .utility-grid,
     .eval-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    table.lb .col-hide-md { display: none; }
+    table.lb th, table.lb td { padding: 11px 8px; }
+    .model-name { white-space: normal; }
+    .model-meta { flex-wrap: wrap; white-space: normal; gap: 2px 5px; }
+    .util-cell { min-width: 96px; }
+    .counts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .inspector-body { padding: 15px; }
+    .hover-readout { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+  @media (max-width: 960px) {
+    .nav-actions .btn-stream { display: none; }
+  }
+  @media (max-width: 759px) {
     .nav-links { display: none; }
   }
+  @media (max-width: 739px) {
+    .hero-grid,
+    .arena-grid,
+    .charts-grid { grid-template-columns: minmax(0, 1fr); }
+    .rules-grid,
+    .steps-grid,
+    .utility-grid,
+    .eval-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .counts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  /* Dual-screen / unfolded foldables (iPhone Duo, Galaxy Z Fold, Pixel Fold, Surface Duo) */
+  @media (horizontal-viewport-segments: 2) {
+    .container {
+      max-width: none;
+      padding-left: max(18px, env(safe-area-inset-left, 0px));
+      padding-right: max(18px, env(safe-area-inset-right, 0px));
+    }
+    .hero-grid,
+    .arena-grid,
+    .charts-grid {
+      grid-template-columns:
+        calc(env(viewport-segment-width 0 0) - max(18px, env(safe-area-inset-left, 0px)) - 12px)
+        minmax(0, 1fr);
+      column-gap: max(24px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 24px));
+    }
+    #insp-card {
+      position: sticky;
+      top: 82px;
+    }
+    table.lb .col-hide-md { display: none; }
+  }
   @media (max-width: 620px) {
-    .container { padding: 0 16px; }
-    .band { padding: 44px 0; }
-    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .container {
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+    .ticker { padding: 8px 12px; font-size: 11.5px; }
+    .ticker-inner { gap: 4px 10px; }
+    .ticker-extra { display: none; }
+    .nav { min-height: 58px; gap: 10px; }
+    .brand { font-size: 16px; gap: 8px; }
+    .brand-mark { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
+    .nav-actions .btn-stream { display: none; }
+    .nav-actions .btn-sm { min-height: 40px; padding: 8px 13px; font-size: 12.5px; }
+
+    .band { padding: 36px 0; }
+    .band-hero { padding: 28px 0 38px; }
+    .hero-grid { gap: 24px; }
+    .hero-title { font-size: clamp(34px, 10vw, 46px); margin: 12px 0 10px; }
+    .hero-lead { font-size: 15px; margin-bottom: 18px; }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .kpi { padding: 10px 11px 9px; }
+    .kpi-val { font-size: 19px; }
+    .hero-ctas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hero-ctas .btn { min-height: 44px; padding: 11px 12px; font-size: 13px; width: 100%; }
+    .hero-ctas .btn:first-child { grid-column: 1 / -1; }
+    .hero-card { padding: 14px; }
+    .hero-card-sub { font-size: 11px; }
+
+    .section-head { margin-bottom: 18px; }
+    .section-title { font-size: clamp(24px, 7.2vw, 32px); }
+    .section-sub { font-size: 14px; }
+
+    .filter-bar { gap: 8px; margin-bottom: 14px; }
+    .filter-group {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-group::-webkit-scrollbar { display: none; }
+    .filter-chip { flex-shrink: 0; min-height: 40px; padding: 8px 14px; font-size: 12.5px; }
+
+    table.lb { font-size: 13px; }
+    table.lb th { padding: 10px 8px; font-size: 10.5px; }
+    table.lb td { padding: 11px 8px; }
+    table.lb .col-hide-sm { display: none; }
+    .rank-badge { width: 25px; height: 25px; font-size: 12px; }
+    .model-name { white-space: normal; font-size: 13.5px; line-height: 1.25; }
+    .model-meta { flex-wrap: wrap; white-space: normal; gap: 2px 5px; font-size: 11px; }
+    .util-cell { min-width: 102px; }
+    .util-num { font-size: 13px; }
+    .util-waste-sm { display: block; }
+    .lb-footer-note { padding: 11px 12px; font-size: 12px; }
+
+    .inspector-body { padding: 14px; }
+    .inspector-head { flex-wrap: wrap; gap: 6px 10px; }
+    .inspector-title { font-size: 18px; }
+    .inspector-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .toggle-btn { min-height: 42px; padding: 8px 10px; font-size: 12px; text-align: center; }
+    .hover-readout {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .counts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+    .charts-grid { gap: 16px; }
+    .chart-card { padding: 16px 14px; }
+    .chart-title { font-size: 16.5px; }
+    .chart-sub { font-size: 12.5px; margin-bottom: 12px; }
+    .chart-swipe-hint { display: block; }
+    #chart-shapes { min-width: 680px; }
+
     .rules-grid,
     .utility-grid,
     .eval-grid,
-    .steps-grid { grid-template-columns: 1fr; }
-    .counts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nav-actions .btn-stream { display: none; }
-    table.lb .col-hide-sm { display: none; }
-    .model-name { white-space: normal; }
-    .util-cell { min-width: 92px; }
+    .steps-grid { grid-template-columns: 1fr; gap: 12px; }
+    .flat-card, .utility-card { padding: 16px; }
+    .code-box { padding: 14px; gap: 12px; }
+    .code-box pre { font-size: 12px; }
+    .code-box .btn,
+    .agent-prompt-head .btn { width: 100%; min-height: 44px; }
+    .agent-prompt-card { padding: 16px; }
+    .agent-prompt-pre { max-height: 260px; overflow-y: auto; padding: 12px; font-size: 11.5px; }
+
+    footer { padding: 28px 0 calc(28px + env(safe-area-inset-bottom)); }
+    .footer-links { gap: 12px 16px; }
+    .footer-links a { padding: 4px 0; }
+  }
+  @media (pointer: coarse) {
+    .filter-chip, .toggle-btn, .btn { min-height: 44px; }
   }
 </style>
 </head>
@@ -869,9 +1037,9 @@
 <div class="ticker">
   <div class="ticker-inner">
     <span><span class="live-dot"></span>GINGERBREAD BENCH ARENA</span>
-    <span>CURRENT SOTA: <code id="ticker-sota">78.05% UTIL / 21.95% WASTE</code></span>
-    <span>FIXED DOMAIN: <code>R = 10.70 cm · 2 &le; n_i &le; 6</code></span>
-    <span>EXACT-Q DISJOINTNESS CHECK</span>
+    <span>SOTA: <code id="ticker-sota">77.53% UTIL / 22.47% WASTE</code></span>
+    <span class="ticker-extra">FIXED DOMAIN: <code>R = 10.70 cm · 2 &le; n_i &le; 6</code></span>
+    <span class="ticker-extra">EXACT-Q DISJOINTNESS CHECK</span>
   </div>
 </div>
 
@@ -973,11 +1141,11 @@
                 <th>#</th>
                 <th>Model</th>
                 <th>Utilization</th>
-                <th>Waste</th>
-                <th class="col-hide-sm">Area</th>
+                <th class="col-hide-sm">Waste</th>
+                <th class="col-hide-sm col-hide-md">Area</th>
                 <th class="col-hide-sm">N</th>
-                <th class="col-hide-sm">Gap</th>
-                <th class="col-hide-sm">Proof</th>
+                <th class="col-hide-sm col-hide-md">Gap</th>
+                <th class="col-hide-sm col-hide-md">Proof</th>
               </tr>
             </thead>
             <tbody id="lb-body"></tbody>
@@ -989,7 +1157,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="insp-card">
         <div class="inspector-body">
           <div class="inspector-head">
             <div>
@@ -1053,7 +1221,10 @@
       <div class="chart-card full">
         <h3 class="chart-title">Area Allocation Across the 10 Calibrated Cutters</h3>
         <p class="chart-sub">Top solvers pack 5&ndash;6 copies of high-area shapes (Angel, Rooster, Lucky Pig) while using slim concave shapes (Candy Cane, Bell) to seal pockets.</p>
-        <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
+        <div class="chart-swipe-hint">Swipe horizontally to inspect all 10 cutters &rarr;</div>
+        <div class="chart-scroll">
+          <svg id="chart-shapes" class="chart-svg" viewBox="0 0 1120 260" role="img" aria-label="Shape area allocation chart"></svg>
+        </div>
       </div>
     </div>
   </div>
@@ -1248,6 +1419,8 @@ You do NOT need to beat #1 (22.47% waste / 77.53% utilization) — every verifie
 <script>
 const DATA = JSON.parse(document.getElementById("arena-data").textContent);
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IS_COARSE = window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+const DEFAULT_INSPECT_HINT = IS_COARSE ? "Tap a cookie to inspect exact SE(2) pose" : "Hover or tap a cookie to inspect exact SE(2) pose";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const state = {
@@ -1359,15 +1532,31 @@ function buildFlourBurstMarkup(tx, ty, delayMs = 0) {
   `;
 }
 
+function cookieReadoutText(g) {
+  return `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+}
+
 function attachCookieHover(svgEl, g) {
   const readout = document.getElementById("hover-readout").firstElementChild;
   g.addEventListener("mouseenter", () => {
     g.style.opacity = "0.92";
-    readout.textContent = `#${Number(g.dataset.idx) + 1} ${g.dataset.en} (${g.dataset.area} cm²) · x=${g.dataset.x}, y=${g.dataset.y}, θ=${g.dataset.deg}°`;
+    readout.textContent = cookieReadoutText(g);
   });
   g.addEventListener("mouseleave", () => {
     g.style.opacity = "1";
-    readout.textContent = "Hover a cookie to inspect exact SE(2) pose";
+    const pinned = svgEl.querySelector(".cookie-g.pinned");
+    readout.textContent = pinned ? cookieReadoutText(pinned) : DEFAULT_INSPECT_HINT;
+  });
+  g.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const wasPinned = g.classList.contains("pinned");
+    svgEl.querySelectorAll(".cookie-g.pinned").forEach((el) => el.classList.remove("pinned"));
+    if (wasPinned) {
+      readout.textContent = DEFAULT_INSPECT_HINT;
+    } else {
+      g.classList.add("pinned");
+      readout.textContent = cookieReadoutText(g);
+    }
   });
 }
 
@@ -1564,12 +1753,13 @@ function renderLeaderboard() {
           <td class="util-cell">
             <div class="util-num">${pctStr}%</div>
             <div class="util-bar"><div class="util-bar-fill" data-target="${pctStr}" style="width:${barW};${barDelay}"></div></div>
+            <div class="util-waste-sm">${m.waste_pct.toFixed(2)}% waste &middot; ${m.n_pieces} pcs</div>
           </td>
-          <td class="mono nowrap">${m.waste_pct.toFixed(2)}%</td>
-          <td class="mono nowrap col-hide-sm">${m.figures_area_cm2.toFixed(1)}</td>
+          <td class="mono nowrap col-hide-sm">${m.waste_pct.toFixed(2)}%</td>
+          <td class="mono nowrap col-hide-sm col-hide-md">${m.figures_area_cm2.toFixed(1)}</td>
           <td class="mono nowrap col-hide-sm">${m.n_pieces}</td>
-          <td class="mono nowrap col-hide-sm">${(m.min_dist_cm * 10).toFixed(2)} mm</td>
-          <td class="nowrap col-hide-sm"><span class="sat-pill">${satLabel(m)}</span></td>
+          <td class="mono nowrap col-hide-sm col-hide-md">${(m.min_dist_cm * 10).toFixed(2)} mm</td>
+          <td class="nowrap col-hide-sm col-hide-md"><span class="sat-pill">${satLabel(m)}</span></td>
         </tr>
       `;
     })
@@ -1586,6 +1776,9 @@ function renderLeaderboard() {
       renderLeaderboard();
       if (restoreFocus) tbody.querySelector("tr.selected button")?.focus();
       renderInspector({ cascade: true, cascadeStepMs: 16 });
+      if (window.innerWidth < 740) {
+        document.getElementById("insp-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
   });
 }
@@ -2131,6 +2324,7 @@ function setupScrollAnimations() {
   }
   window.addEventListener("scroll", checkVisible, { passive: true });
   window.addEventListener("resize", checkVisible, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(checkVisible, 180), { passive: true });
   setTimeout(checkVisible, 140);
 }
 
@@ -2234,6 +2428,7 @@ function wireEvents() {
   });
 }
 
+document.getElementById("hover-readout").firstElementChild.textContent = DEFAULT_INSPECT_HINT;
 renderHero(true);
 renderLeaderboard();
 renderInspector();

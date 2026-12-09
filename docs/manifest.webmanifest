@@ -1,0 +1,21 @@
+{
+  "name": "Gingerbread Bench",
+  "short_name": "Gingerbread",
+  "description": "Non-convex 2D irregular cookie-cutter nesting benchmark and AI model arena.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#1B4332",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
